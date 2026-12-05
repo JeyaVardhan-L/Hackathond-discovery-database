@@ -1,17 +1,25 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { format } from "date-fns";
+import { format, parseISO, startOfMonth } from "date-fns";
 import { Menu, Plus } from "lucide-react";
 import type { Hackathon } from "@/lib/types";
 import { Sidebar } from "./Sidebar";
+import { CalendarWorkspace } from "./CalendarWorkspace";
 
 interface HackVaultAppProps {
   initialHackathons: Hackathon[];
+  initialMonthIso: string;
 }
 
-export function HackVaultApp({ initialHackathons }: HackVaultAppProps) {
+export function HackVaultApp({
+  initialHackathons,
+  initialMonthIso,
+}: HackVaultAppProps) {
   const [hackathons] = useState<Hackathon[]>(initialHackathons);
+  const [currentMonth, setCurrentMonth] = useState<Date>(() =>
+    startOfMonth(parseISO(initialMonthIso))
+  );
   const [todayStr, setTodayStr] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [openWindowIds, setOpenWindowIds] = useState<string[]>([]);
@@ -65,14 +73,15 @@ export function HackVaultApp({ initialHackathons }: HackVaultAppProps) {
           </button>
         </header>
 
-        {/* Calendar Workspace Placeholder */}
-        <div className="flex-1 overflow-auto p-4 md:p-6">
-          <div className="nb-card p-6">
-            <h2 className="text-2xl font-bold">Calendar Workspace</h2>
-            <p className="mt-2 font-mono text-sm text-neutral-600">
-              Loaded {hackathons.length} hackathons from local disk.
-            </p>
-          </div>
+        {/* Calendar Workspace */}
+        <div className="flex-1 overflow-auto p-3 md:p-5">
+          <CalendarWorkspace
+            hackathons={hackathons}
+            currentMonth={currentMonth}
+            todayStr={todayStr}
+            onChangeMonth={setCurrentMonth}
+            onSelectHackathon={handleSelectHackathon}
+          />
         </div>
       </main>
     </div>
