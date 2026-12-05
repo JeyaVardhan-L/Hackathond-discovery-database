@@ -8,6 +8,7 @@ import type { Hackathon } from "@/lib/types";
 import { Sidebar } from "./Sidebar";
 import { CalendarWorkspace } from "./CalendarWorkspace";
 import { FloatingWindow } from "./FloatingWindow";
+import { HackathonModal } from "./HackathonModal";
 
 interface HackVaultAppProps {
   initialHackathons: Hackathon[];
@@ -29,9 +30,48 @@ export function HackVaultApp({
   const [openWindowIds, setOpenWindowIds] = useState<string[]>([]);
   const workspaceRef = useRef<HTMLDivElement | null>(null);
 
+  // Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pastedImageDataUrl, setPastedImageDataUrl] = useState<string | null>(
+    null
+  );
+  const [editingHackathon, setEditingHackathon] = useState<Hackathon | null>(
+    null
+  );
+
   // Prevent hydration mismatch by computing today's date only on the client
   useEffect(() => {
     setTodayStr(format(new Date(), "yyyy-MM-dd"));
+  }, []);
+
+  // Global Ctrl+V / Cmd+V clipboard paste listener for images
+  useEffect(() => {
+    const handleGlobalPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (!file) continue;
+          e.preventDefault();
+
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === "string") {
+              setEditingHackathon(null);
+              setPastedImageDataUrl(reader.result);
+              setIsModalOpen(true);
+            }
+          };
+          reader.readAsDataURL(file);
+          break;
+        }
+      }
+    };
+
+    window.addEventListener("paste", handleGlobalPaste);
+    return () => window.removeEventListener("paste", handleGlobalPaste);
   }, []);
 
   const handleSelectHackathon = useCallback((id: string) => {
@@ -54,12 +94,33 @@ export function HackVaultApp({
   }, []);
 
   const handleOpenAddModal = useCallback(() => {
-    // Wired in modal milestone
+    setEditingHackathon(null);
+    setPastedImageDataUrl(null);
+    setIsModalOpen(true);
   }, []);
 
-  const handleEditHackathon = useCallback((_hackathon: Hackathon) => {
-    // Wired in modal milestone
+  const handleEditHackathon = useCallback((hackathon: Hackathon) => {
+    setPastedImageDataUrl(null);
+    setEditingHackathon(hackathon);
+    setIsModalOpen(true);
   }, []);
+
+  const handleModalSaved = useCallback(
+    (saved: Hackathon, isEdit: boolean) => {
+      if (isEdit) {
+        setHackathons((prev) =>
+          prev.map((h) => (h.id === saved.id ? saved : h))
+        );
+      } else {
+        setHackathons((prev) => [saved, ...prev]);
+        handleSelectHackathon(saved.id);
+      }
+      setIsModalOpen(false);
+      setPastedImageDataUrl(null);
+      setEditingHackathon(null);
+    },
+    [handleSelectHackathon]
+  );
 
   const activeWindowId =
     openWindowIds.length > 0 ? openWindowIds[openWindowIds.length - 1] : null;
@@ -134,6 +195,18 @@ export function HackVaultApp({
           })}
         </AnimatePresence>
       </main>
+
+      <HackathonModal
+        isOpen={isModalOpen}
+        initialImageDataUrl={pastedImageDataUrl}
+        editingHackathon={editingHackathon}
+        onClose={() => {
+          setIsModalOpen(false);
+          setPastedImageDataUrl(null);
+          setEditingHackathon(null);
+        }}
+        onSaved={handleModalSaved}
+      />
     </div>
   );
 }

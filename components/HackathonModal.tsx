@@ -1,0 +1,741 @@
+"use client";
+
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import {
+  X,
+  Upload,
+  Sparkles,
+  Plus,
+  Trash2,
+  AlertTriangle,
+  FileEdit,
+} from "lucide-react";
+import type {
+  EventType,
+  ExtractedHackathon,
+  Hackathon,
+  HackathonEvent,
+  HackathonLink,
+} from "@/lib/types";
+import { HACKATHON_COLORS } from "@/lib/utils";
+
+interface HackathonModalProps {
+  isOpen: boolean;
+  initialImageDataUrl: string | null;
+  editingHackathon: Hackathon | null;
+  onClose: () => void;
+  onSaved: (hackathon: Hackathon, isEdit: boolean) => void;
+}
+
+interface FormState {
+  title: string;
+  organizer: string;
+  summary: string;
+  mode: "Online" | "Offline" | "Hybrid" | "Unknown";
+  prizePool: string;
+  teamSize: string;
+  color: string;
+  links: HackathonLink[];
+  events: HackathonEvent[];
+}
+
+const EMPTY_FORM: FormState = {
+  title: "",
+  organizer: "",
+  summary: "",
+  mode: "Online",
+  prizePool: "",
+  teamSize: "",
+  color: "#FFDE00",
+  links: [],
+  events: [],
+};
+
+function makeLocalId(): string {
+  return `ev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function HackathonModal({
+  isOpen,
+  initialImageDataUrl,
+  editingHackathon,
+  onClose,
+  onSaved,
+}: HackathonModalProps) {
+  const [step, setStep] = useState<"upload" | "scanning" | "review">("upload");
+  const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const runGeminiExtraction = useCallback(async (dataUrl: string) => {
+    setStep("scanning");
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataUrl }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || "Failed to extract details from image.");
+        setStep("review");
+        return;
+      }
+
+      const ext = data.extracted as ExtractedHackathon;
+      setForm({
+        title: ext.title || "",
+        organizer: ext.organizer || "",
+        summary: ext.summary || "",
+        mode: ext.mode || "Unknown",
+        prizePool: ext.prizePool || "",
+        teamSize: ext.teamSize || "",
+        color: HACKATHON_COLORS[Math.floor(Math.random() * HACKATHON_COLORS.length)],
+        links: ext.links || [],
+        events: (ext.events || []).map((ev, idx) => ({
+          id: `${makeLocalId()}-${idx}`,
+          label: ev.label,
+          startDate: ev.startDate,
+          endDate: ev.endDate || "",
+          type: ev.type,
+        })),
+      });
+      setStep("review");
+    } catch {
+      setErrorMsg("Network error while scanning screenshot.");
+      setStep("review");
+    }
+  }, []);
+
+  // Initialize modal state when opened
+  useEffect(() => {
+    if (!isOpen) return;
+
+    if (editingHackathon) {
+      setImageDataUrl(editingHackathon.screenshotUrl || null);
+      setForm({
+        title: editingHackathon.title,
+        organizer: editingHackathon.organizer,
+        summary: editingHackathon.summary,
+        mode: editingHackathon.mode,
+        prizePool: editingHackathon.prizePool || "",
+        teamSize: editingHackathon.teamSize || "",
+        color: editingHackathon.color || "#FFDE00",
+        links: editingHackathon.links.map((l) => ({ ...l })),
+        events: editingHackathon.events.map((ev) => ({
+          ...ev,
+          endDate: ev.endDate || "",
+        })),
+      });
+      setErrorMsg(null);
+      setStep("review");
+      return;
+    }
+
+    setForm(EMPTY_FORM);
+    setErrorMsg(null);
+
+    if (initialImageDataUrl) {
+      setImageDataUrl(initialImageDataUrl);
+      runGeminiExtraction(initialImageDataUrl);
+    } else {
+      setImageDataUrl(null);
+      setStep("upload");
+    }
+  }, [isOpen, initialImageDataUrl, editingHackathon, runGeminiExtraction]);
+
+  const handleFile = useCallback(
+    (file: File) => {
+      if (!file.type.startsWith("image/")) {
+        setErrorMsg("Please select a valid image file (PNG, JPG, WebP).");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        if (typeof result === "string") {
+          setImageDataUrl(result);
+          runGeminiExtraction(result);
+        }
+      };
+      reader.readAsDataURL(file);
+    },
+    [runGeminiExtraction]
+  );
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDraggingOver(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleFile(file);
+  };
+
+  const handleAddEvent = () => {
+    setForm((prev) => ({
+      ...prev,
+      events: [
+        ...prev.events,
+        {
+          id: makeLocalId(),
+          label: "New Milestone",
+          startDate: new Date().toISOString().slice(0, 10),
+          endDate: "",
+          type: "other",
+        },
+      ],
+    }));
+  };
+
+  const handleUpdateEvent = (
+    idx: number,
+    patch: Partial<HackathonEvent>
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      events: prev.events.map((ev, i) => (i === idx ? { ...ev, ...patch } : ev)),
+    }));
+  };
+
+  const handleRemoveEvent = (idx: number) => {
+    setForm((prev) => ({
+      ...prev,
+      events: prev.events.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleAddLink = () => {
+    setForm((prev) => ({
+      ...prev,
+      links: [...prev.links, { label: "Website", url: "https://" }],
+    }));
+  };
+
+  const handleUpdateLink = (idx: number, patch: Partial<HackathonLink>) => {
+    setForm((prev) => ({
+      ...prev,
+      links: prev.links.map((l, i) => (i === idx ? { ...l, ...patch } : l)),
+    }));
+  };
+
+  const handleRemoveLink = (idx: number) => {
+    setForm((prev) => ({
+      ...prev,
+      links: prev.links.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.title.trim()) {
+      setErrorMsg("Hackathon title is required.");
+      return;
+    }
+
+    setIsSaving(true);
+    setErrorMsg(null);
+
+    try {
+      const cleanEvents = form.events
+        .filter((ev) => ev.label.trim() && /^\d{4}-\d{2}-\d{2}$/.test(ev.startDate))
+        .map((ev) => ({
+          ...ev,
+          endDate:
+            ev.endDate && /^\d{4}-\d{2}-\d{2}$/.test(ev.endDate)
+              ? ev.endDate
+              : undefined,
+        }));
+
+      const cleanLinks = form.links.filter(
+        (l) => l.label.trim() && l.url.trim()
+      );
+
+      if (editingHackathon) {
+        const res = await fetch(`/api/hackathons/${editingHackathon.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: form.title.trim(),
+            organizer: form.organizer.trim() || "Unknown Organizer",
+            summary: form.summary.trim(),
+            mode: form.mode,
+            prizePool: form.prizePool.trim() || undefined,
+            teamSize: form.teamSize.trim() || undefined,
+            color: form.color,
+            links: cleanLinks,
+            events: cleanEvents,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setErrorMsg(data.error || "Failed to update hackathon.");
+          return;
+        }
+        onSaved(data.hackathon, true);
+      } else {
+        const res = await fetch("/api/hackathons", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: form.title.trim(),
+            organizer: form.organizer.trim() || "Unknown Organizer",
+            summary: form.summary.trim(),
+            mode: form.mode,
+            prizePool: form.prizePool.trim() || undefined,
+            teamSize: form.teamSize.trim() || undefined,
+            color: form.color,
+            links: cleanLinks,
+            events: cleanEvents,
+            screenshotDataUrl: imageDataUrl || undefined,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setErrorMsg(data.error || "Failed to save hackathon.");
+          return;
+        }
+        onSaved(data.hackathon, false);
+      }
+    } catch {
+      setErrorMsg("Failed to save hackathon to local storage.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 md:p-6">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col border-[3px] border-black bg-[#FFFDF7] shadow-[8px_8px_0px_#000000]">
+        {/* Modal Header */}
+        <div className="flex items-center justify-between border-b-[3px] border-black bg-[#FFDE00] px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 stroke-[2.5]" />
+            <h2 className="text-base md:text-lg font-bold uppercase tracking-wide">
+              {editingHackathon
+                ? "Edit Hackathon"
+                : step === "upload"
+                ? "Scan Hackathon Screenshot"
+                : step === "scanning"
+                ? "Analyzing Poster with Gemini..."
+                : "Review & Save to Calendar"}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="nb-btn flex h-8 w-8 items-center justify-center bg-white cursor-pointer"
+            aria-label="Close modal"
+          >
+            <X className="h-4 w-4 stroke-[2.5]" />
+          </button>
+        </div>
+
+        {/* Modal Body */}
+        <div className="flex-1 overflow-y-auto p-4 md:p-6">
+          {errorMsg && (
+            <div className="mb-4 flex items-start gap-2.5 border-2 border-black bg-[#FF6B6B] p-3 text-black nb-shadow-sm">
+              <AlertTriangle className="h-5 w-5 shrink-0 stroke-[2.5] mt-0.5" />
+              <div className="text-xs font-bold leading-relaxed">
+                {errorMsg}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 1: UPLOAD / DROPZONE */}
+          {step === "upload" && (
+            <div className="space-y-4">
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingOver(true);
+                }}
+                onDragLeave={() => setIsDraggingOver(false)}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+                className={`flex min-h-[260px] cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-black p-8 text-center transition-colors ${
+                  isDraggingOver ? "bg-[#FFDE00]/40" : "bg-white hover:bg-[#FFF7AE]/40"
+                }`}
+              >
+                <div className="flex h-14 w-14 items-center justify-center border-2 border-black bg-[#4ECDC4] nb-shadow-sm">
+                  <Upload className="h-7 w-7 stroke-[2.5]" />
+                </div>
+                <p className="mt-4 text-lg font-bold">
+                  Drop hackathon poster or screenshot here
+                </p>
+                <p className="mt-1 font-mono text-xs text-neutral-600">
+                  Click to browse files, or press{" "}
+                  <span className="border border-black bg-[#FFDE00] px-1 font-bold text-black">
+                    Ctrl+V / ⌘V
+                  </span>{" "}
+                  to paste from clipboard
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleFile(file);
+                  }}
+                />
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setStep("review")}
+                  className="nb-btn inline-flex items-center gap-1.5 bg-white px-4 py-2 text-xs font-bold uppercase cursor-pointer"
+                >
+                  <FileEdit className="h-4 w-4 stroke-[2.5]" />
+                  Skip & Enter Manually
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2: SCANNING ANIMATION */}
+          {step === "scanning" && (
+            <div className="flex flex-col items-center justify-center py-10 text-center">
+              {imageDataUrl && (
+                <div className="relative mb-6 max-h-[220px] overflow-hidden border-[3px] border-black bg-white p-2 nb-shadow">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imageDataUrl}
+                    alt="Scanning preview"
+                    className="max-h-[200px] w-auto object-contain opacity-80"
+                  />
+                  <div className="absolute inset-x-0 top-0 h-1.5 bg-[#FFDE00] border-b-2 border-black animate-pulse" />
+                </div>
+              )}
+              <div className="inline-flex items-center gap-2 border-2 border-black bg-[#FFDE00] px-4 py-2 font-mono text-sm font-bold nb-shadow-sm animate-bounce">
+                <Sparkles className="h-4 w-4 stroke-[2.5]" />
+                GEMINI 2.5 FLASH EXTRACTING DATES...
+              </div>
+              <p className="mt-3 font-mono text-xs text-neutral-600">
+                Parsing deadlines, prize pool, mode, and links
+              </p>
+            </div>
+          )}
+
+          {/* STEP 3: REVIEW & EDIT FORM */}
+          {step === "review" && (
+            <form id="hackathon-form" onSubmit={handleSubmit} className="space-y-5">
+              {imageDataUrl && (
+                <div className="flex items-center gap-3 border-2 border-black bg-white p-2.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imageDataUrl}
+                    alt="Attached poster"
+                    className="h-16 w-16 shrink-0 border border-black object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-xs font-bold uppercase">
+                      Screenshot Attached
+                    </p>
+                    <p className="font-mono text-[11px] text-neutral-600">
+                      Saved locally to public/uploads/ on submit
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Basic Metadata */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Hackathon Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.title}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, title: e.target.value }))
+                    }
+                    placeholder="e.g. Global AI Buildathon 2026"
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-bold focus:bg-[#FFF7AE] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Organizer
+                  </label>
+                  <input
+                    type="text"
+                    value={form.organizer}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        organizer: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g. Devpost / MLH"
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-medium focus:bg-[#FFF7AE] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Mode
+                  </label>
+                  <select
+                    value={form.mode}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        mode: e.target.value as FormState["mode"],
+                      }))
+                    }
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-bold focus:bg-[#FFF7AE] focus:outline-none"
+                  >
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Unknown">Unknown</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Prize Pool
+                  </label>
+                  <input
+                    type="text"
+                    value={form.prizePool}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        prizePool: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g. $25,000"
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-medium focus:bg-[#FFF7AE] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Team Size
+                  </label>
+                  <input
+                    type="text"
+                    value={form.teamSize}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        teamSize: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g. 1-4 members"
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-medium focus:bg-[#FFF7AE] focus:outline-none"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Tag Color
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {HACKATHON_COLORS.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({ ...prev, color: hex }))
+                        }
+                        className={`h-7 w-7 border-2 border-black cursor-pointer transition-transform ${
+                          form.color === hex
+                            ? "scale-110 nb-shadow-sm ring-2 ring-black ring-offset-1"
+                            : ""
+                        }`}
+                        style={{ backgroundColor: hex }}
+                        aria-label={`Select color ${hex}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Summary
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={form.summary}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, summary: e.target.value }))
+                    }
+                    placeholder="Key tracks, themes, or eligibility notes..."
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-medium focus:bg-[#FFF7AE] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Events / Timeline Milestones */}
+              <div className="border-2 border-black bg-white p-3 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">
+                    Timeline Events & Deadlines
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAddEvent}
+                    className="nb-btn inline-flex items-center gap-1 bg-[#4ECDC4] px-2.5 py-1 font-mono text-xs font-bold cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                    Add Event
+                  </button>
+                </div>
+
+                {form.events.length === 0 ? (
+                  <p className="font-mono text-xs text-neutral-500">
+                    No events added yet. Add registration deadlines or hackathon dates.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {form.events.map((ev, idx) => (
+                      <div
+                        key={ev.id}
+                        className="grid grid-cols-1 md:grid-cols-12 gap-2 border-2 border-black bg-[#FFFDF7] p-2"
+                      >
+                        <input
+                          type="text"
+                          value={ev.label}
+                          onChange={(e) =>
+                            handleUpdateEvent(idx, { label: e.target.value })
+                          }
+                          placeholder="Event label"
+                          className="md:col-span-4 border border-black bg-white px-2 py-1 text-xs font-bold"
+                        />
+                        <select
+                          value={ev.type}
+                          onChange={(e) =>
+                            handleUpdateEvent(idx, {
+                              type: e.target.value as EventType,
+                            })
+                          }
+                          className="md:col-span-3 border border-black bg-white px-2 py-1 font-mono text-xs font-bold"
+                        >
+                          <option value="registration_deadline">Registration</option>
+                          <option value="hackathon_date">Hackathon</option>
+                          <option value="submission">Submission</option>
+                          <option value="other">Milestone</option>
+                        </select>
+                        <input
+                          type="date"
+                          value={ev.startDate}
+                          onChange={(e) =>
+                            handleUpdateEvent(idx, { startDate: e.target.value })
+                          }
+                          className="md:col-span-2 border border-black bg-white px-1.5 py-1 font-mono text-xs"
+                        />
+                        <input
+                          type="date"
+                          value={ev.endDate || ""}
+                          onChange={(e) =>
+                            handleUpdateEvent(idx, { endDate: e.target.value })
+                          }
+                          title="Optional end date"
+                          className="md:col-span-2 border border-black bg-white px-1.5 py-1 font-mono text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveEvent(idx)}
+                          className="md:col-span-1 flex items-center justify-center border border-black bg-[#FF6B6B] py-1 cursor-pointer"
+                          aria-label="Remove event"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Links */}
+              <div className="border-2 border-black bg-white p-3 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold uppercase">
+                    Links
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAddLink}
+                    className="nb-btn inline-flex items-center gap-1 bg-[#C4B5FD] px-2.5 py-1 font-mono text-xs font-bold cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                    Add Link
+                  </button>
+                </div>
+
+                {form.links.map((link, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={link.label}
+                      onChange={(e) =>
+                        handleUpdateLink(idx, { label: e.target.value })
+                      }
+                      placeholder="Label (e.g. Website)"
+                      className="w-1/3 border border-black bg-[#FFFDF7] px-2 py-1 text-xs font-bold"
+                    />
+                    <input
+                      type="text"
+                      value={link.url}
+                      onChange={(e) =>
+                        handleUpdateLink(idx, { url: e.target.value })
+                      }
+                      placeholder="https://..."
+                      className="flex-1 border border-black bg-[#FFFDF7] px-2 py-1 font-mono text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveLink(idx)}
+                      className="flex h-7 w-7 shrink-0 items-center justify-center border border-black bg-[#FF6B6B] cursor-pointer"
+                      aria-label="Remove link"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </form>
+          )}
+        </div>
+
+        {/* Modal Footer */}
+        {step === "review" && (
+          <div className="flex items-center justify-end gap-3 border-t-[3px] border-black bg-white px-4 py-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="nb-btn bg-white px-4 py-2 text-xs font-bold uppercase cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="hackathon-form"
+              disabled={isSaving}
+              className="nb-btn bg-[#FFDE00] px-5 py-2 text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
+            >
+              {isSaving
+                ? "Saving..."
+                : editingHackathon
+                ? "Update Hackathon"
+                : "Save to Calendar"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
