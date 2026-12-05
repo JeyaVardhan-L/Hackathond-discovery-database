@@ -1,0 +1,291 @@
+"use client";
+
+import React, { useState } from "react";
+import { motion, useDragControls } from "framer-motion";
+import {
+  ExternalLink,
+  Image as ImageIcon,
+  Pencil,
+  Trash2,
+  Users,
+  Trophy,
+  Globe,
+  Building2,
+} from "lucide-react";
+import type { Hackathon } from "@/lib/types";
+import { TimelineDiagram } from "./TimelineDiagram";
+
+interface FloatingWindowProps {
+  hackathon: Hackathon;
+  zIndex: number;
+  initialOffsetIndex: number;
+  todayStr: string | null;
+  constraintsRef: React.RefObject<HTMLDivElement | null>;
+  onFocus: () => void;
+  onClose: () => void;
+  onEdit: (hackathon: Hackathon) => void;
+  onDelete: (id: string) => Promise<void>;
+}
+
+export function FloatingWindow({
+  hackathon,
+  zIndex,
+  initialOffsetIndex,
+  todayStr,
+  constraintsRef,
+  onFocus,
+  onClose,
+  onEdit,
+  onDelete,
+}: FloatingWindowProps) {
+  const dragControls = useDragControls();
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [showScreenshot, setShowScreenshot] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const cascade = (initialOffsetIndex % 5) * 28;
+
+  const handleDeleteConfirm = async () => {
+    setIsDeleting(true);
+    try {
+      await onDelete(hackathon.id);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <motion.div
+      drag
+      dragControls={dragControls}
+      dragListener={false}
+      dragMomentum={false}
+      dragConstraints={constraintsRef}
+      dragElastic={0.05}
+      initial={{ opacity: 0, scale: 0.96, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.14 }}
+      onMouseDown={onFocus}
+      style={{
+        zIndex,
+        top: `${40 + cascade}px`,
+        left: `${36 + cascade}px`,
+      }}
+      className={`fixed md:absolute flex flex-col border-[3px] border-black bg-white shadow-[6px_6px_0px_#000000] max-w-[calc(100vw-24px)] ${
+        isExpanded
+          ? "w-[780px] max-h-[85vh]"
+          : "w-[540px] max-h-[78vh]"
+      }`}
+    >
+      {/* macOS-Style Neobrutalist Title Bar */}
+      <div
+        onPointerDown={(e) => {
+          onFocus();
+          dragControls.start(e);
+        }}
+        className="flex select-none items-center justify-between gap-3 border-b-[3px] border-black px-3 py-2.5 cursor-grab active:cursor-grabbing"
+        style={{ backgroundColor: hackathon.color || "#FFDE00" }}
+      >
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Red Close */}
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+            className="h-4 w-4 rounded-full border-2 border-black bg-[#FF6B6B] hover:scale-110 transition-transform cursor-pointer"
+            title="Close window"
+            aria-label="Close window"
+          />
+          {/* Yellow Minimize */}
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsMinimized((v) => !v);
+            }}
+            className="h-4 w-4 rounded-full border-2 border-black bg-[#FFDE00] hover:scale-110 transition-transform cursor-pointer"
+            title={isMinimized ? "Restore window" : "Minimize window"}
+            aria-label={isMinimized ? "Restore window" : "Minimize window"}
+          />
+          {/* Green Toggle Expand/Compact */}
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsExpanded((v) => !v);
+              if (isMinimized) setIsMinimized(false);
+            }}
+            className="h-4 w-4 rounded-full border-2 border-black bg-[#4ECDC4] hover:scale-110 transition-transform cursor-pointer"
+            title={isExpanded ? "Compact size" : "Expand window"}
+            aria-label={isExpanded ? "Compact size" : "Expand window"}
+          />
+        </div>
+
+        <h3 className="truncate text-sm font-bold uppercase tracking-wide text-black">
+          {hackathon.title}
+        </h3>
+
+        <span className="shrink-0 border-2 border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+          {hackathon.mode}
+        </span>
+      </div>
+
+      {/* Window Body */}
+      {!isMinimized && (
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* 1. Quick Metadata Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="border-2 border-black bg-[#FFFDF7] p-2">
+              <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
+                <Building2 className="h-3 w-3" />
+                Organizer
+              </div>
+              <p className="mt-0.5 truncate text-xs font-bold">
+                {hackathon.organizer || "Unknown"}
+              </p>
+            </div>
+
+            <div className="border-2 border-black bg-[#FFFDF7] p-2">
+              <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
+                <Globe className="h-3 w-3" />
+                Mode
+              </div>
+              <p className="mt-0.5 truncate text-xs font-bold">
+                {hackathon.mode}
+              </p>
+            </div>
+
+            <div className="border-2 border-black bg-[#FFFDF7] p-2">
+              <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
+                <Trophy className="h-3 w-3" />
+                Prize Pool
+              </div>
+              <p className="mt-0.5 truncate text-xs font-bold">
+                {hackathon.prizePool || "TBA"}
+              </p>
+            </div>
+
+            <div className="border-2 border-black bg-[#FFFDF7] p-2">
+              <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
+                <Users className="h-3 w-3" />
+                Team Size
+              </div>
+              <p className="mt-0.5 truncate text-xs font-bold">
+                {hackathon.teamSize || "Flexible"}
+              </p>
+            </div>
+          </div>
+
+          {/* 2. Visual Timeline Diagram */}
+          <TimelineDiagram events={hackathon.events} todayStr={todayStr} />
+
+          {/* 3. Related Links */}
+          {hackathon.links.length > 0 && (
+            <div>
+              <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-black mb-2">
+                Links & Resources
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {hackathon.links.map((link, idx) => (
+                  <a
+                    key={`${link.url}-${idx}`}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="nb-btn inline-flex items-center gap-1.5 bg-[#C4B5FD] px-3 py-1.5 text-xs font-bold text-black"
+                  >
+                    <span>{link.label}</span>
+                    <ExternalLink className="h-3 w-3 stroke-[2.5]" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 4. Summary & Screenshot Toggle */}
+          <div className="border-2 border-black bg-white p-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
+                Summary
+              </span>
+              {hackathon.screenshotUrl && (
+                <button
+                  type="button"
+                  onClick={() => setShowScreenshot((v) => !v)}
+                  className="nb-btn inline-flex items-center gap-1.5 bg-[#FFDE00] px-2.5 py-1 font-mono text-[11px] font-bold cursor-pointer"
+                >
+                  <ImageIcon className="h-3.5 w-3.5 stroke-[2.5]" />
+                  {showScreenshot ? "Hide Screenshot" : "View Screenshot"}
+                </button>
+              )}
+            </div>
+
+            <p className="text-sm leading-relaxed text-neutral-800 whitespace-pre-line">
+              {hackathon.summary || "No summary provided."}
+            </p>
+
+            {showScreenshot && hackathon.screenshotUrl && (
+              <div className="border-2 border-black bg-neutral-100 p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={hackathon.screenshotUrl}
+                  alt={`${hackathon.title} poster screenshot`}
+                  className="w-full h-auto max-h-[420px] object-contain border border-black"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Edit / Delete Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t-2 border-black">
+            <button
+              type="button"
+              onClick={() => onEdit(hackathon)}
+              className="nb-btn inline-flex items-center gap-1.5 bg-white px-3 py-1.5 text-xs font-bold cursor-pointer"
+            >
+              <Pencil className="h-3.5 w-3.5 stroke-[2.5]" />
+              Edit Details
+            </button>
+
+            {confirmDelete ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={handleDeleteConfirm}
+                  className="nb-btn bg-[#FF6B6B] px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {isDeleting ? "Deleting..." : "Confirm Delete"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="nb-btn bg-white px-3 py-1.5 text-xs font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="nb-btn inline-flex items-center gap-1.5 bg-[#FF6B6B] px-3 py-1.5 text-xs font-bold cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5 stroke-[2.5]" />
+                Delete
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
