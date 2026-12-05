@@ -140,6 +140,19 @@ export function HackVaultApp({
     [handleSelectHackathon]
   );
 
+  const handleModalSavedBatch = useCallback(
+    (savedList: Hackathon[]) => {
+      if (savedList.length > 0) {
+        setHackathons((prev) => [...savedList, ...prev]);
+        handleSelectHackathon(savedList[0].id);
+      }
+      setIsModalOpen(false);
+      setPastedImageDataUrls([]);
+      setEditingHackathon(null);
+    },
+    [handleSelectHackathon]
+  );
+
   const activeWindowId =
     openWindowIds.length > 0 ? openWindowIds[openWindowIds.length - 1] : null;
 
@@ -226,6 +239,7 @@ export function HackVaultApp({
             setEditingHackathon(null);
           }}
           onSaved={handleModalSaved}
+          onSavedBatch={handleModalSavedBatch}
         />
       )}
     </div>

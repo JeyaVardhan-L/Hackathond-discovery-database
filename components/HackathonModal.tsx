@@ -9,6 +9,11 @@ import {
   Trash2,
   AlertTriangle,
   FileEdit,
+  ChevronDown,
+  ChevronUp,
+  Globe,
+  Layers,
+  Images,
 } from "lucide-react";
 import type {
   EventType,
@@ -17,7 +22,7 @@ import type {
   HackathonEvent,
   HackathonLink,
 } from "@/lib/types";
-import { HACKATHON_COLORS } from "@/lib/utils";
+import { HACKATHON_COLORS, formatEventDateRange } from "@/lib/utils";
 
 interface HackathonModalProps {
   isOpen: boolean;
@@ -25,6 +30,7 @@ interface HackathonModalProps {
   editingHackathon: Hackathon | null;
   onClose: () => void;
   onSaved: (hackathon: Hackathon, isEdit: boolean) => void;
+  onSavedBatch: (hackathons: Hackathon[]) => void;
 }
 
 interface FormState {
@@ -37,6 +43,16 @@ interface FormState {
   color: string;
   links: HackathonLink[];
   events: HackathonEvent[];
+  webResearched?: boolean;
+  sources?: string[];
+}
+
+interface BatchItem {
+  localId: string;
+  imageDataUrl: string;
+  form: FormState;
+  error?: string;
+  expanded: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -55,24 +71,46 @@ function makeLocalId(): string {
   return `ev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function extractedToForm(ext: ExtractedHackathon, colorIdx = 0): FormState {
+  return {
+    title: ext.title || "",
+    organizer: ext.organizer || "",
+    summary: ext.summary || "",
+    mode: ext.mode || "Unknown",
+    prizePool: ext.prizePool || "",
+    teamSize: ext.teamSize || "",
+    color: HACKATHON_COLORS[colorIdx % HACKATHON_COLORS.length],
+    links: ext.links || [],
+    events: (ext.events || []).map((ev, idx) => ({
+      id: `${makeLocalId()}-${idx}`,
+      label: ev.label,
+      startDate: ev.startDate,
+      endDate: ev.endDate || "",
+      type: ev.type,
+    })),
+    webResearched: ext.webResearched,
+    sources: ext.sources,
+  };
+}
+
 export function HackathonModal({
   isOpen,
   pastedImageDataUrls,
   editingHackathon,
   onClose,
   onSaved,
+  onSavedBatch,
 }: HackathonModalProps) {
-  const [step, setStep] = useState<"upload" | "scanning" | "review">(() =>
-    editingHackathon ? "review" : "upload"
-  );
+  const [uploadMode, setUploadMode] = useState<"batch" | "single">("batch");
+  const [step, setStep] = useState<
+    "upload" | "scanning" | "review" | "batch-review"
+  >(() => (editingHackathon ? "review" : "upload"));
 
-  // Locally added images (file picker / drop), combined with pastedImageDataUrls
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [removedPastedCount, setRemovedPastedCount] = useState<Set<number>>(
     () => new Set()
   );
 
-  // Existing saved URLs when editing
   const [retainedUrls, setRetainedUrls] = useState<string[]>(() => {
     if (!editingHackathon) return [];
     if (editingHackathon.screenshotUrls?.length) {
@@ -81,9 +119,17 @@ export function HackathonModal({
     return editingHackathon.screenshotUrl ? [editingHackathon.screenshotUrl] : [];
   });
 
+  const [scanProgress, setScanProgress] = useState<{
+    done: number;
+    total: number;
+    label: string;
+  }>({ done: 0, total: 0, label: "" });
+
+  const [batchItems, setBatchItems] = useState<BatchItem[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
+
   const [form, setForm] = useState<FormState>(() => {
     if (editingHackathon) {
       return {
@@ -99,21 +145,28 @@ export function HackathonModal({
           ...ev,
           endDate: ev.endDate || "",
         })),
+        webResearched: editingHackathon.webResearched,
+        sources: editingHackathon.sources,
       };
     }
     return EMPTY_FORM;
   });
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Unified list of newly queued data URLs
   const activePasted = pastedImageDataUrls.filter(
     (_, idx) => !removedPastedCount.has(idx)
   );
   const queuedImages = [...activePasted, ...localImages];
 
-  const runVisionExtraction = useCallback(async (images: string[]) => {
+  const runSingleExtraction = useCallback(async (images: string[]) => {
     if (images.length === 0) return;
     setStep("scanning");
+    setScanProgress({
+      done: 0,
+      total: 1,
+      label: `Analyzing ${images.length} screenshot(s) & web researching...`,
+    });
     setErrorMsg(null);
     try {
       const res = await fetch("/api/extract", {
@@ -130,29 +183,104 @@ export function HackathonModal({
       }
 
       const ext = data.extracted as ExtractedHackathon;
-      setForm({
-        title: ext.title || "",
-        organizer: ext.organizer || "",
-        summary: ext.summary || "",
-        mode: ext.mode || "Unknown",
-        prizePool: ext.prizePool || "",
-        teamSize: ext.teamSize || "",
-        color:
-          HACKATHON_COLORS[Math.floor(Math.random() * HACKATHON_COLORS.length)],
-        links: ext.links || [],
-        events: (ext.events || []).map((ev, idx) => ({
-          id: `${makeLocalId()}-${idx}`,
-          label: ev.label,
-          startDate: ev.startDate,
-          endDate: ev.endDate || "",
-          type: ev.type,
-        })),
-      });
+      setForm(
+        extractedToForm(ext, Math.floor(Math.random() * HACKATHON_COLORS.length))
+      );
       setStep("review");
     } catch {
       setErrorMsg("Network error while scanning screenshots.");
       setStep("review");
     }
+  }, []);
+
+  const runBatchExtraction = useCallback(async (images: string[]) => {
+    if (images.length === 0) return;
+    setStep("scanning");
+    setErrorMsg(null);
+    const total = images.length;
+    setScanProgress({
+      done: 0,
+      total,
+      label: `Scanning 1 of ${total}: Vision & Web researching...`,
+    });
+
+    const results: BatchItem[] = new Array(total);
+    let completed = 0;
+
+    // Process 2 at a time for fast yet respectful concurrency
+    const concurrency = 2;
+    let cursor = 0;
+
+    const worker = async () => {
+      while (cursor < total) {
+        const idx = cursor++;
+        const imgUrl = images[idx];
+        setScanProgress({
+          done: completed,
+          total,
+          label: `Scanning ${Math.min(completed + 1, total)} of ${total}: Web researching...`,
+        });
+
+        try {
+          const res = await fetch("/api/extract", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ images: [imgUrl] }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            results[idx] = {
+              localId: makeLocalId(),
+              imageDataUrl: imgUrl,
+              form: {
+                ...EMPTY_FORM,
+                title: `Hackathon #${idx + 1}`,
+                color: HACKATHON_COLORS[idx % HACKATHON_COLORS.length],
+              },
+              error: data.error || "Extraction failed — edit manually",
+              expanded: true,
+            };
+          } else {
+            const ext = data.extracted as ExtractedHackathon;
+            results[idx] = {
+              localId: makeLocalId(),
+              imageDataUrl: imgUrl,
+              form: extractedToForm(ext, idx),
+              expanded: false,
+            };
+          }
+        } catch {
+          results[idx] = {
+            localId: makeLocalId(),
+            imageDataUrl: imgUrl,
+            form: {
+              ...EMPTY_FORM,
+              title: `Hackathon #${idx + 1}`,
+              color: HACKATHON_COLORS[idx % HACKATHON_COLORS.length],
+            },
+            error: "Network error — edit manually",
+            expanded: true,
+          };
+        }
+
+        completed++;
+        setScanProgress({
+          done: completed,
+          total,
+          label:
+            completed < total
+              ? `Scanning ${completed + 1} of ${total}: Web researching...`
+              : `Completed ${total} of ${total}!`,
+        });
+      }
+    };
+
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, total) }, () => worker())
+    );
+
+    setBatchItems(results);
+    setStep("batch-review");
   }, []);
 
   const handleFiles = useCallback((files: FileList | File[]) => {
@@ -186,7 +314,6 @@ export function HackathonModal({
 
   const handleRemoveQueuedImage = (queuedIdx: number) => {
     if (queuedIdx < activePasted.length) {
-      // Find the original index in pastedImageDataUrls
       let seen = 0;
       for (let i = 0; i < pastedImageDataUrls.length; i++) {
         if (!removedPastedCount.has(i)) {
@@ -215,6 +342,7 @@ export function HackathonModal({
     }
   };
 
+  // Single form event/link helpers
   const handleAddEvent = () => {
     setForm((prev) => ({
       ...prev,
@@ -266,7 +394,91 @@ export function HackathonModal({
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Batch item helpers
+  const updateBatchItemForm = (localId: string, patch: Partial<FormState>) => {
+    setBatchItems((prev) =>
+      prev.map((item) =>
+        item.localId === localId
+          ? { ...item, form: { ...item.form, ...patch } }
+          : item
+      )
+    );
+  };
+
+  const toggleBatchExpand = (localId: string) => {
+    setBatchItems((prev) =>
+      prev.map((item) =>
+        item.localId === localId ? { ...item, expanded: !item.expanded } : item
+      )
+    );
+  };
+
+  const removeBatchItem = (localId: string) => {
+    setBatchItems((prev) => prev.filter((item) => item.localId !== localId));
+  };
+
+  const handleSaveBatch = async () => {
+    if (batchItems.length === 0) return;
+    setIsSaving(true);
+    setErrorMsg(null);
+    const savedHackathons: Hackathon[] = [];
+
+    try {
+      for (const item of batchItems) {
+        const f = item.form;
+        const cleanEvents = f.events
+          .filter(
+            (ev) => ev.label.trim() && /^\d{4}-\d{2}-\d{2}$/.test(ev.startDate)
+          )
+          .map((ev) => ({
+            ...ev,
+            endDate:
+              ev.endDate && /^\d{4}-\d{2}-\d{2}$/.test(ev.endDate)
+                ? ev.endDate
+                : undefined,
+          }));
+        const cleanLinks = f.links.filter(
+          (l) => l.label.trim() && l.url.trim()
+        );
+
+        const res = await fetch("/api/hackathons", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: f.title.trim() || "Untitled Hackathon",
+            organizer: f.organizer.trim() || "Unknown Organizer",
+            summary: f.summary.trim(),
+            mode: f.mode,
+            prizePool: f.prizePool.trim() || undefined,
+            teamSize: f.teamSize.trim() || undefined,
+            color: f.color,
+            links: cleanLinks,
+            events: cleanEvents,
+            screenshotDataUrls: [item.imageDataUrl],
+            webResearched: f.webResearched,
+            sources: f.sources,
+          }),
+        });
+
+        const data = await res.json();
+        if (res.ok && data.hackathon) {
+          savedHackathons.push(data.hackathon);
+        }
+      }
+
+      if (savedHackathons.length === 0) {
+        setErrorMsg("Failed to save batch hackathons.");
+        return;
+      }
+      onSavedBatch(savedHackathons);
+    } catch {
+      setErrorMsg("Network error while saving batch hackathons.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSubmitSingle = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.title.trim()) {
       setErrorMsg("Hackathon title is required.");
@@ -308,7 +520,8 @@ export function HackathonModal({
             links: cleanLinks,
             events: cleanEvents,
             retainedScreenshotUrls: retainedUrls,
-            screenshotDataUrls: queuedImages.length > 0 ? queuedImages : undefined,
+            screenshotDataUrls:
+              queuedImages.length > 0 ? queuedImages : undefined,
           }),
         });
         const data = await res.json();
@@ -333,6 +546,8 @@ export function HackathonModal({
             events: cleanEvents,
             screenshotDataUrls:
               queuedImages.length > 0 ? queuedImages : undefined,
+            webResearched: form.webResearched,
+            sources: form.sources,
           }),
         });
         const data = await res.json();
@@ -352,12 +567,16 @@ export function HackathonModal({
   if (!isOpen) return null;
 
   const totalPreviewCount = retainedUrls.length + queuedImages.length;
+  const progressPct =
+    scanProgress.total > 0
+      ? Math.round((scanProgress.done / scanProgress.total) * 100)
+      : 0;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 md:p-6">
       <div className="flex max-h-[92vh] w-full max-w-3xl flex-col border-[3px] border-black bg-[#FFFDF7] shadow-[8px_8px_0px_#000000]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b-[3px] border-black bg-[#FFDE00] px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between border-b-[3px] border-black bg-[#FFDE00] px-4 py-3">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 stroke-[2.5]" />
             <h2 className="text-base md:text-lg font-bold uppercase tracking-wide">
@@ -366,7 +585,9 @@ export function HackathonModal({
                 : step === "upload"
                 ? "Scan Hackathon Screenshots"
                 : step === "scanning"
-                ? "Analyzing Screenshots..."
+                ? "Vision + Web Research..."
+                : step === "batch-review"
+                ? `Batch Review (${batchItems.length})`
                 : "Review & Save to Calendar"}
             </h2>
           </div>
@@ -394,6 +615,48 @@ export function HackathonModal({
           {/* STEP 1: UPLOAD / QUEUE */}
           {step === "upload" && (
             <div className="space-y-4">
+              {/* Mode Toggle */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-2 border-black bg-white p-2">
+                <button
+                  type="button"
+                  onClick={() => setUploadMode("batch")}
+                  className={`flex items-center gap-2 border-2 border-black px-3 py-2 text-left transition-all cursor-pointer ${
+                    uploadMode === "batch"
+                      ? "bg-[#FFDE00] nb-shadow-sm"
+                      : "bg-[#FFFDF7] opacity-75 hover:opacity-100"
+                  }`}
+                >
+                  <Layers className="h-4 w-4 shrink-0 stroke-[2.5]" />
+                  <div>
+                    <p className="text-xs font-bold uppercase">
+                      Batch Mode (Default)
+                    </p>
+                    <p className="font-mono text-[10px] text-neutral-700">
+                      Each screenshot = 1 separate hackathon
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setUploadMode("single")}
+                  className={`flex items-center gap-2 border-2 border-black px-3 py-2 text-left transition-all cursor-pointer ${
+                    uploadMode === "single"
+                      ? "bg-[#4ECDC4] nb-shadow-sm"
+                      : "bg-[#FFFDF7] opacity-75 hover:opacity-100"
+                  }`}
+                >
+                  <Images className="h-4 w-4 shrink-0 stroke-[2.5]" />
+                  <div>
+                    <p className="text-xs font-bold uppercase">Single Mode</p>
+                    <p className="font-mono text-[10px] text-neutral-700">
+                      Combine all screenshots into 1 hackathon
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              {/* Dropzone */}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -402,7 +665,7 @@ export function HackathonModal({
                 onDragLeave={() => setIsDraggingOver(false)}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex min-h-[210px] cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-black p-6 text-center transition-colors ${
+                className={`flex min-h-[190px] cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-black p-6 text-center transition-colors ${
                   isDraggingOver
                     ? "bg-[#FFDE00]/40"
                     : "bg-white hover:bg-[#FFF7AE]/40"
@@ -412,7 +675,7 @@ export function HackathonModal({
                   <Upload className="h-6 w-6 stroke-[2.5]" />
                 </div>
                 <p className="mt-3 text-base md:text-lg font-bold">
-                  Drop hackathon screenshots here (poster, timeline, prizes)
+                  Drop hackathon screenshots here (1 or 10+ at once)
                 </p>
                 <p className="mt-1 font-mono text-xs text-neutral-600">
                   Select multiple files, or press{" "}
@@ -493,53 +756,238 @@ export function HackathonModal({
                 {queuedImages.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => void runVisionExtraction(queuedImages)}
+                    onClick={() =>
+                      uploadMode === "batch"
+                        ? void runBatchExtraction(queuedImages)
+                        : void runSingleExtraction(queuedImages)
+                    }
                     className="nb-btn inline-flex items-center gap-2 bg-[#FFDE00] px-5 py-2 text-xs font-bold uppercase cursor-pointer"
                   >
                     <Sparkles className="h-4 w-4 stroke-[2.5]" />
-                    Scan {queuedImages.length}{" "}
-                    {queuedImages.length === 1 ? "Screenshot" : "Screenshots"}
+                    {uploadMode === "batch"
+                      ? `Scan & Research All (${queuedImages.length})`
+                      : `Scan ${queuedImages.length} ${
+                          queuedImages.length === 1
+                            ? "Screenshot"
+                            : "Screenshots"
+                        }`}
                   </button>
                 )}
               </div>
             </div>
           )}
 
-          {/* STEP 2: SCANNING ANIMATION */}
+          {/* STEP 2: SCANNING PROGRESS */}
           {step === "scanning" && (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-              {queuedImages.length > 0 && (
-                <div className="relative mb-6 flex max-w-full flex-wrap justify-center gap-2 border-[3px] border-black bg-white p-3 nb-shadow">
-                  {queuedImages.map((src, idx) => (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      key={idx}
-                      src={src}
-                      alt={`Scanning preview ${idx + 1}`}
-                      className="h-28 w-auto object-contain border border-black opacity-85"
-                    />
-                  ))}
-                  <div className="absolute inset-x-0 top-0 h-1.5 bg-[#FFDE00] border-b-2 border-black animate-pulse" />
+            <div className="flex flex-col items-center justify-center py-10 text-center space-y-5">
+              <div className="w-full max-w-md border-[3px] border-black bg-white p-3 nb-shadow">
+                <div className="flex items-center justify-between font-mono text-xs font-bold mb-2">
+                  <span>PROGRESS</span>
+                  <span>
+                    {scanProgress.done} / {scanProgress.total} ({progressPct}%)
+                  </span>
                 </div>
-              )}
-              <div className="inline-flex items-center gap-2 border-2 border-black bg-[#FFDE00] px-4 py-2 font-mono text-sm font-bold nb-shadow-sm animate-bounce">
-                <Sparkles className="h-4 w-4 stroke-[2.5]" />
-                EXTRACTING FROM {queuedImages.length}{" "}
-                {queuedImages.length === 1 ? "SCREENSHOT" : "SCREENSHOTS"}...
+                <div className="h-5 w-full border-2 border-black bg-[#FFFDF7] overflow-hidden">
+                  <div
+                    className="h-full bg-[#FFDE00] border-r-2 border-black transition-all duration-300"
+                    style={{ width: `${Math.max(progressPct, 8)}%` }}
+                  />
+                </div>
               </div>
-              <p className="mt-3 font-mono text-xs text-neutral-600">
-                Combining deadlines, prize pool, mode, and links
+
+              <div className="inline-flex items-center gap-2 border-2 border-black bg-[#4ECDC4] px-4 py-2 font-mono text-xs md:text-sm font-bold nb-shadow-sm animate-pulse">
+                <Globe className="h-4 w-4 stroke-[2.5]" />
+                {scanProgress.label || "Vision + Web Research in progress..."}
+              </div>
+
+              <p className="font-mono text-xs text-neutral-600 max-w-md">
+                Running vision pass, searching official pages, and synthesizing
+                deadlines & prize pools.
               </p>
             </div>
           )}
 
-          {/* STEP 3: REVIEW & EDIT FORM */}
+          {/* STEP 3A: BATCH REVIEW LIST */}
+          {step === "batch-review" && (
+            <div className="space-y-3">
+              {batchItems.length === 0 ? (
+                <div className="border-2 border-dashed border-black bg-white p-6 text-center">
+                  <p className="text-sm font-bold">All items removed.</p>
+                </div>
+              ) : (
+                batchItems.map((item, idx) => (
+                  <div
+                    key={item.localId}
+                    className="border-[3px] border-black bg-white nb-shadow-sm"
+                  >
+                    {/* Card Header */}
+                    <div className="flex items-center justify-between gap-3 p-3 bg-[#FFFDF7] border-b-2 border-black">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.imageDataUrl}
+                          alt={`Batch item ${idx + 1}`}
+                          className="h-12 w-14 shrink-0 border-2 border-black object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="h-3 w-3 shrink-0 rounded-full border-2 border-black"
+                              style={{ backgroundColor: item.form.color }}
+                            />
+                            <p className="truncate text-sm font-bold">
+                              {item.form.title || `Hackathon #${idx + 1}`}
+                            </p>
+                            {item.form.webResearched && (
+                              <span className="shrink-0 inline-flex items-center gap-1 border border-black bg-[#4ECDC4] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase">
+                                <Globe className="h-2.5 w-2.5" />
+                                Web Enriched
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 truncate font-mono text-[11px] text-neutral-600">
+                            {item.form.organizer || "Unknown"} ·{" "}
+                            {item.form.events.length} events ·{" "}
+                            {item.form.prizePool || "Prize TBA"}
+                          </p>
+                          {item.error && (
+                            <p className="mt-0.5 font-mono text-[10px] font-bold text-[#B91C1C]">
+                              {item.error}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => toggleBatchExpand(item.localId)}
+                          className="nb-btn flex h-8 items-center gap-1 bg-white px-2.5 font-mono text-xs font-bold cursor-pointer"
+                        >
+                          {item.expanded ? (
+                            <>
+                              Hide <ChevronUp className="h-3.5 w-3.5" />
+                            </>
+                          ) : (
+                            <>
+                              Edit <ChevronDown className="h-3.5 w-3.5" />
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeBatchItem(item.localId)}
+                          className="nb-btn flex h-8 w-8 items-center justify-center bg-[#FF6B6B] cursor-pointer"
+                          aria-label="Remove item"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Expandable Quick Edit Body */}
+                    {item.expanded && (
+                      <div className="p-3 space-y-3 bg-white">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div className="sm:col-span-2">
+                            <label className="block font-mono text-[10px] font-bold uppercase mb-1">
+                              Title
+                            </label>
+                            <input
+                              type="text"
+                              value={item.form.title}
+                              onChange={(e) =>
+                                updateBatchItemForm(item.localId, {
+                                  title: e.target.value,
+                                })
+                              }
+                              className="w-full border-2 border-black bg-[#FFFDF7] px-2.5 py-1.5 text-xs font-bold"
+                            />
+                          </div>
+                          <div>
+                            <label className="block font-mono text-[10px] font-bold uppercase mb-1">
+                              Organizer
+                            </label>
+                            <input
+                              type="text"
+                              value={item.form.organizer}
+                              onChange={(e) =>
+                                updateBatchItemForm(item.localId, {
+                                  organizer: e.target.value,
+                                })
+                              }
+                              className="w-full border-2 border-black bg-[#FFFDF7] px-2.5 py-1.5 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block font-mono text-[10px] font-bold uppercase mb-1">
+                              Prize Pool
+                            </label>
+                            <input
+                              type="text"
+                              value={item.form.prizePool}
+                              onChange={(e) =>
+                                updateBatchItemForm(item.localId, {
+                                  prizePool: e.target.value,
+                                })
+                              }
+                              className="w-full border-2 border-black bg-[#FFFDF7] px-2.5 py-1.5 text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        {item.form.events.length > 0 && (
+                          <div className="border border-black bg-[#FFFDF7] p-2 space-y-1">
+                            <p className="font-mono text-[10px] font-bold uppercase">
+                              Extracted Schedule
+                            </p>
+                            {item.form.events.map((ev) => (
+                              <div
+                                key={ev.id}
+                                className="flex items-center justify-between gap-2 font-mono text-[11px]"
+                              >
+                                <span className="truncate font-bold">
+                                  {ev.label}
+                                </span>
+                                <span className="shrink-0 text-neutral-700">
+                                  {formatEventDateRange(
+                                    ev.startDate,
+                                    ev.endDate
+                                  )}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* STEP 3B: SINGLE REVIEW & EDIT FORM */}
           {step === "review" && (
             <form
               id="hackathon-form"
-              onSubmit={handleSubmit}
+              onSubmit={handleSubmitSingle}
               className="space-y-5"
             >
+              {form.webResearched && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-black bg-[#4ECDC4] px-3 py-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase">
+                    <Globe className="h-4 w-4 stroke-[2.5]" />
+                    Web Enriched from Official Sources
+                  </span>
+                  {form.sources && form.sources.length > 0 && (
+                    <span className="font-mono text-[10px] truncate max-w-xs">
+                      {form.sources[0]}
+                    </span>
+                  )}
+                </div>
+              )}
+
               {totalPreviewCount > 0 && (
                 <div className="border-2 border-black bg-white p-3 space-y-2">
                   <div className="flex items-center justify-between">
@@ -872,8 +1320,8 @@ export function HackathonModal({
         </div>
 
         {/* Modal Footer */}
-        {step === "review" && (
-          <div className="flex items-center justify-end gap-3 border-t-[3px] border-black bg-white px-4 py-3">
+        {(step === "review" || step === "batch-review") && (
+          <div className="flex shrink-0 items-center justify-end gap-3 border-t-[3px] border-black bg-white px-4 py-3">
             <button
               type="button"
               onClick={onClose}
@@ -881,18 +1329,31 @@ export function HackathonModal({
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              form="hackathon-form"
-              disabled={isSaving}
-              className="nb-btn bg-[#FFDE00] px-5 py-2 text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
-            >
-              {isSaving
-                ? "Saving..."
-                : editingHackathon
-                ? "Update Hackathon"
-                : "Save to Calendar"}
-            </button>
+            {step === "batch-review" ? (
+              <button
+                type="button"
+                disabled={isSaving || batchItems.length === 0}
+                onClick={() => void handleSaveBatch()}
+                className="nb-btn bg-[#FFDE00] px-5 py-2 text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
+              >
+                {isSaving
+                  ? "Saving..."
+                  : `Save All (${batchItems.length}) to Calendar`}
+              </button>
+            ) : (
+              <button
+                type="submit"
+                form="hackathon-form"
+                disabled={isSaving}
+                className="nb-btn bg-[#FFDE00] px-5 py-2 text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
+              >
+                {isSaving
+                  ? "Saving..."
+                  : editingHackathon
+                  ? "Update Hackathon"
+                  : "Save to Calendar"}
+              </button>
+            )}
           </div>
         )}
       </div>
