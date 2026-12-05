@@ -40,8 +40,10 @@ export function HackVaultApp({
   );
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // Ordered list of open window IDs; index determines z-index (last = frontmost)
-  const [openWindowIds, setOpenWindowIds] = useState<string[]>([]);
+  // Single active floating window
+  const [activeHackathonId, setActiveHackathonId] = useState<string | null>(
+    null
+  );
   const workspaceRef = useRef<HTMLDivElement | null>(null);
 
   // Modal state
@@ -93,21 +95,22 @@ export function HackVaultApp({
   }, []);
 
   const handleSelectHackathon = useCallback((id: string) => {
-    setOpenWindowIds((prev) => {
-      const without = prev.filter((item) => item !== id);
-      return [...without, id];
-    });
+    setActiveHackathonId((prev) => (prev === id ? null : id));
   }, []);
 
-  const handleCloseWindow = useCallback((id: string) => {
-    setOpenWindowIds((prev) => prev.filter((item) => item !== id));
+  const handleOpenHackathon = useCallback((id: string) => {
+    setActiveHackathonId(id);
+  }, []);
+
+  const handleCloseWindow = useCallback(() => {
+    setActiveHackathonId(null);
   }, []);
 
   const handleDeleteHackathon = useCallback(async (id: string) => {
     const res = await fetch(`/api/hackathons/${id}`, { method: "DELETE" });
     if (res.ok) {
       setHackathons((prev) => prev.filter((h) => h.id !== id));
-      setOpenWindowIds((prev) => prev.filter((w) => w !== id));
+      setActiveHackathonId((prev) => (prev === id ? null : prev));
     }
   }, []);
 
@@ -131,37 +134,38 @@ export function HackVaultApp({
         );
       } else {
         setHackathons((prev) => [saved, ...prev]);
-        handleSelectHackathon(saved.id);
+        handleOpenHackathon(saved.id);
       }
       setIsModalOpen(false);
       setPastedImageDataUrls([]);
       setEditingHackathon(null);
     },
-    [handleSelectHackathon]
+    [handleOpenHackathon]
   );
 
   const handleModalSavedBatch = useCallback(
     (savedList: Hackathon[]) => {
       if (savedList.length > 0) {
         setHackathons((prev) => [...savedList, ...prev]);
-        handleSelectHackathon(savedList[0].id);
+        handleOpenHackathon(savedList[0].id);
       }
       setIsModalOpen(false);
       setPastedImageDataUrls([]);
       setEditingHackathon(null);
     },
-    [handleSelectHackathon]
+    [handleOpenHackathon]
   );
 
-  const activeWindowId =
-    openWindowIds.length > 0 ? openWindowIds[openWindowIds.length - 1] : null;
+  const activeHackathon = activeHackathonId
+    ? hackathons.find((h) => h.id === activeHackathonId) ?? null
+    : null;
 
   return (
     <div className="relative flex h-screen w-screen overflow-hidden bg-[#FFFDF7]">
       <Sidebar
         hackathons={hackathons}
-        openWindowIds={openWindowIds}
-        activeWindowId={activeWindowId}
+        openWindowIds={activeHackathonId ? [activeHackathonId] : []}
+        activeWindowId={activeHackathonId}
         todayStr={todayStr}
         isOpenMobile={isSidebarOpen}
         onCloseMobile={() => setIsSidebarOpen(false)}
@@ -204,26 +208,19 @@ export function HackVaultApp({
           />
         </div>
 
-        {/* Floating macOS-Style Hackathon Windows */}
-        <AnimatePresence>
-          {openWindowIds.map((winId, idx) => {
-            const hack = hackathons.find((h) => h.id === winId);
-            if (!hack) return null;
-            return (
-              <FloatingWindow
-                key={hack.id}
-                hackathon={hack}
-                zIndex={30 + idx}
-                initialOffsetIndex={idx}
-                todayStr={todayStr}
-                constraintsRef={workspaceRef}
-                onFocus={() => handleSelectHackathon(hack.id)}
-                onClose={() => handleCloseWindow(hack.id)}
-                onEdit={handleEditHackathon}
-                onDelete={handleDeleteHackathon}
-              />
-            );
-          })}
+        {/* Single Active Floating macOS-Style Hackathon Window */}
+        <AnimatePresence mode="wait">
+          {activeHackathon && (
+            <FloatingWindow
+              key={activeHackathon.id}
+              hackathon={activeHackathon}
+              todayStr={todayStr}
+              constraintsRef={workspaceRef}
+              onClose={handleCloseWindow}
+              onEdit={handleEditHackathon}
+              onDelete={handleDeleteHackathon}
+            />
+          )}
         </AnimatePresence>
       </main>
 

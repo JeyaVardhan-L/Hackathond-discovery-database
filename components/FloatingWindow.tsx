@@ -19,11 +19,8 @@ import { TimelineDiagram } from "./TimelineDiagram";
 
 interface FloatingWindowProps {
   hackathon: Hackathon;
-  zIndex: number;
-  initialOffsetIndex: number;
   todayStr: string | null;
   constraintsRef: React.RefObject<HTMLDivElement | null>;
-  onFocus: () => void;
   onClose: () => void;
   onEdit: (hackathon: Hackathon) => void;
   onDelete: (id: string) => Promise<void>;
@@ -31,11 +28,8 @@ interface FloatingWindowProps {
 
 export function FloatingWindow({
   hackathon,
-  zIndex,
-  initialOffsetIndex,
   todayStr,
   constraintsRef,
-  onFocus,
   onClose,
   onEdit,
   onDelete,
@@ -59,8 +53,6 @@ export function FloatingWindow({
       ? Math.min(activeScreenshotIdx, screenshots.length - 1)
       : 0;
 
-  const cascade = (initialOffsetIndex % 5) * 28;
-
   const handleDeleteConfirm = async () => {
     setIsDeleting(true);
     try {
@@ -71,38 +63,36 @@ export function FloatingWindow({
   };
 
   return (
-    <motion.div
-      drag
-      dragControls={dragControls}
-      dragListener={false}
-      dragMomentum={false}
-      dragConstraints={constraintsRef}
-      dragElastic={0.05}
-      initial={{ opacity: 0, scale: 0.96, y: 12 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.14 }}
-      onMouseDown={onFocus}
-      style={{
-        zIndex,
-        top: `${40 + cascade}px`,
-        left: `${36 + cascade}px`,
-      }}
-      className={`fixed md:absolute flex flex-col border-[3px] border-black bg-white shadow-[6px_6px_0px_#000000] max-w-[calc(100vw-24px)] ${
-        isExpanded
-          ? "w-[780px] max-h-[85vh]"
-          : "w-[540px] max-h-[78vh]"
-      }`}
-    >
-      {/* macOS-Style Neobrutalist Title Bar */}
-      <div
-        onPointerDown={(e) => {
-          onFocus();
-          dragControls.start(e);
+    <div className="pointer-events-none fixed inset-0 md:absolute z-40 flex items-center justify-center p-3 md:p-6">
+      <motion.div
+        drag
+        dragControls={dragControls}
+        dragListener={false}
+        dragMomentum={false}
+        dragConstraints={constraintsRef}
+        dragElastic={0.05}
+        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.94, y: 12 }}
+        transition={{
+          type: "spring",
+          stiffness: 380,
+          damping: 28,
         }}
-        className="flex select-none items-center justify-between gap-3 border-b-[3px] border-black px-3 py-2.5 cursor-grab active:cursor-grabbing"
-        style={{ backgroundColor: hackathon.color || "#FFDE00" }}
+        className={`pointer-events-auto flex flex-col border-[3px] border-black bg-white shadow-[6px_6px_0px_#000000] max-w-[calc(100vw-24px)] ${
+          isExpanded
+            ? "w-[780px] max-h-[86vh]"
+            : "w-[580px] max-h-[82vh]"
+        }`}
       >
+        {/* macOS-Style Neobrutalist Title Bar */}
+        <div
+          onPointerDown={(e) => {
+            dragControls.start(e);
+          }}
+          className="flex shrink-0 select-none items-center justify-between gap-3 border-b-[3px] border-black px-3 py-2.5 cursor-grab active:cursor-grabbing"
+          style={{ backgroundColor: hackathon.color || "#FFDE00" }}
+        >
         <div className="flex items-center gap-2 shrink-0">
           {/* Red Close */}
           <button
@@ -365,5 +355,6 @@ export function FloatingWindow({
         </div>
       )}
     </motion.div>
+    </div>
   );
 }
