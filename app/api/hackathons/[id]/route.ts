@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   readHackathons,
   writeHackathons,
-  deleteScreenshotFile,
+  deleteScreenshotFiles,
+  saveMultipleScreenshotsFromDataUrls,
 } from "@/lib/db";
 import { HackathonUpdateSchema } from "@/lib/types";
 
@@ -36,15 +37,58 @@ export async function PATCH(
 
     const current = hackathons[index];
     const updates = parsed.data;
+
+    const existingUrls =
+      current.screenshotUrls && current.screenshotUrls.length > 0
+        ? current.screenshotUrls
+        : current.screenshotUrl
+        ? [current.screenshotUrl]
+        : [];
+
+    let nextScreenshotUrls = existingUrls;
+    const hasScreenshotChanges =
+      updates.retainedScreenshotUrls !== undefined ||
+      (updates.screenshotDataUrls && updates.screenshotDataUrls.length > 0);
+
+    if (hasScreenshotChanges) {
+      const retained = updates.retainedScreenshotUrls ?? existingUrls;
+      const removed = existingUrls.filter((u) => !retained.includes(u));
+      if (removed.length > 0) {
+        await deleteScreenshotFiles(removed);
+      }
+
+      const newlySaved =
+        updates.screenshotDataUrls && updates.screenshotDataUrls.length > 0
+          ? await saveMultipleScreenshotsFromDataUrls(
+              `${id}-${Date.now()}`,
+              updates.screenshotDataUrls,
+              0
+            )
+          : [];
+
+      nextScreenshotUrls = [...retained, ...newlySaved];
+    }
+
+    const {
+      retainedScreenshotUrls: _retained,
+      screenshotDataUrls: _newDataUrls,
+      ...restUpdates
+    } = updates;
+    void _retained;
+    void _newDataUrls;
+
     const updated = {
       ...current,
-      ...updates,
+      ...restUpdates,
       events: updates.events
         ? updates.events.map((ev) => ({
             ...ev,
             endDate: ev.endDate ? ev.endDate : undefined,
           }))
         : current.events,
+      screenshotUrls:
+        nextScreenshotUrls.length > 0 ? nextScreenshotUrls : undefined,
+      screenshotUrl: nextScreenshotUrls[0],
     };
 
     hackathons[index] = updated;
@@ -78,7 +122,11 @@ export async function DELETE(
 
     const remaining = hackathons.filter((h) => h.id !== id);
     await writeHackathons(remaining);
-    await deleteScreenshotFile(target.screenshotUrl);
+
+    await deleteScreenshotFiles([
+      ...(target.screenshotUrls ?? []),
+      target.screenshotUrl,
+    ]);
 
     return NextResponse.json({ deletedId: id });
   } catch (error) {

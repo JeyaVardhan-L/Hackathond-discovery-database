@@ -30,7 +30,8 @@ export interface Hackathon {
   color: string;
   links: HackathonLink[];
   events: HackathonEvent[];
-  screenshotUrl?: string; // e.g., "/uploads/<id>.png"
+  screenshotUrl?: string; // e.g., "/uploads/<id>-0.png" (backward compat)
+  screenshotUrls?: string[]; // e.g., ["/uploads/<id>-0.png", ...]
   createdAt: string;
 }
 
@@ -69,6 +70,7 @@ export const HackathonCreateSchema = z.object({
   links: z.array(HackathonLinkSchema).default([]),
   events: z.array(HackathonEventSchema).default([]),
   screenshotDataUrl: z.string().optional(),
+  screenshotDataUrls: z.array(z.string()).optional(),
 });
 
 export const HackathonUpdateSchema = z.object({
@@ -81,6 +83,8 @@ export const HackathonUpdateSchema = z.object({
   color: z.string().optional(),
   links: z.array(HackathonLinkSchema).optional(),
   events: z.array(HackathonEventSchema).optional(),
+  retainedScreenshotUrls: z.array(z.string()).optional(),
+  screenshotDataUrls: z.array(z.string()).optional(),
 });
 
 export const ExtractedHackathonSchema = z.object({

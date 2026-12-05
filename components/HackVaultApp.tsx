@@ -46,9 +46,7 @@ export function HackVaultApp({
 
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [pastedImageDataUrl, setPastedImageDataUrl] = useState<string | null>(
-    null
-  );
+  const [pastedImageDataUrls, setPastedImageDataUrls] = useState<string[]>([]);
   const [editingHackathon, setEditingHackathon] = useState<Hackathon | null>(
     null
   );
@@ -59,24 +57,35 @@ export function HackVaultApp({
       const items = e.clipboardData?.items;
       if (!items) return;
 
+      const imageFiles: File[] = [];
       for (const item of Array.from(items)) {
         if (item.type.startsWith("image/")) {
           const file = item.getAsFile();
-          if (!file) continue;
-          e.preventDefault();
-
-          const reader = new FileReader();
-          reader.onload = () => {
-            if (typeof reader.result === "string") {
-              setEditingHackathon(null);
-              setPastedImageDataUrl(reader.result);
-              setIsModalOpen(true);
-            }
-          };
-          reader.readAsDataURL(file);
-          break;
+          if (file) imageFiles.push(file);
         }
       }
+
+      if (imageFiles.length === 0) return;
+      e.preventDefault();
+
+      Promise.all(
+        imageFiles.map(
+          (file) =>
+            new Promise<string | null>((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                resolve(typeof reader.result === "string" ? reader.result : null);
+              reader.onerror = () => resolve(null);
+              reader.readAsDataURL(file);
+            })
+        )
+      ).then((results) => {
+        const valid = results.filter((r): r is string => Boolean(r));
+        if (valid.length === 0) return;
+        setEditingHackathon(null);
+        setPastedImageDataUrls((prev) => [...prev, ...valid]);
+        setIsModalOpen(true);
+      });
     };
 
     window.addEventListener("paste", handleGlobalPaste);
@@ -104,12 +113,12 @@ export function HackVaultApp({
 
   const handleOpenAddModal = useCallback(() => {
     setEditingHackathon(null);
-    setPastedImageDataUrl(null);
+    setPastedImageDataUrls([]);
     setIsModalOpen(true);
   }, []);
 
   const handleEditHackathon = useCallback((hackathon: Hackathon) => {
-    setPastedImageDataUrl(null);
+    setPastedImageDataUrls([]);
     setEditingHackathon(hackathon);
     setIsModalOpen(true);
   }, []);
@@ -125,7 +134,7 @@ export function HackVaultApp({
         handleSelectHackathon(saved.id);
       }
       setIsModalOpen(false);
-      setPastedImageDataUrl(null);
+      setPastedImageDataUrls([]);
       setEditingHackathon(null);
     },
     [handleSelectHackathon]
@@ -207,16 +216,13 @@ export function HackVaultApp({
 
       {isModalOpen && (
         <HackathonModal
-          key={
-            editingHackathon?.id ||
-            (pastedImageDataUrl ? pastedImageDataUrl.slice(0, 48) : "new")
-          }
+          key={editingHackathon?.id || "new"}
           isOpen={isModalOpen}
-          initialImageDataUrl={pastedImageDataUrl}
+          pastedImageDataUrls={pastedImageDataUrls}
           editingHackathon={editingHackathon}
           onClose={() => {
             setIsModalOpen(false);
-            setPastedImageDataUrl(null);
+            setPastedImageDataUrls([]);
             setEditingHackathon(null);
           }}
           onSaved={handleModalSaved}

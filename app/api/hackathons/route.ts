@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import {
   readHackathons,
   writeHackathons,
-  saveScreenshotFromDataUrl,
+  saveMultipleScreenshotsFromDataUrls,
   saveScreenshotBuffer,
 } from "@/lib/db";
 import { HackathonCreateSchema, type Hackathon } from "@/lib/types";
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     const contentType = req.headers.get("content-type") || "";
     const id = randomUUID();
     let payload: unknown;
-    let screenshotUrl: string | undefined;
+    const savedUrls: string[] = [];
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
@@ -38,14 +38,21 @@ export async function POST(req: NextRequest) {
         );
       }
       payload = JSON.parse(rawData);
-      const file = formData.get("screenshot");
-      if (file instanceof File && file.size > 0) {
-        const arrayBuf = await file.arrayBuffer();
-        screenshotUrl = await saveScreenshotBuffer(
-          id,
-          Buffer.from(arrayBuf),
-          file.type || "image/png"
-        );
+      const files = [
+        ...formData.getAll("screenshots"),
+        ...formData.getAll("screenshot"),
+      ];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file instanceof File && file.size > 0) {
+          const arrayBuf = await file.arrayBuffer();
+          const url = await saveScreenshotBuffer(
+            `${id}-${i}`,
+            Buffer.from(arrayBuf),
+            file.type || "image/png"
+          );
+          savedUrls.push(url);
+        }
       }
     } else {
       payload = await req.json();
@@ -63,11 +70,20 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
-    if (!screenshotUrl && data.screenshotDataUrl) {
-      screenshotUrl = await saveScreenshotFromDataUrl(
+    const dataUrlsToSave: string[] = [];
+    if (data.screenshotDataUrls && data.screenshotDataUrls.length > 0) {
+      dataUrlsToSave.push(...data.screenshotDataUrls);
+    } else if (data.screenshotDataUrl) {
+      dataUrlsToSave.push(data.screenshotDataUrl);
+    }
+
+    if (dataUrlsToSave.length > 0) {
+      const extraSaved = await saveMultipleScreenshotsFromDataUrls(
         id,
-        data.screenshotDataUrl
+        dataUrlsToSave,
+        savedUrls.length
       );
+      savedUrls.push(...extraSaved);
     }
 
     const newHackathon: Hackathon = {
@@ -84,7 +100,8 @@ export async function POST(req: NextRequest) {
         ...ev,
         endDate: ev.endDate ? ev.endDate : undefined,
       })),
-      screenshotUrl,
+      screenshotUrl: savedUrls[0],
+      screenshotUrls: savedUrls.length > 0 ? savedUrls : undefined,
       createdAt: new Date().toISOString(),
     };
 

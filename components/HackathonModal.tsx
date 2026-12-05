@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import {
   X,
   Upload,
@@ -21,7 +21,7 @@ import { HACKATHON_COLORS } from "@/lib/utils";
 
 interface HackathonModalProps {
   isOpen: boolean;
-  initialImageDataUrl: string | null;
+  pastedImageDataUrls: string[];
   editingHackathon: Hackathon | null;
   onClose: () => void;
   onSaved: (hackathon: Hackathon, isEdit: boolean) => void;
@@ -57,19 +57,30 @@ function makeLocalId(): string {
 
 export function HackathonModal({
   isOpen,
-  initialImageDataUrl,
+  pastedImageDataUrls,
   editingHackathon,
   onClose,
   onSaved,
 }: HackathonModalProps) {
-  const [step, setStep] = useState<"upload" | "scanning" | "review">(() => {
-    if (editingHackathon) return "review";
-    if (initialImageDataUrl) return "scanning";
-    return "upload";
-  });
-  const [imageDataUrl, setImageDataUrl] = useState<string | null>(
-    () => editingHackathon?.screenshotUrl || initialImageDataUrl || null
+  const [step, setStep] = useState<"upload" | "scanning" | "review">(() =>
+    editingHackathon ? "review" : "upload"
   );
+
+  // Locally added images (file picker / drop), combined with pastedImageDataUrls
+  const [localImages, setLocalImages] = useState<string[]>([]);
+  const [removedPastedCount, setRemovedPastedCount] = useState<Set<number>>(
+    () => new Set()
+  );
+
+  // Existing saved URLs when editing
+  const [retainedUrls, setRetainedUrls] = useState<string[]>(() => {
+    if (!editingHackathon) return [];
+    if (editingHackathon.screenshotUrls?.length) {
+      return editingHackathon.screenshotUrls;
+    }
+    return editingHackathon.screenshotUrl ? [editingHackathon.screenshotUrl] : [];
+  });
+
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
@@ -93,20 +104,27 @@ export function HackathonModal({
     return EMPTY_FORM;
   });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const hasStartedInitialScan = useRef(false);
 
-  const runGeminiExtraction = useCallback(async (dataUrl: string) => {
+  // Unified list of newly queued data URLs
+  const activePasted = pastedImageDataUrls.filter(
+    (_, idx) => !removedPastedCount.has(idx)
+  );
+  const queuedImages = [...activePasted, ...localImages];
+
+  const runVisionExtraction = useCallback(async (images: string[]) => {
+    if (images.length === 0) return;
+    setStep("scanning");
     setErrorMsg(null);
     try {
       const res = await fetch("/api/extract", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: dataUrl }),
+        body: JSON.stringify({ images }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Failed to extract details from image.");
+        setErrorMsg(data.error || "Failed to extract details from screenshots.");
         setStep("review");
         return;
       }
@@ -119,7 +137,8 @@ export function HackathonModal({
         mode: ext.mode || "Unknown",
         prizePool: ext.prizePool || "",
         teamSize: ext.teamSize || "",
-        color: HACKATHON_COLORS[Math.floor(Math.random() * HACKATHON_COLORS.length)],
+        color:
+          HACKATHON_COLORS[Math.floor(Math.random() * HACKATHON_COLORS.length)],
         links: ext.links || [],
         events: (ext.events || []).map((ev, idx) => ({
           id: `${makeLocalId()}-${idx}`,
@@ -131,49 +150,69 @@ export function HackathonModal({
       });
       setStep("review");
     } catch {
-      setErrorMsg("Network error while scanning screenshot.");
+      setErrorMsg("Network error while scanning screenshots.");
       setStep("review");
     }
   }, []);
 
-  // Kick off extraction if opened with a pasted image
-  useEffect(() => {
-    if (
-      isOpen &&
-      !editingHackathon &&
-      initialImageDataUrl &&
-      !hasStartedInitialScan.current
-    ) {
-      hasStartedInitialScan.current = true;
-      void runGeminiExtraction(initialImageDataUrl);
+  const handleFiles = useCallback((files: FileList | File[]) => {
+    const validFiles = Array.from(files).filter((f) =>
+      f.type.startsWith("image/")
+    );
+    if (validFiles.length === 0) {
+      setErrorMsg("Please select valid image files (PNG, JPG, WebP).");
+      return;
     }
-  }, [isOpen, editingHackathon, initialImageDataUrl, runGeminiExtraction]);
+    setErrorMsg(null);
 
-  const handleFile = useCallback(
-    (file: File) => {
-      if (!file.type.startsWith("image/")) {
-        setErrorMsg("Please select a valid image file (PNG, JPG, WebP).");
-        return;
+    Promise.all(
+      validFiles.map(
+        (file) =>
+          new Promise<string | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(file);
+          })
+      )
+    ).then((results) => {
+      const urls = results.filter((r): r is string => Boolean(r));
+      if (urls.length > 0) {
+        setLocalImages((prev) => [...prev, ...urls]);
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result;
-        if (typeof result === "string") {
-          setImageDataUrl(result);
-          setStep("scanning");
-          void runGeminiExtraction(result);
+    });
+  }, []);
+
+  const handleRemoveQueuedImage = (queuedIdx: number) => {
+    if (queuedIdx < activePasted.length) {
+      // Find the original index in pastedImageDataUrls
+      let seen = 0;
+      for (let i = 0; i < pastedImageDataUrls.length; i++) {
+        if (!removedPastedCount.has(i)) {
+          if (seen === queuedIdx) {
+            setRemovedPastedCount((prev) => {
+              const next = new Set(prev);
+              next.add(i);
+              return next;
+            });
+            break;
+          }
+          seen++;
         }
-      };
-      reader.readAsDataURL(file);
-    },
-    [runGeminiExtraction]
-  );
+      }
+    } else {
+      const localIdx = queuedIdx - activePasted.length;
+      setLocalImages((prev) => prev.filter((_, i) => i !== localIdx));
+    }
+  };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDraggingOver(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) handleFile(file);
+    if (e.dataTransfer.files?.length) {
+      handleFiles(e.dataTransfer.files);
+    }
   };
 
   const handleAddEvent = () => {
@@ -192,10 +231,7 @@ export function HackathonModal({
     }));
   };
 
-  const handleUpdateEvent = (
-    idx: number,
-    patch: Partial<HackathonEvent>
-  ) => {
+  const handleUpdateEvent = (idx: number, patch: Partial<HackathonEvent>) => {
     setForm((prev) => ({
       ...prev,
       events: prev.events.map((ev, i) => (i === idx ? { ...ev, ...patch } : ev)),
@@ -242,7 +278,9 @@ export function HackathonModal({
 
     try {
       const cleanEvents = form.events
-        .filter((ev) => ev.label.trim() && /^\d{4}-\d{2}-\d{2}$/.test(ev.startDate))
+        .filter(
+          (ev) => ev.label.trim() && /^\d{4}-\d{2}-\d{2}$/.test(ev.startDate)
+        )
         .map((ev) => ({
           ...ev,
           endDate:
@@ -269,6 +307,8 @@ export function HackathonModal({
             color: form.color,
             links: cleanLinks,
             events: cleanEvents,
+            retainedScreenshotUrls: retainedUrls,
+            screenshotDataUrls: queuedImages.length > 0 ? queuedImages : undefined,
           }),
         });
         const data = await res.json();
@@ -291,7 +331,8 @@ export function HackathonModal({
             color: form.color,
             links: cleanLinks,
             events: cleanEvents,
-            screenshotDataUrl: imageDataUrl || undefined,
+            screenshotDataUrls:
+              queuedImages.length > 0 ? queuedImages : undefined,
           }),
         });
         const data = await res.json();
@@ -310,6 +351,8 @@ export function HackathonModal({
 
   if (!isOpen) return null;
 
+  const totalPreviewCount = retainedUrls.length + queuedImages.length;
+
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 md:p-6">
       <div className="flex max-h-[92vh] w-full max-w-3xl flex-col border-[3px] border-black bg-[#FFFDF7] shadow-[8px_8px_0px_#000000]">
@@ -321,9 +364,9 @@ export function HackathonModal({
               {editingHackathon
                 ? "Edit Hackathon"
                 : step === "upload"
-                ? "Scan Hackathon Screenshot"
+                ? "Scan Hackathon Screenshots"
                 : step === "scanning"
-                ? "Analyzing Poster with Gemini..."
+                ? "Analyzing Screenshots..."
                 : "Review & Save to Calendar"}
             </h2>
           </div>
@@ -348,7 +391,7 @@ export function HackathonModal({
             </div>
           )}
 
-          {/* STEP 1: UPLOAD / DROPZONE */}
+          {/* STEP 1: UPLOAD / QUEUE */}
           {step === "upload" && (
             <div className="space-y-4">
               <div
@@ -359,36 +402,85 @@ export function HackathonModal({
                 onDragLeave={() => setIsDraggingOver(false)}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex min-h-[260px] cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-black p-8 text-center transition-colors ${
-                  isDraggingOver ? "bg-[#FFDE00]/40" : "bg-white hover:bg-[#FFF7AE]/40"
+                className={`flex min-h-[210px] cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-black p-6 text-center transition-colors ${
+                  isDraggingOver
+                    ? "bg-[#FFDE00]/40"
+                    : "bg-white hover:bg-[#FFF7AE]/40"
                 }`}
               >
-                <div className="flex h-14 w-14 items-center justify-center border-2 border-black bg-[#4ECDC4] nb-shadow-sm">
-                  <Upload className="h-7 w-7 stroke-[2.5]" />
+                <div className="flex h-12 w-12 items-center justify-center border-2 border-black bg-[#4ECDC4] nb-shadow-sm">
+                  <Upload className="h-6 w-6 stroke-[2.5]" />
                 </div>
-                <p className="mt-4 text-lg font-bold">
-                  Drop hackathon poster or screenshot here
+                <p className="mt-3 text-base md:text-lg font-bold">
+                  Drop hackathon screenshots here (poster, timeline, prizes)
                 </p>
                 <p className="mt-1 font-mono text-xs text-neutral-600">
-                  Click to browse files, or press{" "}
+                  Select multiple files, or press{" "}
                   <span className="border border-black bg-[#FFDE00] px-1 font-bold text-black">
                     Ctrl+V / ⌘V
                   </span>{" "}
-                  to paste from clipboard
+                  repeatedly to queue screenshots
                 </p>
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
+                  multiple
                   className="hidden"
                   onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleFile(file);
+                    if (e.target.files?.length) {
+                      handleFiles(e.target.files);
+                      e.target.value = "";
+                    }
                   }}
                 />
               </div>
 
-              <div className="flex justify-end">
+              {/* Queued Thumbnail Strip */}
+              {queuedImages.length > 0 && (
+                <div className="border-2 border-black bg-white p-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold uppercase">
+                      Queued Screenshots ({queuedImages.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="font-mono text-xs font-bold underline cursor-pointer"
+                    >
+                      + Add More
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    {queuedImages.map((src, idx) => (
+                      <div
+                        key={idx}
+                        className="relative h-20 w-24 border-2 border-black bg-[#FFFDF7] p-1 nb-shadow-sm"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={src}
+                          alt={`Queued screenshot ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRemoveQueuedImage(idx);
+                          }}
+                          className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-black bg-[#FF6B6B] text-black hover:scale-110 cursor-pointer"
+                          aria-label={`Remove screenshot ${idx + 1}`}
+                        >
+                          <X className="h-3 w-3 stroke-[3]" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setStep("review")}
@@ -397,6 +489,18 @@ export function HackathonModal({
                   <FileEdit className="h-4 w-4 stroke-[2.5]" />
                   Skip & Enter Manually
                 </button>
+
+                {queuedImages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void runVisionExtraction(queuedImages)}
+                    className="nb-btn inline-flex items-center gap-2 bg-[#FFDE00] px-5 py-2 text-xs font-bold uppercase cursor-pointer"
+                  >
+                    <Sparkles className="h-4 w-4 stroke-[2.5]" />
+                    Scan {queuedImages.length}{" "}
+                    {queuedImages.length === 1 ? "Screenshot" : "Screenshots"}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -404,45 +508,95 @@ export function HackathonModal({
           {/* STEP 2: SCANNING ANIMATION */}
           {step === "scanning" && (
             <div className="flex flex-col items-center justify-center py-10 text-center">
-              {imageDataUrl && (
-                <div className="relative mb-6 max-h-[220px] overflow-hidden border-[3px] border-black bg-white p-2 nb-shadow">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={imageDataUrl}
-                    alt="Scanning preview"
-                    className="max-h-[200px] w-auto object-contain opacity-80"
-                  />
+              {queuedImages.length > 0 && (
+                <div className="relative mb-6 flex max-w-full flex-wrap justify-center gap-2 border-[3px] border-black bg-white p-3 nb-shadow">
+                  {queuedImages.map((src, idx) => (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      key={idx}
+                      src={src}
+                      alt={`Scanning preview ${idx + 1}`}
+                      className="h-28 w-auto object-contain border border-black opacity-85"
+                    />
+                  ))}
                   <div className="absolute inset-x-0 top-0 h-1.5 bg-[#FFDE00] border-b-2 border-black animate-pulse" />
                 </div>
               )}
               <div className="inline-flex items-center gap-2 border-2 border-black bg-[#FFDE00] px-4 py-2 font-mono text-sm font-bold nb-shadow-sm animate-bounce">
                 <Sparkles className="h-4 w-4 stroke-[2.5]" />
-                GEMINI 2.5 FLASH EXTRACTING DATES...
+                EXTRACTING FROM {queuedImages.length}{" "}
+                {queuedImages.length === 1 ? "SCREENSHOT" : "SCREENSHOTS"}...
               </div>
               <p className="mt-3 font-mono text-xs text-neutral-600">
-                Parsing deadlines, prize pool, mode, and links
+                Combining deadlines, prize pool, mode, and links
               </p>
             </div>
           )}
 
           {/* STEP 3: REVIEW & EDIT FORM */}
           {step === "review" && (
-            <form id="hackathon-form" onSubmit={handleSubmit} className="space-y-5">
-              {imageDataUrl && (
-                <div className="flex items-center gap-3 border-2 border-black bg-white p-2.5">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={imageDataUrl}
-                    alt="Attached poster"
-                    className="h-16 w-16 shrink-0 border border-black object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-mono text-xs font-bold uppercase">
-                      Screenshot Attached
-                    </p>
-                    <p className="font-mono text-[11px] text-neutral-600">
-                      Saved locally to public/uploads/ on submit
-                    </p>
+            <form
+              id="hackathon-form"
+              onSubmit={handleSubmit}
+              className="space-y-5"
+            >
+              {totalPreviewCount > 0 && (
+                <div className="border-2 border-black bg-white p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold uppercase">
+                      Attached Screenshots ({totalPreviewCount})
+                    </span>
+                    <span className="font-mono text-[11px] text-neutral-600">
+                      Saved locally to public/uploads/
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    {retainedUrls.map((url, idx) => (
+                      <div
+                        key={`ret-${url}`}
+                        className="relative h-16 w-20 border-2 border-black bg-[#FFFDF7] p-0.5"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={url}
+                          alt={`Saved screenshot ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRetainedUrls((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                          className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-black bg-[#FF6B6B] cursor-pointer"
+                          aria-label="Remove saved screenshot"
+                        >
+                          <X className="h-3 w-3 stroke-[3]" />
+                        </button>
+                      </div>
+                    ))}
+                    {queuedImages.map((src, idx) => (
+                      <div
+                        key={`new-${idx}`}
+                        className="relative h-16 w-20 border-2 border-black bg-[#FFFDF7] p-0.5"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={src}
+                          alt={`New screenshot ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveQueuedImage(idx)}
+                          className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-black bg-[#FF6B6B] cursor-pointer"
+                          aria-label="Remove screenshot"
+                        >
+                          <X className="h-3 w-3 stroke-[3]" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -598,7 +752,8 @@ export function HackathonModal({
 
                 {form.events.length === 0 ? (
                   <p className="font-mono text-xs text-neutral-500">
-                    No events added yet. Add registration deadlines or hackathon dates.
+                    No events added yet. Add registration deadlines or hackathon
+                    dates.
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -625,7 +780,9 @@ export function HackathonModal({
                           }
                           className="md:col-span-3 border border-black bg-white px-2 py-1 font-mono text-xs font-bold"
                         >
-                          <option value="registration_deadline">Registration</option>
+                          <option value="registration_deadline">
+                            Registration
+                          </option>
                           <option value="hackathon_date">Hackathon</option>
                           <option value="submission">Submission</option>
                           <option value="other">Milestone</option>
@@ -634,7 +791,9 @@ export function HackathonModal({
                           type="date"
                           value={ev.startDate}
                           onChange={(e) =>
-                            handleUpdateEvent(idx, { startDate: e.target.value })
+                            handleUpdateEvent(idx, {
+                              startDate: e.target.value,
+                            })
                           }
                           className="md:col-span-2 border border-black bg-white px-1.5 py-1 font-mono text-xs"
                         />

@@ -11,6 +11,8 @@ import {
   Trophy,
   Globe,
   Building2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import type { Hackathon } from "@/lib/types";
 import { TimelineDiagram } from "./TimelineDiagram";
@@ -42,8 +44,20 @@ export function FloatingWindow({
   const [isMinimized, setIsMinimized] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [showScreenshot, setShowScreenshot] = useState(false);
+  const [activeScreenshotIdx, setActiveScreenshotIdx] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const screenshots =
+    hackathon.screenshotUrls && hackathon.screenshotUrls.length > 0
+      ? hackathon.screenshotUrls
+      : hackathon.screenshotUrl
+      ? [hackathon.screenshotUrl]
+      : [];
+  const safeScreenshotIdx =
+    screenshots.length > 0
+      ? Math.min(activeScreenshotIdx, screenshots.length - 1)
+      : 0;
 
   const cascade = (initialOffsetIndex % 5) * 28;
 
@@ -216,14 +230,18 @@ export function FloatingWindow({
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
                 Summary
               </span>
-              {hackathon.screenshotUrl && (
+              {screenshots.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setShowScreenshot((v) => !v)}
                   className="nb-btn inline-flex items-center gap-1.5 bg-[#FFDE00] px-2.5 py-1 font-mono text-[11px] font-bold cursor-pointer"
                 >
                   <ImageIcon className="h-3.5 w-3.5 stroke-[2.5]" />
-                  {showScreenshot ? "Hide Screenshot" : "View Screenshot"}
+                  {showScreenshot
+                    ? "Hide Screenshots"
+                    : screenshots.length > 1
+                    ? `View Screenshots (${screenshots.length})`
+                    : "View Screenshot"}
                 </button>
               )}
             </div>
@@ -232,14 +250,74 @@ export function FloatingWindow({
               {hackathon.summary || "No summary provided."}
             </p>
 
-            {showScreenshot && hackathon.screenshotUrl && (
-              <div className="border-2 border-black bg-neutral-100 p-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={hackathon.screenshotUrl}
-                  alt={`${hackathon.title} poster screenshot`}
-                  className="w-full h-auto max-h-[420px] object-contain border border-black"
-                />
+            {showScreenshot && screenshots.length > 0 && (
+              <div className="border-2 border-black bg-neutral-100 p-2 space-y-2">
+                <div className="relative flex items-center justify-center bg-white border border-black">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={screenshots[safeScreenshotIdx]}
+                    alt={`${hackathon.title} screenshot ${safeScreenshotIdx + 1}`}
+                    className="w-full h-auto max-h-[420px] object-contain"
+                  />
+                  {screenshots.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveScreenshotIdx(
+                            (safeScreenshotIdx - 1 + screenshots.length) %
+                              screenshots.length
+                          )
+                        }
+                        className="nb-btn absolute left-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center bg-[#FFDE00] cursor-pointer"
+                        aria-label="Previous screenshot"
+                      >
+                        <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveScreenshotIdx(
+                            (safeScreenshotIdx + 1) % screenshots.length
+                          )
+                        }
+                        className="nb-btn absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center bg-[#FFDE00] cursor-pointer"
+                        aria-label="Next screenshot"
+                      >
+                        <ChevronRight className="h-4 w-4 stroke-[2.5]" />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {screenshots.length > 1 && (
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {screenshots.map((url, idx) => (
+                        <button
+                          key={url}
+                          type="button"
+                          onClick={() => setActiveScreenshotIdx(idx)}
+                          className={`h-10 w-12 border-2 border-black overflow-hidden cursor-pointer ${
+                            idx === safeScreenshotIdx
+                              ? "ring-2 ring-black ring-offset-1 nb-shadow-sm"
+                              : "opacity-70 hover:opacity-100"
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={url}
+                            alt={`Thumbnail ${idx + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                    <span className="font-mono text-[11px] font-bold">
+                      {safeScreenshotIdx + 1} / {screenshots.length}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
           </div>

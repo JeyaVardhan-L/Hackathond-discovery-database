@@ -174,7 +174,7 @@ export async function writeHackathons(hackathons: Hackathon[]): Promise<void> {
 }
 
 export async function saveScreenshotFromDataUrl(
-  id: string,
+  filenameBase: string,
   dataUrl: string
 ): Promise<string | undefined> {
   await ensureDirs();
@@ -189,15 +189,31 @@ export async function saveScreenshotFromDataUrl(
   else if (mime.includes("webp")) ext = "webp";
   else if (mime.includes("gif")) ext = "gif";
 
-  const filename = `${id}.${ext}`;
+  const filename = `${filenameBase}.${ext}`;
   const filePath = path.join(UPLOADS_DIR, filename);
   const buffer = Buffer.from(base64Data, "base64");
   await fs.writeFile(filePath, buffer);
   return `/uploads/${filename}`;
 }
 
-export async function saveScreenshotBuffer(
+export async function saveMultipleScreenshotsFromDataUrls(
   id: string,
+  dataUrls: string[],
+  startIndex = 0
+): Promise<string[]> {
+  const saved: string[] = [];
+  for (let i = 0; i < dataUrls.length; i++) {
+    const url = await saveScreenshotFromDataUrl(
+      `${id}-${startIndex + i}`,
+      dataUrls[i]
+    );
+    if (url) saved.push(url);
+  }
+  return saved;
+}
+
+export async function saveScreenshotBuffer(
+  filenameBase: string,
   buffer: Buffer,
   mimeType: string
 ): Promise<string> {
@@ -208,7 +224,7 @@ export async function saveScreenshotBuffer(
   else if (mime.includes("webp")) ext = "webp";
   else if (mime.includes("gif")) ext = "gif";
 
-  const filename = `${id}.${ext}`;
+  const filename = `${filenameBase}.${ext}`;
   const filePath = path.join(UPLOADS_DIR, filename);
   await fs.writeFile(filePath, buffer);
   return `/uploads/${filename}`;
@@ -227,4 +243,11 @@ export async function deleteScreenshotFile(
       console.error("Failed to delete screenshot:", err);
     }
   }
+}
+
+export async function deleteScreenshotFiles(
+  urls: (string | undefined)[]
+): Promise<void> {
+  const unique = Array.from(new Set(urls.filter((u): u is string => Boolean(u))));
+  await Promise.all(unique.map((u) => deleteScreenshotFile(u)));
 }
