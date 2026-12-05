@@ -1,13 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import { format } from "date-fns";
+import { z } from "zod";
 import { ExtractedHackathonSchema } from "@/lib/types";
+import { researchHackathon } from "@/lib/research";
 
 interface ParsedImage {
   mimeType: string;
   data: string;
   dataUrl: string;
 }
+
+const PreliminaryVisionSchema = z.object({
+  title: z.string().default(""),
+  organizer: z.string().default(""),
+  visibleUrls: z.array(z.string()).default([]),
+});
 
 function parseImageString(raw: string, fallbackMime = "image/png"): ParsedImage {
   const match = raw.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
@@ -36,6 +44,144 @@ function stripCodeFences(text: string): string {
 
 function isConfiguredKey(val: string | undefined, placeholder: string): boolean {
   return Boolean(val && val.trim() !== "" && val.trim() !== placeholder);
+}
+
+async function callNvidiaVision(
+  images: ParsedImage[],
+  prompt: string,
+  maxTokens = 2048
+): Promise<string> {
+  const nvidiaModel =
+    process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b";
+  const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: nvidiaModel,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: prompt },
+            ...images.map((img) => ({
+              type: "image_url",
+              image_url: { url: img.dataUrl },
+            })),
+          ],
+        },
+      ],
+      temperature: 0.1,
+      max_tokens: maxTokens,
+    }),
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text();
+    throw new Error(`NVIDIA NIM API error (${res.status}): ${errBody}`);
+  }
+
+  const json = await res.json();
+  const content = json?.choices?.[0]?.message?.content;
+  if (!content || typeof content !== "string") {
+    throw new Error("NVIDIA NIM returned an empty response.");
+  }
+  return content;
+}
+
+async function callGeminiVision(
+  images: ParsedImage[],
+  prompt: string,
+  schemaType: "preliminary" | "synthesis"
+): Promise<string> {
+  const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+  const responseSchema =
+    schemaType === "preliminary"
+      ? {
+          type: Type.OBJECT,
+          properties: {
+            title: { type: Type.STRING },
+            organizer: { type: Type.STRING },
+            visibleUrls: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+            },
+          },
+          required: ["title", "organizer", "visibleUrls"],
+        }
+      : {
+          type: Type.OBJECT,
+          properties: {
+            title: { type: Type.STRING },
+            organizer: { type: Type.STRING },
+            summary: { type: Type.STRING },
+            mode: {
+              type: Type.STRING,
+              enum: ["Online", "Offline", "Hybrid", "Unknown"],
+            },
+            prizePool: { type: Type.STRING, nullable: true },
+            teamSize: { type: Type.STRING, nullable: true },
+            links: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  label: { type: Type.STRING },
+                  url: { type: Type.STRING },
+                },
+                required: ["label", "url"],
+              },
+            },
+            events: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  label: { type: Type.STRING },
+                  startDate: { type: Type.STRING },
+                  endDate: { type: Type.STRING, nullable: true },
+                  type: {
+                    type: Type.STRING,
+                    enum: [
+                      "registration_deadline",
+                      "hackathon_date",
+                      "submission",
+                      "other",
+                    ],
+                  },
+                },
+                required: ["label", "startDate", "type"],
+              },
+            },
+          },
+          required: ["title", "organizer", "summary", "mode", "links", "events"],
+        };
+
+  const response = await ai.models.generateContent({
+    model: geminiModel,
+    contents: [
+      ...images.map((img) => ({
+        inlineData: {
+          mimeType: img.mimeType,
+          data: img.data,
+        },
+      })),
+      { text: prompt },
+    ],
+    config: {
+      responseMimeType: "application/json",
+      responseSchema,
+    },
+  });
+
+  if (!response.text) {
+    throw new Error("Gemini returned an empty response.");
+  }
+  return response.text;
 }
 
 export async function POST(req: NextRequest) {
@@ -133,17 +279,67 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // STEP 1: Vision Pass — extract title, organizer, and visible URLs
+    const prelimPrompt = `Inspect the provided hackathon screenshot(s) and extract ONLY:
+{
+  "title": string (the hackathon name),
+  "organizer": string (host/organizer name, or "" if unknown),
+  "visibleUrls": string[] (any URLs, domains, or Devpost/Unstop/Devfolio links visible on the image)
+}
+Return ONLY valid JSON.`;
+
+    let prelim = { title: "", organizer: "", visibleUrls: [] as string[] };
+    try {
+      const prelimRaw =
+        provider === "nvidia"
+          ? await callNvidiaVision(parsedImages, prelimPrompt, 512)
+          : await callGeminiVision(parsedImages, prelimPrompt, "preliminary");
+      const prelimParsed = PreliminaryVisionSchema.safeParse(
+        JSON.parse(stripCodeFences(prelimRaw))
+      );
+      if (prelimParsed.success) {
+        prelim = prelimParsed.data;
+      }
+    } catch (err) {
+      // Non-fatal: continue to synthesis even if preliminary pass fails
+      console.warn("Preliminary vision pass warning:", err);
+    }
+
+    // STEP 2: Web Research Pass (100% Free)
+    let researchText = "";
+    let sources: string[] = [];
+    if (prelim.title || prelim.visibleUrls.length > 0) {
+      const researched = await researchHackathon(
+        prelim.title,
+        prelim.organizer,
+        prelim.visibleUrls
+      );
+      researchText = researched.researchText;
+      sources = researched.sources;
+    }
+
+    // STEP 3: Synthesis Pass — combine screenshot(s) + web research into final JSON
     const todayStr = format(new Date(), "yyyy-MM-dd");
-
-    const prompt = `You are a structured data extractor for hackathon posters, flyers, timelines, and event screenshots.
+    const synthesisPrompt = `You are a structured data extractor for hackathon posters, flyers, timelines, and event screenshots.
 Today's date is ${todayStr}.
-You are given ${parsedImages.length} screenshot(s) for the SAME hackathon. Combine details across all screenshots (poster, timeline, prizes, rules, links) into ONE unified JSON object.
+You are given ${parsedImages.length} screenshot(s) for the SAME hackathon${
+      researchText
+        ? " PLUS live web research fetched from official/event pages below"
+        : ""
+    }.
+Combine details across the screenshot(s)${
+      researchText ? " and web research" : ""
+    } into ONE rich, accurate JSON object.
 
-Return ONLY valid JSON matching this exact structure (no extra commentary):
+${
+  researchText
+    ? `=== LIVE WEB RESEARCH CONTEXT ===\n${researchText}\n=== END WEB RESEARCH ===\n\n`
+    : ""
+}Return ONLY valid JSON matching this exact structure (no extra commentary):
 {
   "title": string,
   "organizer": string,
-  "summary": string,
+  "summary": string (rich description including tracks/themes if found),
   "mode": "Online" | "Offline" | "Hybrid" | "Unknown",
   "prizePool": string | null,
   "teamSize": string | null,
@@ -168,129 +364,12 @@ Rules:
    - "other" (kickoff, mixer, workshops, winners announcement, demo day)
 4. For multi-day events (e.g. "Oct 12-14"), set startDate to the first day and endDate to the last day. For single-day events, set endDate to null.
 5. Set "mode" strictly to one of: "Online", "Offline", "Hybrid", "Unknown".
-6. Extract any URLs/links visible across any screenshot (include https:// if missing).`;
+6. Include verified official/event URLs in "links" (include https:// if missing).`;
 
-    let rawText: string | undefined;
-
-    if (provider === "nvidia") {
-      const nvidiaModel =
-        process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b";
-      const nvidiaRes = await fetch(
-        "https://integrate.api.nvidia.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: nvidiaModel,
-            messages: [
-              {
-                role: "user",
-                content: [
-                  { type: "text", text: prompt },
-                  ...parsedImages.map((img) => ({
-                    type: "image_url",
-                    image_url: { url: img.dataUrl },
-                  })),
-                ],
-              },
-            ],
-            temperature: 0.1,
-            max_tokens: 2048,
-          }),
-        }
-      );
-
-      if (!nvidiaRes.ok) {
-        const errBody = await nvidiaRes.text();
-        return NextResponse.json(
-          {
-            error: `NVIDIA NIM API error (${nvidiaRes.status}): ${errBody}`,
-          },
-          { status: 502 }
-        );
-      }
-
-      const nvidiaJson = await nvidiaRes.json();
-      rawText = nvidiaJson?.choices?.[0]?.message?.content;
-    } else {
-      const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-      const response = await ai.models.generateContent({
-        model: geminiModel,
-        contents: [
-          ...parsedImages.map((img) => ({
-            inlineData: {
-              mimeType: img.mimeType,
-              data: img.data,
-            },
-          })),
-          { text: prompt },
-        ],
-        config: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              title: { type: Type.STRING },
-              organizer: { type: Type.STRING },
-              summary: { type: Type.STRING },
-              mode: {
-                type: Type.STRING,
-                enum: ["Online", "Offline", "Hybrid", "Unknown"],
-              },
-              prizePool: { type: Type.STRING, nullable: true },
-              teamSize: { type: Type.STRING, nullable: true },
-              links: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    label: { type: Type.STRING },
-                    url: { type: Type.STRING },
-                  },
-                  required: ["label", "url"],
-                },
-              },
-              events: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    label: { type: Type.STRING },
-                    startDate: { type: Type.STRING },
-                    endDate: { type: Type.STRING, nullable: true },
-                    type: {
-                      type: Type.STRING,
-                      enum: [
-                        "registration_deadline",
-                        "hackathon_date",
-                        "submission",
-                        "other",
-                      ],
-                    },
-                  },
-                  required: ["label", "startDate", "type"],
-                },
-              },
-            },
-            required: ["title", "organizer", "summary", "mode", "links", "events"],
-          },
-        },
-      });
-
-      rawText = response.text;
-    }
-
-    if (!rawText) {
-      return NextResponse.json(
-        { error: `AI provider (${provider}) returned an empty response.` },
-        { status: 502 }
-      );
-    }
+    const rawText =
+      provider === "nvidia"
+        ? await callNvidiaVision(parsedImages, synthesisPrompt, 2048)
+        : await callGeminiVision(parsedImages, synthesisPrompt, "synthesis");
 
     const cleanedText = stripCodeFences(rawText);
 
@@ -318,7 +397,14 @@ Rules:
       );
     }
 
-    return NextResponse.json({ extracted: validated.data, provider });
+    return NextResponse.json({
+      extracted: {
+        ...validated.data,
+        webResearched: sources.length > 0,
+        sources,
+      },
+      provider,
+    });
   } catch (error) {
     console.error("POST /api/extract error:", error);
     const message =

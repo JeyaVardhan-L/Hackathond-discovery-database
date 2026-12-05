@@ -102,6 +102,8 @@ export async function POST(req: NextRequest) {
       })),
       screenshotUrl: savedUrls[0],
       screenshotUrls: savedUrls.length > 0 ? savedUrls : undefined,
+      webResearched: data.webResearched || undefined,
+      sources: data.sources && data.sources.length > 0 ? data.sources : undefined,
       createdAt: new Date().toISOString(),
     };
 

@@ -32,6 +32,8 @@ export interface Hackathon {
   events: HackathonEvent[];
   screenshotUrl?: string; // e.g., "/uploads/<id>-0.png" (backward compat)
   screenshotUrls?: string[]; // e.g., ["/uploads/<id>-0.png", ...]
+  webResearched?: boolean;
+  sources?: string[];
   createdAt: string;
 }
 
@@ -71,6 +73,8 @@ export const HackathonCreateSchema = z.object({
   events: z.array(HackathonEventSchema).default([]),
   screenshotDataUrl: z.string().optional(),
   screenshotDataUrls: z.array(z.string()).optional(),
+  webResearched: z.boolean().optional(),
+  sources: z.array(z.string()).optional(),
 });
 
 export const HackathonUpdateSchema = z.object({
@@ -85,6 +89,8 @@ export const HackathonUpdateSchema = z.object({
   events: z.array(HackathonEventSchema).optional(),
   retainedScreenshotUrls: z.array(z.string()).optional(),
   screenshotDataUrls: z.array(z.string()).optional(),
+  webResearched: z.boolean().optional(),
+  sources: z.array(z.string()).optional(),
 });
 
 export const ExtractedHackathonSchema = z.object({
@@ -116,6 +122,8 @@ export const ExtractedHackathonSchema = z.object({
       })
     )
     .default([]),
+  webResearched: z.boolean().optional(),
+  sources: z.array(z.string()).optional(),
 });
 
 export type ExtractedHackathon = z.infer<typeof ExtractedHackathonSchema>;
