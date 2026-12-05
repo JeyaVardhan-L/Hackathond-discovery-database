@@ -62,16 +62,40 @@ export function HackathonModal({
   onClose,
   onSaved,
 }: HackathonModalProps) {
-  const [step, setStep] = useState<"upload" | "scanning" | "review">("upload");
-  const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
+  const [step, setStep] = useState<"upload" | "scanning" | "review">(() => {
+    if (editingHackathon) return "review";
+    if (initialImageDataUrl) return "scanning";
+    return "upload";
+  });
+  const [imageDataUrl, setImageDataUrl] = useState<string | null>(
+    () => editingHackathon?.screenshotUrl || initialImageDataUrl || null
+  );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [form, setForm] = useState<FormState>(() => {
+    if (editingHackathon) {
+      return {
+        title: editingHackathon.title,
+        organizer: editingHackathon.organizer,
+        summary: editingHackathon.summary,
+        mode: editingHackathon.mode,
+        prizePool: editingHackathon.prizePool || "",
+        teamSize: editingHackathon.teamSize || "",
+        color: editingHackathon.color || "#FFDE00",
+        links: editingHackathon.links.map((l) => ({ ...l })),
+        events: editingHackathon.events.map((ev) => ({
+          ...ev,
+          endDate: ev.endDate || "",
+        })),
+      };
+    }
+    return EMPTY_FORM;
+  });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const hasStartedInitialScan = useRef(false);
 
   const runGeminiExtraction = useCallback(async (dataUrl: string) => {
-    setStep("scanning");
     setErrorMsg(null);
     try {
       const res = await fetch("/api/extract", {
@@ -112,42 +136,18 @@ export function HackathonModal({
     }
   }, []);
 
-  // Initialize modal state when opened
+  // Kick off extraction if opened with a pasted image
   useEffect(() => {
-    if (!isOpen) return;
-
-    if (editingHackathon) {
-      setImageDataUrl(editingHackathon.screenshotUrl || null);
-      setForm({
-        title: editingHackathon.title,
-        organizer: editingHackathon.organizer,
-        summary: editingHackathon.summary,
-        mode: editingHackathon.mode,
-        prizePool: editingHackathon.prizePool || "",
-        teamSize: editingHackathon.teamSize || "",
-        color: editingHackathon.color || "#FFDE00",
-        links: editingHackathon.links.map((l) => ({ ...l })),
-        events: editingHackathon.events.map((ev) => ({
-          ...ev,
-          endDate: ev.endDate || "",
-        })),
-      });
-      setErrorMsg(null);
-      setStep("review");
-      return;
+    if (
+      isOpen &&
+      !editingHackathon &&
+      initialImageDataUrl &&
+      !hasStartedInitialScan.current
+    ) {
+      hasStartedInitialScan.current = true;
+      void runGeminiExtraction(initialImageDataUrl);
     }
-
-    setForm(EMPTY_FORM);
-    setErrorMsg(null);
-
-    if (initialImageDataUrl) {
-      setImageDataUrl(initialImageDataUrl);
-      runGeminiExtraction(initialImageDataUrl);
-    } else {
-      setImageDataUrl(null);
-      setStep("upload");
-    }
-  }, [isOpen, initialImageDataUrl, editingHackathon, runGeminiExtraction]);
+  }, [isOpen, editingHackathon, initialImageDataUrl, runGeminiExtraction]);
 
   const handleFile = useCallback(
     (file: File) => {
@@ -160,7 +160,8 @@ export function HackathonModal({
         const result = reader.result;
         if (typeof result === "string") {
           setImageDataUrl(result);
-          runGeminiExtraction(result);
+          setStep("scanning");
+          void runGeminiExtraction(result);
         }
       };
       reader.readAsDataURL(file);

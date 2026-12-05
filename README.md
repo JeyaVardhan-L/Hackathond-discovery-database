@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HackVault — Neobrutalist Hackathon Tracker
 
-## Getting Started
+A local-first Next.js (App Router, TypeScript) web application that extracts hackathon details, deadlines, and links from uploaded or pasted screenshots using Google Gemini Vision (`gemini-2.5-flash`) and stores everything locally on disk.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Neobrutalist UI**: High-contrast `#FFFDF7` canvas, crisp black borders, hard offset shadows, Space Grotesk + Space Mono typography, and physical button press animations.
+- **Screenshot Scanner (`/api/extract`)**: Drag-and-drop, file picker, or global `Ctrl+V` / `⌘V` clipboard paste anywhere on the page. Uses `@google/genai` (`gemini-2.5-flash`) with Zod schema validation to extract titles, organizers, modes, prize pools, links, and multi-day event dates.
+- **Interactive Monthly Calendar**: 7-column grid with color-coded event pills (`Registration`, `Hackathon`, `Submission`, `Milestone`) supporting multi-day spans.
+- **Draggable macOS-Style Floating Windows**: Open multiple hackathons simultaneously, drag by the title bar, click to focus (`z-index`), minimize/expand, view full-resolution saved screenshots, inspect the chronological milestone timeline diagram, and edit or delete entries.
+- **100% Local Disk Persistence**: Stores metadata in `data/hackathons.json` (auto-seeded with 3 sample hackathons on first run) and screenshots in `public/uploads/`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Framework**: Next.js (App Router, TypeScript)
+- **Styling**: Tailwind CSS
+- **AI Extraction**: `@google/genai` (`gemini-2.5-flash`) + `zod`
+- **UI & Motion**: `framer-motion`, `lucide-react`, `date-fns`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup & Local Run
 
-## Learn More
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Configure Gemini API Key**:
+   Copy `.env.local.example` to `.env.local` and add your Google Gemini API key:
+   ```bash
+   cp .env.local.example .env.local
+   ```
+   Edit `.env.local`:
+   ```env
+   GEMINI_API_KEY=your_actual_gemini_api_key
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Start the development server**:
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — Start local development server
+- `npm run lint` — Run ESLint checks
+- `npm run build` — Build for production
+- `npm run start` — Start production server

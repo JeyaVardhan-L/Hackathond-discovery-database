@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { format, parseISO, startOfMonth } from "date-fns";
 import { AnimatePresence } from "framer-motion";
 import { Menu, Plus } from "lucide-react";
@@ -15,6 +21,10 @@ interface HackVaultAppProps {
   initialMonthIso: string;
 }
 
+const subscribeNoop = () => () => {};
+const getClientToday = () => format(new Date(), "yyyy-MM-dd");
+const getServerToday = () => null;
+
 export function HackVaultApp({
   initialHackathons,
   initialMonthIso,
@@ -23,7 +33,11 @@ export function HackVaultApp({
   const [currentMonth, setCurrentMonth] = useState<Date>(() =>
     startOfMonth(parseISO(initialMonthIso))
   );
-  const [todayStr, setTodayStr] = useState<string | null>(null);
+  const todayStr = useSyncExternalStore(
+    subscribeNoop,
+    getClientToday,
+    getServerToday
+  );
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Ordered list of open window IDs; index determines z-index (last = frontmost)
@@ -38,11 +52,6 @@ export function HackVaultApp({
   const [editingHackathon, setEditingHackathon] = useState<Hackathon | null>(
     null
   );
-
-  // Prevent hydration mismatch by computing today's date only on the client
-  useEffect(() => {
-    setTodayStr(format(new Date(), "yyyy-MM-dd"));
-  }, []);
 
   // Global Ctrl+V / Cmd+V clipboard paste listener for images
   useEffect(() => {
@@ -196,17 +205,23 @@ export function HackVaultApp({
         </AnimatePresence>
       </main>
 
-      <HackathonModal
-        isOpen={isModalOpen}
-        initialImageDataUrl={pastedImageDataUrl}
-        editingHackathon={editingHackathon}
-        onClose={() => {
-          setIsModalOpen(false);
-          setPastedImageDataUrl(null);
-          setEditingHackathon(null);
-        }}
-        onSaved={handleModalSaved}
-      />
+      {isModalOpen && (
+        <HackathonModal
+          key={
+            editingHackathon?.id ||
+            (pastedImageDataUrl ? pastedImageDataUrl.slice(0, 48) : "new")
+          }
+          isOpen={isModalOpen}
+          initialImageDataUrl={pastedImageDataUrl}
+          editingHackathon={editingHackathon}
+          onClose={() => {
+            setIsModalOpen(false);
+            setPastedImageDataUrl(null);
+            setEditingHackathon(null);
+          }}
+          onSaved={handleModalSaved}
+        />
+      )}
     </div>
   );
 }

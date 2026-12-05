@@ -1,10 +1,11 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { format } from "date-fns";
 import { readHackathons } from "@/lib/db";
 import { HackVaultApp } from "@/components/HackVaultApp";
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage() {
+async function HackVaultLoader() {
+  await connection();
   const initialHackathons = await readHackathons();
   const initialMonthIso = format(new Date(), "yyyy-MM-01");
   return (
@@ -12,5 +13,19 @@ export default async function HomePage() {
       initialHackathons={initialHackathons}
       initialMonthIso={initialMonthIso}
     />
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen w-screen items-center justify-center bg-[#FFFDF7] font-mono text-sm font-bold">
+          LOADING HACKVAULT...
+        </div>
+      }
+    >
+      <HackVaultLoader />
+    </Suspense>
   );
 }
