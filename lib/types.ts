@@ -1,0 +1,117 @@
+import { z } from "zod";
+
+export type EventType =
+  | "registration_deadline"
+  | "hackathon_date"
+  | "submission"
+  | "other";
+
+export interface HackathonEvent {
+  id: string;
+  label: string;
+  startDate: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD
+  type: EventType;
+}
+
+export interface HackathonLink {
+  label: string;
+  url: string;
+}
+
+export interface Hackathon {
+  id: string;
+  title: string;
+  organizer: string;
+  summary: string;
+  mode: "Online" | "Offline" | "Hybrid" | "Unknown";
+  prizePool?: string;
+  teamSize?: string;
+  color: string;
+  links: HackathonLink[];
+  events: HackathonEvent[];
+  screenshotUrl?: string; // e.g., "/uploads/<id>.png"
+  createdAt: string;
+}
+
+export const EventTypeSchema = z.enum([
+  "registration_deadline",
+  "hackathon_date",
+  "submission",
+  "other",
+]);
+
+export const HackathonEventSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
+  endDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD")
+    .optional()
+    .or(z.literal("")),
+  type: EventTypeSchema,
+});
+
+export const HackathonLinkSchema = z.object({
+  label: z.string().min(1),
+  url: z.string().min(1),
+});
+
+export const HackathonCreateSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  organizer: z.string().default("Unknown Organizer"),
+  summary: z.string().default(""),
+  mode: z.enum(["Online", "Offline", "Hybrid", "Unknown"]).default("Unknown"),
+  prizePool: z.string().optional(),
+  teamSize: z.string().optional(),
+  color: z.string().default("#FFDE00"),
+  links: z.array(HackathonLinkSchema).default([]),
+  events: z.array(HackathonEventSchema).default([]),
+  screenshotDataUrl: z.string().optional(),
+});
+
+export const HackathonUpdateSchema = z.object({
+  title: z.string().min(1).optional(),
+  organizer: z.string().optional(),
+  summary: z.string().optional(),
+  mode: z.enum(["Online", "Offline", "Hybrid", "Unknown"]).optional(),
+  prizePool: z.string().optional(),
+  teamSize: z.string().optional(),
+  color: z.string().optional(),
+  links: z.array(HackathonLinkSchema).optional(),
+  events: z.array(HackathonEventSchema).optional(),
+});
+
+export const ExtractedHackathonSchema = z.object({
+  title: z.string().min(1),
+  organizer: z.string().default("Unknown"),
+  summary: z.string().default(""),
+  mode: z.enum(["Online", "Offline", "Hybrid", "Unknown"]).default("Unknown"),
+  prizePool: z.string().optional().nullable(),
+  teamSize: z.string().optional().nullable(),
+  links: z
+    .array(
+      z.object({
+        label: z.string(),
+        url: z.string(),
+      })
+    )
+    .default([]),
+  events: z
+    .array(
+      z.object({
+        label: z.string(),
+        startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        endDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .nullable(),
+        type: EventTypeSchema,
+      })
+    )
+    .default([]),
+});
+
+export type ExtractedHackathon = z.infer<typeof ExtractedHackathonSchema>;
