@@ -116,7 +116,7 @@ export function Sidebar({
                     onSelectHackathon(hack.id);
                     onCloseMobile();
                   }}
-                  className={`group flex w-full items-center justify-between gap-2 border-2 border-black px-2.5 py-2 text-left transition-all cursor-pointer ${
+                  className={`group flex h-10 w-full items-center justify-between gap-2 border-2 border-black px-2.5 text-left transition-all cursor-pointer ${
                     isActive
                       ? "bg-[#FFDE00] nb-shadow-sm -translate-x-[1px] -translate-y-[1px]"
                       : isOpen

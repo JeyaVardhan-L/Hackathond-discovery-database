@@ -133,187 +133,197 @@ export function FloatingWindow({
           />
         </div>
 
-        <h3 className="truncate text-sm font-bold uppercase tracking-wide text-black">
+        <h3 className="min-w-0 flex-1 truncate text-sm font-bold uppercase tracking-wide text-black">
           {hackathon.title}
         </h3>
 
-        <span className="shrink-0 border-2 border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
-          {hackathon.mode}
-        </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {hackathon.webResearched && (
+            <span className="hidden sm:inline-flex items-center gap-1 border-2 border-black bg-[#4ECDC4] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase">
+              <Globe className="h-2.5 w-2.5" />
+              Web Enriched
+            </span>
+          )}
+          <span className="border-2 border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase">
+            {hackathon.mode}
+          </span>
+        </div>
       </div>
 
-      {/* Window Body */}
+      {/* Scrollable Window Body */}
       {!isMinimized && (
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {/* 1. Quick Metadata Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="border-2 border-black bg-[#FFFDF7] p-2">
-              <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
-                <Building2 className="h-3 w-3" />
-                Organizer
-              </div>
-              <p className="mt-0.5 truncate text-xs font-bold">
-                {hackathon.organizer || "Unknown"}
-              </p>
-            </div>
-
-            <div className="border-2 border-black bg-[#FFFDF7] p-2">
-              <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
-                <Globe className="h-3 w-3" />
-                Mode
-              </div>
-              <p className="mt-0.5 truncate text-xs font-bold">
-                {hackathon.mode}
-              </p>
-            </div>
-
-            <div className="border-2 border-black bg-[#FFFDF7] p-2">
-              <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
-                <Trophy className="h-3 w-3" />
-                Prize Pool
-              </div>
-              <p className="mt-0.5 truncate text-xs font-bold">
-                {hackathon.prizePool || "TBA"}
-              </p>
-            </div>
-
-            <div className="border-2 border-black bg-[#FFFDF7] p-2">
-              <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
-                <Users className="h-3 w-3" />
-                Team Size
-              </div>
-              <p className="mt-0.5 truncate text-xs font-bold">
-                {hackathon.teamSize || "Flexible"}
-              </p>
-            </div>
-          </div>
-
-          {/* 2. Visual Timeline Diagram */}
-          <TimelineDiagram events={hackathon.events} todayStr={todayStr} />
-
-          {/* 3. Related Links */}
-          {hackathon.links.length > 0 && (
-            <div>
-              <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-black mb-2">
-                Links & Resources
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {hackathon.links.map((link, idx) => (
-                  <a
-                    key={`${link.url}-${idx}`}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="nb-btn inline-flex items-center gap-1.5 bg-[#C4B5FD] px-3 py-1.5 text-xs font-bold text-black"
-                  >
-                    <span>{link.label}</span>
-                    <ExternalLink className="h-3 w-3 stroke-[2.5]" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* 4. Summary & Screenshot Toggle */}
-          <div className="border-2 border-black bg-white p-3 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
-                Summary
-              </span>
-              {screenshots.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowScreenshot((v) => !v)}
-                  className="nb-btn inline-flex items-center gap-1.5 bg-[#FFDE00] px-2.5 py-1 font-mono text-[11px] font-bold cursor-pointer"
-                >
-                  <ImageIcon className="h-3.5 w-3.5 stroke-[2.5]" />
-                  {showScreenshot
-                    ? "Hide Screenshots"
-                    : screenshots.length > 1
-                    ? `View Screenshots (${screenshots.length})`
-                    : "View Screenshot"}
-                </button>
-              )}
-            </div>
-
-            <p className="text-sm leading-relaxed text-neutral-800 whitespace-pre-line">
-              {hackathon.summary || "No summary provided."}
-            </p>
-
-            {showScreenshot && screenshots.length > 0 && (
-              <div className="border-2 border-black bg-neutral-100 p-2 space-y-2">
-                <div className="relative flex items-center justify-center bg-white border border-black">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={screenshots[safeScreenshotIdx]}
-                    alt={`${hackathon.title} screenshot ${safeScreenshotIdx + 1}`}
-                    className="w-full h-auto max-h-[420px] object-contain"
-                  />
-                  {screenshots.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActiveScreenshotIdx(
-                            (safeScreenshotIdx - 1 + screenshots.length) %
-                              screenshots.length
-                          )
-                        }
-                        className="nb-btn absolute left-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center bg-[#FFDE00] cursor-pointer"
-                        aria-label="Previous screenshot"
-                      >
-                        <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActiveScreenshotIdx(
-                            (safeScreenshotIdx + 1) % screenshots.length
-                          )
-                        }
-                        className="nb-btn absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center bg-[#FFDE00] cursor-pointer"
-                        aria-label="Next screenshot"
-                      >
-                        <ChevronRight className="h-4 w-4 stroke-[2.5]" />
-                      </button>
-                    </>
-                  )}
+        <>
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {/* 1. Quick Metadata Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="border-2 border-black bg-[#FFFDF7] p-2">
+                <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
+                  <Building2 className="h-3 w-3 shrink-0" />
+                  <span className="truncate">Organizer</span>
                 </div>
+                <p className="mt-0.5 truncate text-xs font-bold">
+                  {hackathon.organizer || "Unknown"}
+                </p>
+              </div>
 
-                {screenshots.length > 1 && (
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {screenshots.map((url, idx) => (
-                        <button
-                          key={url}
-                          type="button"
-                          onClick={() => setActiveScreenshotIdx(idx)}
-                          className={`h-10 w-12 border-2 border-black overflow-hidden cursor-pointer ${
-                            idx === safeScreenshotIdx
-                              ? "ring-2 ring-black ring-offset-1 nb-shadow-sm"
-                              : "opacity-70 hover:opacity-100"
-                          }`}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={url}
-                            alt={`Thumbnail ${idx + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                    <span className="font-mono text-[11px] font-bold">
-                      {safeScreenshotIdx + 1} / {screenshots.length}
-                    </span>
-                  </div>
-                )}
+              <div className="border-2 border-black bg-[#FFFDF7] p-2">
+                <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
+                  <Globe className="h-3 w-3 shrink-0" />
+                  <span className="truncate">Mode</span>
+                </div>
+                <p className="mt-0.5 truncate text-xs font-bold">
+                  {hackathon.mode}
+                </p>
+              </div>
+
+              <div className="border-2 border-black bg-[#FFFDF7] p-2">
+                <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
+                  <Trophy className="h-3 w-3 shrink-0" />
+                  <span className="truncate">Prize Pool</span>
+                </div>
+                <p className="mt-0.5 truncate text-xs font-bold">
+                  {hackathon.prizePool || "TBA"}
+                </p>
+              </div>
+
+              <div className="border-2 border-black bg-[#FFFDF7] p-2">
+                <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-neutral-600">
+                  <Users className="h-3 w-3 shrink-0" />
+                  <span className="truncate">Team Size</span>
+                </div>
+                <p className="mt-0.5 truncate text-xs font-bold">
+                  {hackathon.teamSize || "Flexible"}
+                </p>
+              </div>
+            </div>
+
+            {/* 2. Structured Timetable / Schedule */}
+            <TimelineDiagram events={hackathon.events} todayStr={todayStr} />
+
+            {/* 3. Related Links */}
+            {hackathon.links.length > 0 && (
+              <div>
+                <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-black mb-2">
+                  Links & Resources
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {hackathon.links.map((link, idx) => (
+                    <a
+                      key={`${link.url}-${idx}`}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="nb-btn inline-flex items-center gap-1.5 bg-[#C4B5FD] px-3 py-1.5 text-xs font-bold text-black"
+                    >
+                      <span>{link.label}</span>
+                      <ExternalLink className="h-3 w-3 stroke-[2.5]" />
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
+
+            {/* 4. Summary & Screenshot Gallery Toggle */}
+            <div className="border-2 border-black bg-white p-3 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
+                  Summary
+                </span>
+                {screenshots.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowScreenshot((v) => !v)}
+                    className="nb-btn inline-flex items-center gap-1.5 bg-[#FFDE00] px-2.5 py-1 font-mono text-[11px] font-bold cursor-pointer"
+                  >
+                    <ImageIcon className="h-3.5 w-3.5 stroke-[2.5]" />
+                    {showScreenshot
+                      ? "Hide Screenshots"
+                      : screenshots.length > 1
+                      ? `View Screenshots (${screenshots.length})`
+                      : "View Screenshot"}
+                  </button>
+                )}
+              </div>
+
+              <p className="text-sm leading-relaxed text-neutral-800 whitespace-pre-line">
+                {hackathon.summary || "No summary provided."}
+              </p>
+
+              {showScreenshot && screenshots.length > 0 && (
+                <div className="border-2 border-black bg-neutral-100 p-2 space-y-2">
+                  <div className="relative flex items-center justify-center bg-white border border-black">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={screenshots[safeScreenshotIdx]}
+                      alt={`${hackathon.title} screenshot ${safeScreenshotIdx + 1}`}
+                      className="w-full h-auto max-h-[420px] object-contain"
+                    />
+                    {screenshots.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveScreenshotIdx(
+                              (safeScreenshotIdx - 1 + screenshots.length) %
+                                screenshots.length
+                            )
+                          }
+                          className="nb-btn absolute left-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center bg-[#FFDE00] cursor-pointer"
+                          aria-label="Previous screenshot"
+                        >
+                          <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveScreenshotIdx(
+                              (safeScreenshotIdx + 1) % screenshots.length
+                            )
+                          }
+                          className="nb-btn absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center bg-[#FFDE00] cursor-pointer"
+                          aria-label="Next screenshot"
+                        >
+                          <ChevronRight className="h-4 w-4 stroke-[2.5]" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {screenshots.length > 1 && (
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {screenshots.map((url, idx) => (
+                          <button
+                            key={url}
+                            type="button"
+                            onClick={() => setActiveScreenshotIdx(idx)}
+                            className={`h-10 w-12 border-2 border-black overflow-hidden cursor-pointer ${
+                              idx === safeScreenshotIdx
+                                ? "ring-2 ring-black ring-offset-1 nb-shadow-sm"
+                                : "opacity-70 hover:opacity-100"
+                            }`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={url}
+                              alt={`Thumbnail ${idx + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                      <span className="font-mono text-[11px] font-bold">
+                        {safeScreenshotIdx + 1} / {screenshots.length}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Edit / Delete Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t-2 border-black">
+          {/* Pinned Action Footer */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t-[3px] border-black bg-[#FFFDF7] px-4 py-2.5">
             <button
               type="button"
               onClick={() => onEdit(hackathon)}
@@ -352,7 +362,7 @@ export function FloatingWindow({
               </button>
             )}
           </div>
-        </div>
+        </>
       )}
     </motion.div>
     </div>

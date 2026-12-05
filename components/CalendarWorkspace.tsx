@@ -244,7 +244,7 @@ export function CalendarWorkspace({
                         type="button"
                         onClick={() => onSelectHackathon(item.hackathon.id)}
                         title={`${item.hackathon.title}: ${item.event.label}`}
-                        className="group flex w-full items-center gap-1 border-[1.5px] border-black px-1.5 py-0.5 text-left transition-transform hover:-translate-y-[1px] hover:nb-shadow-sm active:translate-y-0 cursor-pointer"
+                        className="group flex h-6 w-full items-center gap-1.5 overflow-hidden border-[1.5px] border-black px-1.5 text-left transition-transform hover:-translate-y-[1px] hover:nb-shadow-sm active:translate-y-0 cursor-pointer"
                         style={{ backgroundColor: meta.bg, color: meta.text }}
                       >
                         <span
@@ -253,7 +253,7 @@ export function CalendarWorkspace({
                             backgroundColor: item.hackathon.color || "#FFFFFF",
                           }}
                         />
-                        <span className="truncate text-[11px] font-bold leading-tight">
+                        <span className="min-w-0 flex-1 truncate text-[11px] font-bold leading-none">
                           {item.isContinuation ? "↳ " : ""}
                           {item.hackathon.title}
                         </span>
