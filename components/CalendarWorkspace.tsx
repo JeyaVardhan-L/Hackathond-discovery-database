@@ -238,13 +238,17 @@ export function CalendarWorkspace({
                 <div className="flex flex-col gap-1 overflow-y-auto">
                   {dayEvents.map((item, idx) => {
                     const meta = EVENT_TYPE_META[item.event.type];
+                    const past = todayStr !== null && dateKey < todayStr;
+                    const archived = item.hackathon.status === "archived";
                     return (
                       <button
                         key={`${item.hackathon.id}-${item.event.id}-${idx}`}
                         type="button"
                         onClick={() => onSelectHackathon(item.hackathon.id)}
-                        title={`${item.hackathon.title}: ${item.event.label}`}
-                        className="group flex h-6 w-full items-center gap-1.5 overflow-hidden border-[1.5px] border-black px-1.5 text-left transition-transform hover:-translate-y-[1px] hover:nb-shadow-sm active:translate-y-0 cursor-pointer"
+                        title={`${item.hackathon.title}: ${item.event.label}${item.event.time ? ` (${item.event.time})` : ""}`}
+                        className={`group flex h-6 w-full items-center gap-1.5 overflow-hidden border-[1.5px] border-black px-1.5 text-left transition-transform hover:-translate-y-[1px] hover:nb-shadow-sm active:translate-y-0 cursor-pointer ${
+                          past || archived ? "opacity-45 grayscale" : ""
+                        }`}
                         style={{ backgroundColor: meta.bg, color: meta.text }}
                       >
                         <span
@@ -257,6 +261,11 @@ export function CalendarWorkspace({
                           {item.isContinuation ? "↳ " : ""}
                           {item.hackathon.title}
                         </span>
+                        {!item.isContinuation && (
+                          <span className="hidden shrink-0 font-mono text-[9px] font-bold uppercase leading-none opacity-70 2xl:inline">
+                            {meta.shortLabel}
+                          </span>
+                        )}
                       </button>
                     );
                   })}

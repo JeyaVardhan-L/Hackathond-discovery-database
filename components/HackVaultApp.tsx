@@ -10,6 +10,7 @@ import React, {
 import { format, parseISO, startOfMonth } from "date-fns";
 import { AnimatePresence } from "framer-motion";
 import { Menu, Plus } from "lucide-react";
+import { applyFilters, DEFAULT_FILTERS, type Filters } from "@/lib/agenda";
 import type { Capture, Hackathon } from "@/lib/types";
 import { sendCapture, splitTextAndUrl } from "@/lib/client/capture";
 import { Sidebar } from "./Sidebar";
@@ -17,6 +18,8 @@ import { CalendarWorkspace } from "./CalendarWorkspace";
 import { FloatingWindow } from "./FloatingWindow";
 import { HackathonModal, type InboxDraft } from "./HackathonModal";
 import { InboxView } from "./InboxView";
+import { AgendaView } from "./AgendaView";
+import { FilterBar } from "./FilterBar";
 import { SmartInput } from "./SmartInput";
 import { ViewTabs, type View } from "./ViewTabs";
 
@@ -42,6 +45,7 @@ export function HackVaultApp({
   const [view, setView] = useState<View>("calendar");
   const [inboxDraft, setInboxDraft] = useState<InboxDraft | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [currentMonth, setCurrentMonth] = useState<Date>(() =>
     startOfMonth(parseISO(initialMonthIso))
   );
@@ -234,6 +238,15 @@ export function HackVaultApp({
     [handleOpenHackathon]
   );
 
+  const handleHackathonUpdated = useCallback((saved: Hackathon) => {
+    setHackathons((prev) => prev.map((h) => (h.id === saved.id ? saved : h)));
+  }, []);
+
+  const visibleHackathons = React.useMemo(
+    () => applyFilters(hackathons, filters, todayStr),
+    [hackathons, filters, todayStr]
+  );
+
   const activeHackathon = activeHackathonId
     ? hackathons.find((h) => h.id === activeHackathonId) ?? null
     : null;
@@ -241,7 +254,7 @@ export function HackVaultApp({
   return (
     <div className="relative flex h-screen w-screen overflow-hidden bg-[#FFFDF7]">
       <Sidebar
-        hackathons={hackathons}
+        hackathons={visibleHackathons}
         openWindowIds={activeHackathonId ? [activeHackathonId] : []}
         activeWindowId={activeHackathonId}
         todayStr={todayStr}
@@ -289,9 +302,24 @@ export function HackVaultApp({
         </div>
 
         <div className="flex-1 overflow-auto p-3 md:p-5">
+          {(view === "calendar" || view === "agenda") && (
+            <FilterBar
+              filters={filters}
+              onChange={setFilters}
+              shown={visibleHackathons.length}
+              total={hackathons.length}
+            />
+          )}
+          {view === "agenda" && (
+            <AgendaView
+              hackathons={visibleHackathons}
+              todayStr={todayStr}
+              onSelectHackathon={handleOpenHackathon}
+            />
+          )}
           {view === "calendar" && (
             <CalendarWorkspace
-              hackathons={hackathons}
+              hackathons={visibleHackathons}
               currentMonth={currentMonth}
               todayStr={todayStr}
               onChangeMonth={setCurrentMonth}
@@ -331,6 +359,7 @@ export function HackVaultApp({
               onClose={handleCloseWindow}
               onEdit={handleEditHackathon}
               onDelete={handleDeleteHackathon}
+              onUpdated={handleHackathonUpdated}
             />
           )}
         </AnimatePresence>

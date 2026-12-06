@@ -13,9 +13,12 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
+  MapPin,
+  GraduationCap,
 } from "lucide-react";
 import { toSafeHttpUrl, type Hackathon } from "@/lib/types";
 import { TimelineDiagram } from "./TimelineDiagram";
+import { TrackPanel } from "./TrackPanel";
 
 interface FloatingWindowProps {
   hackathon: Hackathon;
@@ -24,6 +27,7 @@ interface FloatingWindowProps {
   onClose: () => void;
   onEdit: (hackathon: Hackathon) => void;
   onDelete: (id: string) => Promise<void>;
+  onUpdated: (hackathon: Hackathon) => void;
 }
 
 export function FloatingWindow({
@@ -33,6 +37,7 @@ export function FloatingWindow({
   onClose,
   onEdit,
   onDelete,
+  onUpdated,
 }: FloatingWindowProps) {
   const dragControls = useDragControls();
   const [isMinimized, setIsMinimized] = useState(false);
@@ -196,6 +201,28 @@ export function FloatingWindow({
                 </p>
               </div>
             </div>
+
+            {(hackathon.location || hackathon.eligibility || (hackathon.themes?.length ?? 0) > 0) && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {hackathon.location && (
+                  <span className="inline-flex items-center gap-1 border-2 border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                    <MapPin className="h-3 w-3" /> {hackathon.location}
+                  </span>
+                )}
+                {hackathon.eligibility && (
+                  <span className="inline-flex items-center gap-1 border-2 border-black bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                    <GraduationCap className="h-3 w-3" /> {hackathon.eligibility}
+                  </span>
+                )}
+                {hackathon.themes?.map((t) => (
+                  <span key={t} className="border-[1.5px] border-black bg-[#A7F3D0] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                    #{t}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <TrackPanel hackathon={hackathon} onUpdated={onUpdated} />
 
             {/* 2. Structured Timetable / Schedule */}
             <TimelineDiagram events={hackathon.events} todayStr={todayStr} />
