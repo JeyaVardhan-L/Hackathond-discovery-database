@@ -21,6 +21,7 @@ import { InboxView } from "./InboxView";
 import { AgendaView } from "./AgendaView";
 import { FilterBar } from "./FilterBar";
 import { DiscoverView } from "./DiscoverView";
+import { SettingsView } from "./SettingsView";
 import { SmartInput } from "./SmartInput";
 import { ViewTabs, type View } from "./ViewTabs";
 
@@ -327,6 +328,7 @@ export function HackVaultApp({
               onSelectHackathon={handleOpenHackathon}
             />
           )}
+          {view === "settings" && <SettingsView />}
           {view === "discover" && (
             <DiscoverView
               savedUrls={hackathons.flatMap((h) => [h.canonicalUrl, ...h.links.map((l) => l.url)]).filter((u): u is string => Boolean(u))}

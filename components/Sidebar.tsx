@@ -53,7 +53,7 @@ export function Sidebar({
                   HACKVAULT
                 </h1>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-600 mt-0.5">
-                  Local Tracker
+                  Hackathon Tracker
                 </p>
               </div>
             </div>
@@ -74,12 +74,12 @@ export function Sidebar({
             className="nb-btn mt-4 flex w-full items-center justify-center gap-2 bg-[#FFDE00] px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-black cursor-pointer"
           >
             <Plus className="h-4 w-4 stroke-[3]" />
-            Add Screenshot
+            Scan Screenshot
           </button>
 
           <div className="mt-2.5 flex items-center justify-center gap-1.5 border border-dashed border-black/40 bg-[#FFFDF7] px-2 py-1 font-mono text-[11px] text-neutral-700">
             <ClipboardPaste className="h-3.5 w-3.5 shrink-0" />
-            <span>Press Ctrl+V / ⌘V to paste</span>
+            <span>Ctrl+V anywhere: screenshot, link or text</span>
           </div>
         </div>
 
@@ -147,7 +147,7 @@ export function Sidebar({
 
         {/* Footer */}
         <div className="border-t-2 border-black bg-white px-4 py-2.5 font-mono text-[11px] text-neutral-600 flex items-center justify-between">
-          <span>LOCAL DISK JSON</span>
+          <span>HACKVAULT · FREE TIER</span>
           <span className="font-bold text-black">● READY</span>
         </div>
       </aside>

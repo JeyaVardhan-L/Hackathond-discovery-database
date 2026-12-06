@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { CalendarDays, Compass, Inbox, ListTodo } from "lucide-react";
+import { CalendarDays, Compass, Inbox, ListTodo, Settings } from "lucide-react";
 
-export type View = "calendar" | "agenda" | "inbox" | "discover";
+export type View = "calendar" | "agenda" | "inbox" | "discover" | "settings";
 
 interface ViewTabsProps {
   view: View;
@@ -18,6 +18,7 @@ const TABS: { id: View; label: string; icon: typeof Inbox }[] = [
   { id: "agenda", label: "Agenda", icon: ListTodo },
   { id: "inbox", label: "Inbox", icon: Inbox },
   { id: "discover", label: "Discover", icon: Compass },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
 
 export function ViewTabs({ view, onChange, inboxCount, inboxAttention }: ViewTabsProps) {
