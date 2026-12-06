@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { aiJson } from "../ai/router";
 import type { SourceBundle } from "../research/sources";
 import type { StructuredEvent } from "../research/page";
-import { EventTypeSchema, type ExtractedHackathon } from "../types";
+import { EventTypeSchema } from "../types";
 import type { PosterFacts } from "./poster";
 
 const EventOut = z.object({

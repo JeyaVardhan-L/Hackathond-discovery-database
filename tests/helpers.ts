@@ -6,7 +6,7 @@ import type { AddressInfo } from "net";
 import { resetQuotaCache } from "../lib/quota";
 
 /** Run the app's file store inside a throwaway directory. */
-export function useTempCwd(): string {
+export function inTempCwd(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hv-test-"));
   process.chdir(dir);
   delete (globalThis as { __hvStore?: unknown }).__hvStore;

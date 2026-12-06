@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { useTempCwd, fakeServer, chatReply, clearProviderEnv } from "./helpers";
+import { inTempCwd, fakeServer, chatReply, clearProviderEnv } from "./helpers";
 import { aiJson, extractJson, NoProviderError } from "../lib/ai/router";
 import { providersFor } from "../lib/ai/providers";
 import { quotaSnapshot } from "../lib/quota";
@@ -15,7 +15,7 @@ test("extractJson handles fences and chatter", () => {
 });
 
 test("router fails over from a rate-limited provider and remembers the cooldown", async () => {
-  useTempCwd();
+  inTempCwd();
   clearProviderEnv();
   const groq = await fakeServer(() => ({
     status: 429,
@@ -54,7 +54,7 @@ test("router fails over from a rate-limited provider and remembers the cooldown"
 });
 
 test("router rotates keys of the same provider", async () => {
-  useTempCwd();
+  inTempCwd();
   clearProviderEnv();
   const srv = await fakeServer((req) =>
     req.headers.authorization === "Bearer bad"
@@ -74,7 +74,7 @@ test("router rotates keys of the same provider", async () => {
 });
 
 test("bad output moves to the next provider; no providers gives a clear error", async () => {
-  useTempCwd();
+  inTempCwd();
   clearProviderEnv();
   await assert.rejects(() => aiJson({ task: "text", prompt: "x", validate }), NoProviderError);
 

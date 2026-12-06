@@ -25,7 +25,15 @@ import type {
 } from "@/lib/types";
 import { HACKATHON_COLORS, formatEventDateRange } from "@/lib/utils";
 
+/** A background-processed Inbox capture opened for review. */
+export interface InboxDraft {
+  captureId: string;
+  draft: ExtractedHackathon;
+  screenshotUrls: string[];
+}
+
 interface HackathonModalProps {
+  inboxDraft?: InboxDraft | null;
   isOpen: boolean;
   pastedImageDataUrls: string[];
   editingHackathon: Hackathon | null;
@@ -46,6 +54,30 @@ interface FormState {
   events: HackathonEvent[];
   webResearched?: boolean;
   sources?: string[];
+  location: string;
+  eligibility: string;
+  /** comma-separated */
+  themes: string;
+  canonicalUrl?: string;
+  prizeValue?: number;
+  warnings?: string[];
+  duplicateOfId?: string | null;
+}
+
+/** Fields beyond the original form, sent with every save. */
+function extraPayload(f: FormState) {
+  const themes = f.themes
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+  return {
+    location: f.location.trim() || undefined,
+    eligibility: f.eligibility.trim() || undefined,
+    themes: themes.length ? themes : undefined,
+    canonicalUrl: f.canonicalUrl || undefined,
+    prizeValue: f.prizeValue ?? undefined,
+    warnings: f.warnings?.length ? f.warnings : undefined,
+  };
 }
 
 interface BatchItem {
@@ -66,6 +98,9 @@ const EMPTY_FORM: FormState = {
   color: "#FFDE00",
   links: [],
   events: [],
+  location: "",
+  eligibility: "",
+  themes: "",
 };
 
 function makeLocalId(): string {
@@ -88,13 +123,26 @@ function extractedToForm(ext: ExtractedHackathon, colorIdx = 0): FormState {
       startDate: ev.startDate,
       endDate: ev.endDate || "",
       type: ev.type,
+      time: ev.time || undefined,
+      timezone: ev.timezone || undefined,
+      evidence: ev.evidence || undefined,
+      confidence: ev.confidence || undefined,
+      sourceUrl: ev.sourceUrl || undefined,
     })),
     webResearched: ext.webResearched,
     sources: ext.sources,
+    location: [ext.location, ext.country].filter(Boolean).join(", "),
+    eligibility: ext.eligibility || "",
+    themes: (ext.themes || []).join(", "),
+    canonicalUrl: ext.canonicalUrl || undefined,
+    prizeValue: ext.prizeValue ?? undefined,
+    warnings: ext.warnings,
+    duplicateOfId: ext.duplicateOfId,
   };
 }
 
 export function HackathonModal({
+  inboxDraft = null,
   isOpen,
   pastedImageDataUrls,
   editingHackathon,
@@ -105,7 +153,8 @@ export function HackathonModal({
   const [uploadMode, setUploadMode] = useState<"batch" | "single">("batch");
   const [step, setStep] = useState<
     "upload" | "scanning" | "review" | "batch-review"
-  >(() => (editingHackathon ? "review" : "upload"));
+  >(() => (editingHackathon || inboxDraft ? "review" : "upload"));
+  const [mergeIntoDuplicate, setMergeIntoDuplicate] = useState(false);
 
   const [localImages, setLocalImages] = useState<string[]>([]);
   const [removedPastedCount, setRemovedPastedCount] = useState<Set<number>>(
@@ -113,6 +162,7 @@ export function HackathonModal({
   );
 
   const [retainedUrls, setRetainedUrls] = useState<string[]>(() => {
+    if (inboxDraft) return inboxDraft.screenshotUrls;
     if (!editingHackathon) return [];
     if (editingHackathon.screenshotUrls?.length) {
       return editingHackathon.screenshotUrls;
@@ -148,8 +198,15 @@ export function HackathonModal({
         })),
         webResearched: editingHackathon.webResearched,
         sources: editingHackathon.sources,
+        location: editingHackathon.location || "",
+        eligibility: editingHackathon.eligibility || "",
+        themes: (editingHackathon.themes || []).join(", "),
+        canonicalUrl: editingHackathon.canonicalUrl,
+        prizeValue: editingHackathon.prizeValue,
+        warnings: editingHackathon.warnings,
       };
     }
+    if (inboxDraft) return extractedToForm(inboxDraft.draft, Math.floor(Math.random() * HACKATHON_COLORS.length));
     return EMPTY_FORM;
   });
 
@@ -459,6 +516,7 @@ export function HackathonModal({
             screenshotDataUrls: [item.imageDataUrl],
             webResearched: f.webResearched,
             sources: f.sources,
+            ...extraPayload(f),
           }),
         });
 
@@ -507,7 +565,38 @@ export function HackathonModal({
         (l) => l.label.trim() && l.url.trim()
       );
 
-      if (editingHackathon) {
+      if (inboxDraft) {
+        const res = await fetch(`/api/capture/${inboxDraft.captureId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "accept",
+            mergeIntoId: mergeIntoDuplicate && form.duplicateOfId ? form.duplicateOfId : undefined,
+            hackathon: {
+              title: form.title.trim(),
+              organizer: form.organizer.trim() || "Unknown Organizer",
+              summary: form.summary.trim(),
+              mode: form.mode,
+              prizePool: form.prizePool.trim() || undefined,
+              teamSize: form.teamSize.trim() || undefined,
+              color: form.color,
+              links: cleanLinks,
+              events: cleanEvents,
+              existingScreenshotUrls: retainedUrls,
+              screenshotDataUrls: queuedImages.length > 0 ? queuedImages : undefined,
+              webResearched: form.webResearched,
+              sources: form.sources,
+              ...extraPayload(form),
+            },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setErrorMsg(data.error || "Failed to save hackathon.");
+          return;
+        }
+        onSaved(data.hackathon, Boolean(data.merged));
+      } else if (editingHackathon) {
         const res = await fetch(`/api/hackathons/${editingHackathon.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -521,6 +610,7 @@ export function HackathonModal({
             color: form.color,
             links: cleanLinks,
             events: cleanEvents,
+            ...extraPayload(form),
             retainedScreenshotUrls: retainedUrls,
             screenshotDataUrls:
               queuedImages.length > 0 ? queuedImages : undefined,
@@ -550,6 +640,7 @@ export function HackathonModal({
               queuedImages.length > 0 ? queuedImages : undefined,
             webResearched: form.webResearched,
             sources: form.sources,
+            ...extraPayload(form),
           }),
         });
         const data = await res.json();
@@ -990,6 +1081,30 @@ export function HackathonModal({
                 </div>
               )}
 
+              {form.warnings && form.warnings.length > 0 && (
+                <div className="border-2 border-black bg-[#FFF7AE] px-3 py-2 space-y-1">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase">
+                    <AlertTriangle className="h-4 w-4 stroke-[2.5]" />
+                    Please check
+                  </span>
+                  <ul className="list-disc pl-5 text-xs font-medium space-y-0.5">
+                    {form.warnings.map((w, i) => (
+                      <li key={i}>{w}</li>
+                    ))}
+                  </ul>
+                  {inboxDraft && form.duplicateOfId && (
+                    <label className="mt-1 flex items-center gap-2 font-mono text-xs font-bold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={mergeIntoDuplicate}
+                        onChange={(e) => setMergeIntoDuplicate(e.target.checked)}
+                      />
+                      Update the saved one instead of adding a new hackathon
+                    </label>
+                  )}
+                </div>
+              )}
+
               {totalPreviewCount > 0 && (
                 <div className="border-2 border-black bg-white p-3 space-y-2">
                   <div className="flex items-center justify-between">
@@ -997,7 +1112,7 @@ export function HackathonModal({
                       Attached Screenshots ({totalPreviewCount})
                     </span>
                     <span className="font-mono text-[11px] text-neutral-600">
-                      Saved locally to public/uploads/
+                      Stored with the hackathon
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2.5">
@@ -1144,6 +1259,45 @@ export function HackathonModal({
                   />
                 </div>
 
+                <div>
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Location
+                  </label>
+                  <input
+                    type="text"
+                    value={form.location}
+                    onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))}
+                    placeholder="e.g. Bengaluru, India"
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-medium focus:bg-[#FFF7AE] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Who can join
+                  </label>
+                  <input
+                    type="text"
+                    value={form.eligibility}
+                    onChange={(e) => setForm((prev) => ({ ...prev, eligibility: e.target.value }))}
+                    placeholder="e.g. Students only"
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-medium focus:bg-[#FFF7AE] focus:outline-none"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block font-mono text-xs font-bold uppercase mb-1">
+                    Themes (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.themes}
+                    onChange={(e) => setForm((prev) => ({ ...prev, themes: e.target.value }))}
+                    placeholder="e.g. AI, Web3, Health"
+                    className="w-full border-2 border-black bg-white px-3 py-2 text-sm font-medium focus:bg-[#FFF7AE] focus:outline-none"
+                  />
+                </div>
+
                 <div className="sm:col-span-2">
                   <label className="block font-mono text-xs font-bold uppercase mb-1">
                     Tag Color
@@ -1264,6 +1418,34 @@ export function HackathonModal({
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
+                        {(ev.confidence || ev.evidence || ev.time) && (
+                          <div className="md:col-span-12 flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                            {ev.confidence && (
+                              <span
+                                className="border border-black px-1.5 py-0.5 font-bold uppercase"
+                                style={{
+                                  backgroundColor:
+                                    ev.confidence === "high" ? "#A7F3D0" : ev.confidence === "medium" ? "#FFF7AE" : "#FF6B6B",
+                                }}
+                                title={
+                                  ev.confidence === "high"
+                                    ? "Found on the official page"
+                                    : ev.confidence === "medium"
+                                      ? "Found on the poster/post only"
+                                      : "Not found in any source — check it"
+                                }
+                              >
+                                {ev.confidence === "high" ? "verified" : ev.confidence === "medium" ? "from poster" : "unverified"}
+                              </span>
+                            )}
+                            {ev.time && (
+                              <span className="font-bold">
+                                {ev.time} {ev.timezone ?? ""}
+                              </span>
+                            )}
+                            {ev.evidence && <span className="truncate text-neutral-600">“{ev.evidence}”</span>}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

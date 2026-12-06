@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { useTempCwd, fakeServer, chatReply, clearProviderEnv } from "./helpers";
+import { inTempCwd, fakeServer, chatReply, clearProviderEnv } from "./helpers";
 import { runPipeline } from "../lib/pipeline/run";
 import { quoteFound, parsePrizeValue, findDuplicate } from "../lib/pipeline/verify";
 import type { Hackathon } from "../lib/types";
@@ -16,7 +16,7 @@ const PAGE = `<html><head><title>Hack Nova 2027</title>
 </body></html>`;
 
 async function setup(llm: (body: string) => string) {
-  useTempCwd();
+  inTempCwd();
   clearProviderEnv();
   process.env.HV_ALLOW_PRIVATE_FETCH = "1";
   const site = await fakeServer((req) =>

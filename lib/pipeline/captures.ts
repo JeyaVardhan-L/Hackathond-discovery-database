@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { getCapture, loadScreenshot, saveCapture, updateCapture } from "../db";
+import { getCapture, listCaptures, loadScreenshot, saveCapture, updateCapture } from "../db";
 import type { AiImage } from "../ai/router";
 import type { Capture, CaptureSource } from "../types";
 import { PipelineError, runPipeline } from "./run";
@@ -40,13 +40,16 @@ async function loadImages(urls: string[] = []): Promise<AiImage[]> {
  */
 export async function processCapture(id: string): Promise<Capture | null> {
   const STALE_MS = 3 * 60_000;
+  let won = false;
   const claimed = await updateCapture(id, (c) => {
+    won = false;
     if (!c) return null;
     const busy = c.status === "processing" && Date.now() - Date.parse(c.updatedAt) < STALE_MS;
     if (busy || !["pending", "processing", "failed"].includes(c.status)) return c;
+    won = true;
     return { ...c, status: "processing", attempts: c.attempts + 1, updatedAt: new Date().toISOString() };
   });
-  if (!claimed || claimed.status !== "processing") return claimed;
+  if (!claimed || !won) return claimed;
 
   let patch: Partial<Capture>;
   try {
@@ -91,6 +94,14 @@ export function needsWork(c: Capture): boolean {
     return c.attempts < MAX_ATTEMPTS && Date.now() - Date.parse(c.updatedAt) > wait;
   }
   return false;
+}
+
+/** What the Inbox shows: everything open, plus items saved in the last 3 days. */
+export async function listInboxCaptures(): Promise<Capture[]> {
+  const cutoff = Date.now() - 3 * 86_400_000;
+  return (await listCaptures()).filter(
+    (c) => c.status !== "dismissed" && (c.status !== "done" || Date.parse(c.updatedAt) > cutoff)
+  );
 }
 
 export { getCapture };

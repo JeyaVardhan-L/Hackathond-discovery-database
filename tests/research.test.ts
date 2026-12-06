@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { useTempCwd, fakeServer, clearProviderEnv } from "./helpers";
+import { inTempCwd, fakeServer, clearProviderEnv } from "./helpers";
 import { canonicalizeUrl, findUrls, hostTier } from "../lib/research/urls";
 import { assertPublicUrl, BlockedUrlError } from "../lib/research/fetch";
 import { parseHtml, parseJsonLd, parseAppJson, relevantSections } from "../lib/research/page";
@@ -72,7 +72,7 @@ test("parseHtml finds title, description and useful links", () => {
 });
 
 test("search waterfall skips a failing engine and uses the next", async () => {
-  useTempCwd();
+  inTempCwd();
   clearProviderEnv();
   const tavily = await fakeServer(() => ({ status: 432, body: { detail: "usage limit exceeded" } }));
   const serper = await fakeServer(() => ({
