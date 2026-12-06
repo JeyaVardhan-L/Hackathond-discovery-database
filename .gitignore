@@ -36,7 +36,7 @@ yarn-error.log*
 .env.local
 
 # local HackVault storage
-data/hackathons.json
+data/*
 !data/.gitkeep
 public/uploads/*
 !public/uploads/.gitkeep

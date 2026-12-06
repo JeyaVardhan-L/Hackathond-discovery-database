@@ -5,20 +5,25 @@ import { readHackathons } from "@/lib/db";
 import { listInboxCaptures } from "@/lib/pipeline/captures";
 import { HackVaultApp } from "@/components/HackVaultApp";
 
-async function HackVaultLoader() {
+type SearchParams = Promise<{ view?: string; shared?: string }>;
+
+async function HackVaultLoader({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  const { view, shared } = await searchParams;
   const [initialHackathons, initialCaptures] = await Promise.all([readHackathons(), listInboxCaptures()]);
   const initialMonthIso = format(new Date(), "yyyy-MM-01");
   return (
     <HackVaultApp
       initialHackathons={initialHackathons}
       initialCaptures={initialCaptures}
+      initialView={view === "inbox" || view === "agenda" ? view : "calendar"}
+      initialToast={shared === "1" ? "Shared to Inbox — researching now" : shared === "0" ? "Could not read what was shared" : null}
       initialMonthIso={initialMonthIso}
     />
   );
 }
 
-export default function HomePage() {
+export default function HomePage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
       fallback={
@@ -27,7 +32,7 @@ export default function HomePage() {
         </div>
       }
     >
-      <HackVaultLoader />
+      <HackVaultLoader searchParams={searchParams} />
     </Suspense>
   );
 }

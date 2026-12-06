@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
+import { ServiceWorker } from "@/components/ServiceWorker";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -15,10 +16,14 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "HackVault — Neobrutalist Hackathon Tracker",
+  title: "HackVault — Hackathon Tracker",
   description:
-    "Local-first Neobrutalist hackathon tracker with Gemini Vision screenshot extraction.",
+    "Capture hackathons from screenshots, links or names; HackVault researches the dates and keeps your timetable.",
+  appleWebApp: { capable: true, title: "HackVault", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png" },
 };
+
+export const viewport: Viewport = { themeColor: "#FFDE00" };
 
 export default function RootLayout({
   children,
@@ -32,6 +37,7 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-[#FFFDF7] text-black font-sans selection:bg-[#FFDE00] selection:text-black">
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -27,6 +27,8 @@ interface HackVaultAppProps {
   initialHackathons: Hackathon[];
   initialCaptures: Capture[];
   initialMonthIso: string;
+  initialView?: View;
+  initialToast?: string | null;
 }
 
 const isBusy = (c: Capture) => c.status === "pending" || c.status === "processing";
@@ -39,12 +41,19 @@ export function HackVaultApp({
   initialHackathons,
   initialCaptures,
   initialMonthIso,
+  initialView = "calendar",
+  initialToast = null,
 }: HackVaultAppProps) {
   const [hackathons, setHackathons] = useState<Hackathon[]>(initialHackathons);
   const [captures, setCaptures] = useState<Capture[]>(initialCaptures);
-  const [view, setView] = useState<View>("calendar");
+  const [view, setView] = useState<View>(initialView);
   const [inboxDraft, setInboxDraft] = useState<InboxDraft | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(initialToast);
+
+  // Drop ?view=…&shared=… so a reload does not repeat the message.
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+  }, []);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [currentMonth, setCurrentMonth] = useState<Date>(() =>
     startOfMonth(parseISO(initialMonthIso))
