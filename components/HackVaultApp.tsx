@@ -53,9 +53,28 @@ export function HackVaultApp({
     null
   );
 
+  // Latest edit state, readable from the once-registered paste listener.
+  const editingRef = useRef<Hackathon | null>(null);
+  useEffect(() => {
+    editingRef.current = isModalOpen ? editingHackathon : null;
+  }, [isModalOpen, editingHackathon]);
+
   // Global Ctrl+V / Cmd+V clipboard paste listener for images
   useEffect(() => {
     const handleGlobalPaste = (e: ClipboardEvent) => {
+      // Let normal paste work inside text fields.
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      // Never throw away an edit in progress.
+      if (editingRef.current) return;
+
       const items = e.clipboardData?.items;
       if (!items) return;
 
@@ -107,10 +126,17 @@ export function HackVaultApp({
   }, []);
 
   const handleDeleteHackathon = useCallback(async (id: string) => {
-    const res = await fetch(`/api/hackathons/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setHackathons((prev) => prev.filter((h) => h.id !== id));
-      setActiveHackathonId((prev) => (prev === id ? null : prev));
+    try {
+      const res = await fetch(`/api/hackathons/${id}`, { method: "DELETE" });
+      if (res.ok || res.status === 404) {
+        setHackathons((prev) => prev.filter((h) => h.id !== id));
+        setActiveHackathonId((prev) => (prev === id ? null : prev));
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      window.alert(data.error || "Failed to delete hackathon. Please try again.");
+    } catch {
+      window.alert("Network error: could not delete hackathon.");
     }
   }, []);
 

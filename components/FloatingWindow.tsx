@@ -14,7 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import type { Hackathon } from "@/lib/types";
+import { toSafeHttpUrl, type Hackathon } from "@/lib/types";
 import { TimelineDiagram } from "./TimelineDiagram";
 
 interface FloatingWindowProps {
@@ -207,10 +207,13 @@ export function FloatingWindow({
                   Links & Resources
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {hackathon.links.map((link, idx) => (
+                  {hackathon.links.map((link, idx) => {
+                    const href = toSafeHttpUrl(link.url);
+                    if (!href) return null;
+                    return (
                     <a
                       key={`${link.url}-${idx}`}
-                      href={link.url}
+                      href={href}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="nb-btn inline-flex items-center gap-1.5 bg-[#C4B5FD] px-3 py-1.5 text-xs font-bold text-black"
@@ -218,7 +221,8 @@ export function FloatingWindow({
                       <span>{link.label}</span>
                       <ExternalLink className="h-3 w-3 stroke-[2.5]" />
                     </a>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

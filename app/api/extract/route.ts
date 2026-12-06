@@ -2,8 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import { format } from "date-fns";
 import { z } from "zod";
-import { ExtractedHackathonSchema } from "@/lib/types";
+import { ExtractedHackathonSchema, toSafeHttpUrl } from "@/lib/types";
 import { researchHackathon } from "@/lib/research";
+import {
+  assertValidImage,
+  InvalidImageError,
+  MAX_IMAGES_PER_REQUEST,
+} from "@/lib/db";
+
+/** Vision + web research can be slow; give the route up to 60s. */
+export const maxDuration = 60;
+
+/** Per-call timeout for AI provider requests. */
+const AI_TIMEOUT_MS = 45_000;
 
 interface ParsedImage {
   mimeType: string;
@@ -33,6 +44,16 @@ function parseImageString(raw: string, fallbackMime = "image/png"): ParsedImage 
   };
 }
 
+/** Check size and real file type; replaces the claimed MIME with the detected one. */
+function validateImage(img: ParsedImage): ParsedImage {
+  const kind = assertValidImage(Buffer.from(img.data, "base64"));
+  return {
+    mimeType: kind.mime,
+    data: img.data,
+    dataUrl: `data:${kind.mime};base64,${img.data}`,
+  };
+}
+
 function stripCodeFences(text: string): string {
   const trimmed = text.trim();
   const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
@@ -55,6 +76,7 @@ async function callNvidiaVision(
     process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b";
   const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     headers: {
       Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
       "Content-Type": "application/json",
@@ -175,6 +197,7 @@ async function callGeminiVision(
     config: {
       responseMimeType: "application/json",
       responseSchema,
+      httpOptions: { timeout: AI_TIMEOUT_MS },
     },
   });
 
@@ -277,6 +300,16 @@ export async function POST(req: NextRequest) {
         { error: "No images provided. Send 'images' array or 'image' string." },
         { status: 400 }
       );
+    }
+
+    if (parsedImages.length > MAX_IMAGES_PER_REQUEST) {
+      return NextResponse.json(
+        { error: `Too many images (max ${MAX_IMAGES_PER_REQUEST}).` },
+        { status: 400 }
+      );
+    }
+    for (let i = 0; i < parsedImages.length; i++) {
+      parsedImages[i] = validateImage(parsedImages[i]);
     }
 
     // STEP 1: Vision Pass — extract title, organizer, and visible URLs
@@ -400,12 +433,26 @@ Rules:
     return NextResponse.json({
       extracted: {
         ...validated.data,
+        // Drop links the model returned that are not plain http(s) URLs.
+        links: validated.data.links.flatMap((l) => {
+          const url = toSafeHttpUrl(l.url);
+          return url && l.label.trim() ? [{ label: l.label, url }] : [];
+        }),
         webResearched: sources.length > 0,
         sources,
       },
       provider,
     });
   } catch (error) {
+    if (error instanceof InvalidImageError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      return NextResponse.json(
+        { error: "The AI provider took too long to respond. Please try again." },
+        { status: 504 }
+      );
+    }
     console.error("POST /api/extract error:", error);
     const message =
       error instanceof Error

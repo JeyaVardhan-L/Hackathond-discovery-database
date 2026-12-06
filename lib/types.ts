@@ -56,10 +56,36 @@ export const HackathonEventSchema = z.object({
   type: EventTypeSchema,
 });
 
+/**
+ * Normalise a user/AI supplied link: adds https:// when missing and returns
+ * null for anything that is not a plain http(s) URL (blocks javascript:, data:, ...).
+ */
+export function toSafeHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
+  const candidate = hasScheme ? trimmed : `https://${trimmed}`;
+  try {
+    const u = new URL(candidate);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export const HackathonLinkSchema = z.object({
   label: z.string().min(1),
   url: z.string().min(1),
 });
+
+/** Link list that normalises URLs and silently drops unsafe or empty ones. */
+const SafeLinksSchema = z.array(HackathonLinkSchema).transform((links) =>
+  links.flatMap((l) => {
+    const url = toSafeHttpUrl(l.url);
+    // A bare "https://" placeholder parses to nothing useful; drop it too.
+    return url && new URL(url).hostname ? [{ label: l.label.trim() || "Link", url }] : [];
+  })
+);
 
 export const HackathonCreateSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -69,7 +95,7 @@ export const HackathonCreateSchema = z.object({
   prizePool: z.string().optional(),
   teamSize: z.string().optional(),
   color: z.string().default("#FFDE00"),
-  links: z.array(HackathonLinkSchema).default([]),
+  links: SafeLinksSchema.default([]),
   events: z.array(HackathonEventSchema).default([]),
   screenshotDataUrl: z.string().optional(),
   screenshotDataUrls: z.array(z.string()).optional(),
@@ -85,7 +111,7 @@ export const HackathonUpdateSchema = z.object({
   prizePool: z.string().optional(),
   teamSize: z.string().optional(),
   color: z.string().optional(),
-  links: z.array(HackathonLinkSchema).optional(),
+  links: SafeLinksSchema.optional(),
   events: z.array(HackathonEventSchema).optional(),
   retainedScreenshotUrls: z.array(z.string()).optional(),
   screenshotDataUrls: z.array(z.string()).optional(),

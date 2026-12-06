@@ -1,199 +1,147 @@
 import fs from "fs/promises";
 import path from "path";
-import { addDays, format, startOfMonth, addMonths } from "date-fns";
+import { randomUUID } from "crypto";
 import type { Hackathon } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "hackathons.json");
 const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
 
+/** Max size of one uploaded screenshot, in bytes. */
+export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+/** Max number of screenshots per request. */
+export const MAX_IMAGES_PER_REQUEST = 10;
+
 async function ensureDirs(): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.mkdir(UPLOADS_DIR, { recursive: true });
 }
 
-function createSeedHackathons(): Hackathon[] {
-  const now = new Date();
-  const thisMonthStart = startOfMonth(now);
-  const nextMonthStart = startOfMonth(addMonths(now, 1));
+// ---------------------------------------------------------------------------
+// Write lock: serialises every read-modify-write so concurrent requests
+// (e.g. batch saves) cannot overwrite each other's changes.
+// ---------------------------------------------------------------------------
+let lockChain: Promise<unknown> = Promise.resolve();
 
-  const fmt = (d: Date) => format(d, "yyyy-MM-dd");
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-  return [
-    {
-      id: "seed-hack-1",
-      title: "NeoBrutal AI Buildathon",
-      organizer: "OpenBuild Collective",
-      summary:
-        "48-hour global AI engineering sprint focused on local-first developer tools, multimodal agents, and creative web interfaces.",
-      mode: "Online",
-      prizePool: "$25,000 + Cloud Credits",
-      teamSize: "1-4 members",
-      color: "#FFDE00",
-      links: [
-        { label: "Website", url: "https://example.com/neobrutal-ai" },
-        { label: "Discord", url: "https://discord.com" },
-        { label: "Devpost", url: "https://devpost.com" },
-      ],
-      events: [
-        {
-          id: "seed-1-e1",
-          label: "Early Bird Registration Closes",
-          startDate: fmt(addDays(today, 3)),
-          type: "registration_deadline",
-        },
-        {
-          id: "seed-1-e2",
-          label: "Main Hackathon Weekend",
-          startDate: fmt(addDays(today, 7)),
-          endDate: fmt(addDays(today, 9)),
-          type: "hackathon_date",
-        },
-        {
-          id: "seed-1-e3",
-          label: "Final Project & Video Submission",
-          startDate: fmt(addDays(today, 9)),
-          type: "submission",
-        },
-        {
-          id: "seed-1-e4",
-          label: "Winners Demo Day",
-          startDate: fmt(addDays(today, 14)),
-          type: "other",
-        },
-      ],
-      createdAt: new Date(now.getTime() - 86400000 * 3).toISOString(),
-    },
-    {
-      id: "seed-hack-2",
-      title: "ETH & Systems Zero-Knowledge Jam",
-      organizer: "ZK Foundry Labs",
-      summary:
-        "In-person & hybrid cryptography and distributed systems hackathon building verifiable compute and privacy-preserving apps.",
-      mode: "Hybrid",
-      prizePool: "$50,000",
-      teamSize: "2-5 members",
-      color: "#4ECDC4",
-      links: [
-        { label: "Register", url: "https://example.com/zk-jam" },
-        { label: "Docs", url: "https://example.com/zk-docs" },
-      ],
-      events: [
-        {
-          id: "seed-2-e1",
-          label: "Team Formation Mixer",
-          startDate: fmt(addDays(thisMonthStart, 18)),
-          type: "other",
-        },
-        {
-          id: "seed-2-e2",
-          label: "Application Deadline",
-          startDate: fmt(addDays(thisMonthStart, 21)),
-          type: "registration_deadline",
-        },
-        {
-          id: "seed-2-e3",
-          label: "Hacking Sprint",
-          startDate: fmt(addDays(nextMonthStart, 2)),
-          endDate: fmt(addDays(nextMonthStart, 4)),
-          type: "hackathon_date",
-        },
-        {
-          id: "seed-2-e4",
-          label: "Code Freeze & Judging",
-          startDate: fmt(addDays(nextMonthStart, 4)),
-          type: "submission",
-        },
-      ],
-      createdAt: new Date(now.getTime() - 86400000 * 2).toISOString(),
-    },
-    {
-      id: "seed-hack-3",
-      title: "Climate Hardware & IoT Hack",
-      organizer: "GreenGrid University",
-      summary:
-        "Build low-power sensor networks, solar microgrid dashboards, and open climate monitoring hardware over one intense weekend.",
-      mode: "Offline",
-      prizePool: "$12,000 + Hardware Kits",
-      teamSize: "2-4 members",
-      color: "#C4B5FD",
-      links: [
-        { label: "Portal", url: "https://example.com/climate-hack" },
-        { label: "Rules", url: "https://example.com/climate-rules" },
-      ],
-      events: [
-        {
-          id: "seed-3-e1",
-          label: "Registration Cutoff",
-          startDate: fmt(addDays(nextMonthStart, 8)),
-          type: "registration_deadline",
-        },
-        {
-          id: "seed-3-e2",
-          label: "On-Site Build Weekend",
-          startDate: fmt(addDays(nextMonthStart, 15)),
-          endDate: fmt(addDays(nextMonthStart, 17)),
-          type: "hackathon_date",
-        },
-        {
-          id: "seed-3-e3",
-          label: "Hardware Pitch & Demo",
-          startDate: fmt(addDays(nextMonthStart, 17)),
-          type: "submission",
-        },
-      ],
-      createdAt: new Date(now.getTime() - 86400000).toISOString(),
-    },
-  ];
+function withLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = lockChain.then(fn, fn);
+  lockChain = run.catch(() => undefined);
+  return run;
 }
 
-export async function readHackathons(): Promise<Hackathon[]> {
+async function readFileUnlocked(): Promise<Hackathon[]> {
   await ensureDirs();
   try {
     const raw = await fs.readFile(DATA_FILE, "utf-8");
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed as Hackathon[];
-    }
-    return [];
+    return Array.isArray(parsed) ? (parsed as Hackathon[]) : [];
   } catch (err: unknown) {
-    const code = (err as NodeJS.ErrnoException)?.code;
-    if (code === "ENOENT") {
-      const seed = createSeedHackathons();
-      await writeHackathons(seed);
-      return seed;
-    }
+    if ((err as NodeJS.ErrnoException)?.code === "ENOENT") return [];
     throw err;
   }
 }
 
-export async function writeHackathons(hackathons: Hackathon[]): Promise<void> {
+/** Write to a temp file, then rename over the real one (atomic on the same disk). */
+async function writeFileUnlocked(hackathons: Hackathon[]): Promise<void> {
   await ensureDirs();
-  await fs.writeFile(DATA_FILE, JSON.stringify(hackathons, null, 2), "utf-8");
+  const tmp = `${DATA_FILE}.${randomUUID()}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(hackathons, null, 2), "utf-8");
+  try {
+    await fs.rename(tmp, DATA_FILE);
+  } catch (err) {
+    await fs.unlink(tmp).catch(() => undefined);
+    throw err;
+  }
+}
+
+export async function readHackathons(): Promise<Hackathon[]> {
+  // Wait for any in-flight write so readers never see a half-applied update.
+  return withLock(readFileUnlocked);
+}
+
+/**
+ * Atomically read, modify and write the hackathon list.
+ * `fn` gets the current list and returns the new list plus any result value.
+ */
+export async function mutateHackathons<T>(
+  fn: (current: Hackathon[]) => Promise<{ next: Hackathon[]; result: T }> | { next: Hackathon[]; result: T }
+): Promise<T> {
+  return withLock(async () => {
+    const current = await readFileUnlocked();
+    const { next, result } = await fn(current);
+    if (next !== current) await writeFileUnlocked(next);
+    return result;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Screenshots
+// ---------------------------------------------------------------------------
+type ImageKind = { mime: string; ext: string };
+
+/** Detect the real image type from its first bytes (ignores the claimed MIME). */
+export function sniffImage(buf: Buffer): ImageKind | null {
+  if (buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    return { mime: "image/png", ext: "png" };
+  }
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { mime: "image/jpeg", ext: "jpg" };
+  }
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buf.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
+    return { mime: "image/webp", ext: "webp" };
+  }
+  return null;
+}
+
+export class InvalidImageError extends Error {}
+
+/** Validate size and type. Throws InvalidImageError when the image is rejected. */
+export function assertValidImage(buf: Buffer): ImageKind {
+  if (buf.length === 0) throw new InvalidImageError("Empty image.");
+  if (buf.length > MAX_IMAGE_BYTES) {
+    throw new InvalidImageError(
+      `Image is too large (${(buf.length / 1024 / 1024).toFixed(1)} MB, max ${MAX_IMAGE_BYTES / 1024 / 1024} MB).`
+    );
+  }
+  const kind = sniffImage(buf);
+  if (!kind) throw new InvalidImageError("Only PNG, JPEG and WebP images are allowed.");
+  return kind;
+}
+
+/** Decode a `data:image/...;base64,` URL into a buffer, or null if malformed. */
+export function decodeDataUrl(dataUrl: string): Buffer | null {
+  const match = dataUrl.match(/^data:image\/[a-zA-Z0-9.+-]+;base64,(.+)$/);
+  if (!match) return null;
+  return Buffer.from(match[1], "base64");
+}
+
+const SAFE_NAME = /^[a-zA-Z0-9_-]+$/;
+
+export async function saveScreenshotBuffer(
+  filenameBase: string,
+  buffer: Buffer
+): Promise<string> {
+  if (!SAFE_NAME.test(filenameBase)) {
+    throw new Error("Unsafe screenshot filename.");
+  }
+  const kind = assertValidImage(buffer);
+  await ensureDirs();
+  const filename = `${filenameBase}.${kind.ext}`;
+  await fs.writeFile(path.join(UPLOADS_DIR, filename), buffer);
+  return `/uploads/${filename}`;
 }
 
 export async function saveScreenshotFromDataUrl(
   filenameBase: string,
   dataUrl: string
 ): Promise<string | undefined> {
-  await ensureDirs();
-  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-  if (!match) return undefined;
-
-  const mime = match[1].toLowerCase();
-  const base64Data = match[2];
-
-  let ext = "png";
-  if (mime.includes("jpeg") || mime.includes("jpg")) ext = "jpg";
-  else if (mime.includes("webp")) ext = "webp";
-  else if (mime.includes("gif")) ext = "gif";
-
-  const filename = `${filenameBase}.${ext}`;
-  const filePath = path.join(UPLOADS_DIR, filename);
-  const buffer = Buffer.from(base64Data, "base64");
-  await fs.writeFile(filePath, buffer);
-  return `/uploads/${filename}`;
+  const buffer = decodeDataUrl(dataUrl);
+  if (!buffer) return undefined;
+  return saveScreenshotBuffer(filenameBase, buffer);
 }
 
 export async function saveMultipleScreenshotsFromDataUrls(
@@ -201,43 +149,22 @@ export async function saveMultipleScreenshotsFromDataUrls(
   dataUrls: string[],
   startIndex = 0
 ): Promise<string[]> {
+  if (dataUrls.length > MAX_IMAGES_PER_REQUEST) {
+    throw new InvalidImageError(`Too many images (max ${MAX_IMAGES_PER_REQUEST}).`);
+  }
   const saved: string[] = [];
   for (let i = 0; i < dataUrls.length; i++) {
-    const url = await saveScreenshotFromDataUrl(
-      `${id}-${startIndex + i}`,
-      dataUrls[i]
-    );
+    const url = await saveScreenshotFromDataUrl(`${id}-${startIndex + i}`, dataUrls[i]);
     if (url) saved.push(url);
   }
   return saved;
 }
 
-export async function saveScreenshotBuffer(
-  filenameBase: string,
-  buffer: Buffer,
-  mimeType: string
-): Promise<string> {
-  await ensureDirs();
-  let ext = "png";
-  const mime = mimeType.toLowerCase();
-  if (mime.includes("jpeg") || mime.includes("jpg")) ext = "jpg";
-  else if (mime.includes("webp")) ext = "webp";
-  else if (mime.includes("gif")) ext = "gif";
-
-  const filename = `${filenameBase}.${ext}`;
-  const filePath = path.join(UPLOADS_DIR, filename);
-  await fs.writeFile(filePath, buffer);
-  return `/uploads/${filename}`;
-}
-
-export async function deleteScreenshotFile(
-  screenshotUrl?: string
-): Promise<void> {
+export async function deleteScreenshotFile(screenshotUrl?: string): Promise<void> {
   if (!screenshotUrl || !screenshotUrl.startsWith("/uploads/")) return;
   const filename = path.basename(screenshotUrl);
-  const filePath = path.join(UPLOADS_DIR, filename);
   try {
-    await fs.unlink(filePath);
+    await fs.unlink(path.join(UPLOADS_DIR, filename));
   } catch (err: unknown) {
     if ((err as NodeJS.ErrnoException)?.code !== "ENOENT") {
       console.error("Failed to delete screenshot:", err);
@@ -245,9 +172,7 @@ export async function deleteScreenshotFile(
   }
 }
 
-export async function deleteScreenshotFiles(
-  urls: (string | undefined)[]
-): Promise<void> {
+export async function deleteScreenshotFiles(urls: (string | undefined)[]): Promise<void> {
   const unique = Array.from(new Set(urls.filter((u): u is string => Boolean(u))));
   await Promise.all(unique.map((u) => deleteScreenshotFile(u)));
 }

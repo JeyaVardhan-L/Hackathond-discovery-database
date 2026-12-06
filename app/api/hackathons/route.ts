@@ -2,9 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import {
   readHackathons,
-  writeHackathons,
+  mutateHackathons,
   saveMultipleScreenshotsFromDataUrls,
   saveScreenshotBuffer,
+  deleteScreenshotFiles,
+  InvalidImageError,
+  MAX_IMAGES_PER_REQUEST,
 } from "@/lib/db";
 import { HackathonCreateSchema, type Hackathon } from "@/lib/types";
 
@@ -22,11 +25,11 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const id = randomUUID();
+  const savedUrls: string[] = [];
   try {
     const contentType = req.headers.get("content-type") || "";
-    const id = randomUUID();
     let payload: unknown;
-    const savedUrls: string[] = [];
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
@@ -41,18 +44,16 @@ export async function POST(req: NextRequest) {
       const files = [
         ...formData.getAll("screenshots"),
         ...formData.getAll("screenshot"),
-      ];
+      ].filter((f): f is File => f instanceof File && f.size > 0);
+      if (files.length > MAX_IMAGES_PER_REQUEST) {
+        return NextResponse.json(
+          { error: `Too many images (max ${MAX_IMAGES_PER_REQUEST}).` },
+          { status: 400 }
+        );
+      }
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file instanceof File && file.size > 0) {
-          const arrayBuf = await file.arrayBuffer();
-          const url = await saveScreenshotBuffer(
-            `${id}-${i}`,
-            Buffer.from(arrayBuf),
-            file.type || "image/png"
-          );
-          savedUrls.push(url);
-        }
+        const buf = Buffer.from(await files[i].arrayBuffer());
+        savedUrls.push(await saveScreenshotBuffer(`${id}-${i}`, buf));
       }
     } else {
       payload = await req.json();
@@ -60,11 +61,9 @@ export async function POST(req: NextRequest) {
 
     const parsed = HackathonCreateSchema.safeParse(payload);
     if (!parsed.success) {
+      await deleteScreenshotFiles(savedUrls);
       return NextResponse.json(
-        {
-          error: "Invalid hackathon payload",
-          details: parsed.error.flatten(),
-        },
+        { error: "Invalid hackathon payload", details: parsed.error.flatten() },
         { status: 400 }
       );
     }
@@ -107,16 +106,21 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
     };
 
-    const existing = await readHackathons();
-    const updated = [newHackathon, ...existing];
-    await writeHackathons(updated);
+    await mutateHackathons((existing) => ({
+      next: [newHackathon, ...existing],
+      result: undefined,
+    }));
 
     return NextResponse.json({ hackathon: newHackathon }, { status: 201 });
   } catch (error) {
+    await deleteScreenshotFiles(savedUrls);
+    if (error instanceof InvalidImageError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: "Request body is not valid JSON." }, { status: 400 });
+    }
     console.error("POST /api/hackathons error:", error);
-    return NextResponse.json(
-      { error: "Failed to save hackathon." },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to save hackathon." }, { status: 500 });
   }
 }

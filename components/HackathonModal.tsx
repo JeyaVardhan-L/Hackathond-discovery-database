@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useCallback } from "react";
+import { format } from "date-fns";
 import {
   X,
   Upload,
@@ -351,7 +352,8 @@ export function HackathonModal({
         {
           id: makeLocalId(),
           label: "New Milestone",
-          startDate: new Date().toISOString().slice(0, 10),
+          // Local date, not UTC (toISOString can be off by a day).
+          startDate: format(new Date(), "yyyy-MM-dd"),
           endDate: "",
           type: "other",
         },
