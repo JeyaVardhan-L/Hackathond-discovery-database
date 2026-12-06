@@ -16,7 +16,7 @@ async function HackVaultLoader({ searchParams }: { searchParams: SearchParams })
     <HackVaultApp
       initialHackathons={initialHackathons}
       initialCaptures={initialCaptures}
-      initialView={view === "inbox" || view === "agenda" ? view : "calendar"}
+      initialView={view === "inbox" || view === "agenda" || view === "discover" ? view : "calendar"}
       initialToast={shared === "1" ? "Shared to Inbox — researching now" : shared === "0" ? "Could not read what was shared" : null}
       initialMonthIso={initialMonthIso}
     />

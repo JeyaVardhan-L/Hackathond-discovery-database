@@ -20,6 +20,7 @@ import { HackathonModal, type InboxDraft } from "./HackathonModal";
 import { InboxView } from "./InboxView";
 import { AgendaView } from "./AgendaView";
 import { FilterBar } from "./FilterBar";
+import { DiscoverView } from "./DiscoverView";
 import { SmartInput } from "./SmartInput";
 import { ViewTabs, type View } from "./ViewTabs";
 
@@ -324,6 +325,12 @@ export function HackVaultApp({
               hackathons={visibleHackathons}
               todayStr={todayStr}
               onSelectHackathon={handleOpenHackathon}
+            />
+          )}
+          {view === "discover" && (
+            <DiscoverView
+              savedUrls={hackathons.flatMap((h) => [h.canonicalUrl, ...h.links.map((l) => l.url)]).filter((u): u is string => Boolean(u))}
+              onCaptured={handleCaptured}
             />
           )}
           {view === "calendar" && (
