@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  mutateHackathons,
+  updateHackathon,
+  deleteHackathon,
   deleteScreenshotFiles,
   saveMultipleScreenshotsFromDataUrls,
   InvalidImageError,
 } from "@/lib/db";
+import { cleanEvents } from "@/lib/hackathons";
 import { HackathonUpdateSchema, type Hackathon } from "@/lib/types";
 
 class NotFoundError extends Error {}
@@ -20,9 +22,7 @@ export async function PATCH(
 ) {
   try {
     const { id } = await context.params;
-    const body = await req.json();
-    const parsed = HackathonUpdateSchema.safeParse(body);
-
+    const parsed = HackathonUpdateSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Invalid update payload", details: parsed.error.flatten() },
@@ -31,30 +31,26 @@ export async function PATCH(
     }
     const updates = parsed.data;
 
-    // Save new screenshots before taking the lock (slow disk work).
-    const newlySaved =
-      updates.screenshotDataUrls && updates.screenshotDataUrls.length > 0
-        ? await saveMultipleScreenshotsFromDataUrls(
-            `${id.replace(/[^a-zA-Z0-9_-]/g, "")}-${Date.now()}`,
-            updates.screenshotDataUrls,
-            0
-          )
-        : [];
+    // Save new screenshots before the atomic update (slow work).
+    const newlySaved = updates.screenshotDataUrls?.length
+      ? await saveMultipleScreenshotsFromDataUrls(
+          `${id.replace(/[^a-zA-Z0-9_-]/g, "")}-${Date.now()}`,
+          updates.screenshotDataUrls,
+          0
+        )
+      : [];
 
     let removed: string[] = [];
-    let updated: Hackathon;
+    let updated: Hackathon | null;
     try {
-      updated = await mutateHackathons((hackathons) => {
-        const index = hackathons.findIndex((h) => h.id === id);
-        if (index === -1) throw new NotFoundError();
+      updated = await updateHackathon(id, (current) => {
+        if (!current) throw new NotFoundError();
 
-        const current = hackathons[index];
         const existingUrls = screenshotsOf(current);
         let nextScreenshotUrls = existingUrls;
-
         if (updates.retainedScreenshotUrls !== undefined || newlySaved.length > 0) {
-          // Only keep URLs that really belong to this hackathon, so a client
-          // can never point at (and delete) another record's files.
+          // Only keep URLs that belong to this hackathon, so a client can
+          // never point at (and delete) another record's files.
           const retained = (updates.retainedScreenshotUrls ?? existingUrls).filter((u) =>
             existingUrls.includes(u)
           );
@@ -63,29 +59,31 @@ export async function PATCH(
         }
 
         const {
-          retainedScreenshotUrls: _retained,
-          screenshotDataUrls: _newDataUrls,
-          ...restUpdates
+          retainedScreenshotUrls: _r,
+          screenshotDataUrls: _s,
+          pendingChangeAction,
+          events,
+          ...rest
         } = updates;
-        void _retained;
-        void _newDataUrls;
+        void _r;
+        void _s;
 
         const next: Hackathon = {
           ...current,
-          ...restUpdates,
-          events: updates.events
-            ? updates.events.map((ev) => ({
-                ...ev,
-                endDate: ev.endDate ? ev.endDate : undefined,
-              }))
-            : current.events,
+          ...rest,
+          events: events ? cleanEvents(events) : current.events,
           screenshotUrls: nextScreenshotUrls.length > 0 ? nextScreenshotUrls : undefined,
           screenshotUrl: nextScreenshotUrls[0],
+          updatedAt: new Date().toISOString(),
         };
 
-        const list = [...hackathons];
-        list[index] = next;
-        return { next: list, result: next };
+        if (pendingChangeAction === "accept" && current.pendingChange) {
+          next.events = current.pendingChange.events;
+          next.pendingChange = undefined;
+        } else if (pendingChangeAction === "dismiss") {
+          next.pendingChange = undefined;
+        }
+        return next;
       });
     } catch (err) {
       await deleteScreenshotFiles(newlySaved);
@@ -115,18 +113,13 @@ export async function DELETE(
 ) {
   try {
     const { id } = await context.params;
-    const target = await mutateHackathons((hackathons) => {
-      const found = hackathons.find((h) => h.id === id);
-      if (!found) throw new NotFoundError();
-      return { next: hackathons.filter((h) => h.id !== id), result: found };
-    });
-
+    const target = await deleteHackathon(id);
+    if (!target) {
+      return NextResponse.json({ error: "Hackathon not found" }, { status: 404 });
+    }
     await deleteScreenshotFiles([...(target.screenshotUrls ?? []), target.screenshotUrl]);
     return NextResponse.json({ deletedId: id });
   } catch (error) {
-    if (error instanceof NotFoundError) {
-      return NextResponse.json({ error: "Hackathon not found" }, { status: 404 });
-    }
     console.error("DELETE /api/hackathons/[id] error:", error);
     return NextResponse.json({ error: "Failed to delete hackathon." }, { status: 500 });
   }

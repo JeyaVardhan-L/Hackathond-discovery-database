@@ -1,77 +1,68 @@
-import fs from "fs/promises";
-import path from "path";
-import { randomUUID } from "crypto";
-import type { Hackathon } from "./types";
-
-const DATA_DIR = path.join(process.cwd(), "data");
-const DATA_FILE = path.join(DATA_DIR, "hackathons.json");
-const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
+import { getStore, COLLECTIONS } from "./store";
+import type { Capture, Hackathon } from "./types";
 
 /** Max size of one uploaded screenshot, in bytes. */
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 /** Max number of screenshots per request. */
 export const MAX_IMAGES_PER_REQUEST = 10;
 
-async function ensureDirs(): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.mkdir(UPLOADS_DIR, { recursive: true });
-}
+const byNewest = <T extends { createdAt: string }>(a: T, b: T) =>
+  b.createdAt.localeCompare(a.createdAt);
 
 // ---------------------------------------------------------------------------
-// Write lock: serialises every read-modify-write so concurrent requests
-// (e.g. batch saves) cannot overwrite each other's changes.
+// Hackathons
 // ---------------------------------------------------------------------------
-let lockChain: Promise<unknown> = Promise.resolve();
-
-function withLock<T>(fn: () => Promise<T>): Promise<T> {
-  const run = lockChain.then(fn, fn);
-  lockChain = run.catch(() => undefined);
-  return run;
-}
-
-async function readFileUnlocked(): Promise<Hackathon[]> {
-  await ensureDirs();
-  try {
-    const raw = await fs.readFile(DATA_FILE, "utf-8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as Hackathon[]) : [];
-  } catch (err: unknown) {
-    if ((err as NodeJS.ErrnoException)?.code === "ENOENT") return [];
-    throw err;
-  }
-}
-
-/** Write to a temp file, then rename over the real one (atomic on the same disk). */
-async function writeFileUnlocked(hackathons: Hackathon[]): Promise<void> {
-  await ensureDirs();
-  const tmp = `${DATA_FILE}.${randomUUID()}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(hackathons, null, 2), "utf-8");
-  try {
-    await fs.rename(tmp, DATA_FILE);
-  } catch (err) {
-    await fs.unlink(tmp).catch(() => undefined);
-    throw err;
-  }
-}
-
 export async function readHackathons(): Promise<Hackathon[]> {
-  // Wait for any in-flight write so readers never see a half-applied update.
-  return withLock(readFileUnlocked);
+  const store = await getStore();
+  return (await store.list<Hackathon>(COLLECTIONS.hackathons)).sort(byNewest);
 }
 
-/**
- * Atomically read, modify and write the hackathon list.
- * `fn` gets the current list and returns the new list plus any result value.
- */
-export async function mutateHackathons<T>(
-  fn: (current: Hackathon[]) => Promise<{ next: Hackathon[]; result: T }> | { next: Hackathon[]; result: T }
-): Promise<T> {
-  return withLock(async () => {
-    const current = await readFileUnlocked();
-    const { next, result } = await fn(current);
-    if (next !== current) await writeFileUnlocked(next);
-    return result;
+export async function getHackathon(id: string): Promise<Hackathon | null> {
+  return (await getStore()).get<Hackathon>(COLLECTIONS.hackathons, id);
+}
+
+export async function saveHackathon(h: Hackathon): Promise<void> {
+  await (await getStore()).put(COLLECTIONS.hackathons, h);
+}
+
+/** Atomic update. `fn` returns the new hackathon, or null to delete it. */
+export async function updateHackathon(
+  id: string,
+  fn: (current: Hackathon | null) => Hackathon | null | Promise<Hackathon | null>
+): Promise<Hackathon | null> {
+  return (await getStore()).update<Hackathon>(COLLECTIONS.hackathons, id, fn);
+}
+
+export async function deleteHackathon(id: string): Promise<Hackathon | null> {
+  let removed: Hackathon | null = null;
+  await updateHackathon(id, (cur) => {
+    removed = cur;
+    return null;
   });
+  return removed;
+}
+
+// ---------------------------------------------------------------------------
+// Inbox captures
+// ---------------------------------------------------------------------------
+export async function listCaptures(): Promise<Capture[]> {
+  const store = await getStore();
+  return (await store.list<Capture>(COLLECTIONS.captures)).sort(byNewest);
+}
+
+export async function getCapture(id: string): Promise<Capture | null> {
+  return (await getStore()).get<Capture>(COLLECTIONS.captures, id);
+}
+
+export async function saveCapture(c: Capture): Promise<void> {
+  await (await getStore()).put(COLLECTIONS.captures, c);
+}
+
+export async function updateCapture(
+  id: string,
+  fn: (current: Capture | null) => Capture | null | Promise<Capture | null>
+): Promise<Capture | null> {
+  return (await getStore()).update<Capture>(COLLECTIONS.captures, id, fn);
 }
 
 // ---------------------------------------------------------------------------
@@ -121,18 +112,13 @@ export function decodeDataUrl(dataUrl: string): Buffer | null {
 
 const SAFE_NAME = /^[a-zA-Z0-9_-]+$/;
 
-export async function saveScreenshotBuffer(
-  filenameBase: string,
-  buffer: Buffer
-): Promise<string> {
-  if (!SAFE_NAME.test(filenameBase)) {
-    throw new Error("Unsafe screenshot filename.");
-  }
+/** Store a validated image; returns its public "/uploads/<name>" URL. */
+export async function saveScreenshotBuffer(filenameBase: string, buffer: Buffer): Promise<string> {
+  if (!SAFE_NAME.test(filenameBase)) throw new Error("Unsafe screenshot filename.");
   const kind = assertValidImage(buffer);
-  await ensureDirs();
-  const filename = `${filenameBase}.${kind.ext}`;
-  await fs.writeFile(path.join(UPLOADS_DIR, filename), buffer);
-  return `/uploads/${filename}`;
+  const name = `${filenameBase}.${kind.ext}`;
+  await (await getStore()).putBlob(name, buffer, kind.mime);
+  return `/uploads/${name}`;
 }
 
 export async function saveScreenshotFromDataUrl(
@@ -160,15 +146,25 @@ export async function saveMultipleScreenshotsFromDataUrls(
   return saved;
 }
 
+/** Load a stored screenshot by its "/uploads/<name>" URL. */
+export async function loadScreenshot(url: string) {
+  const name = blobNameFromUrl(url);
+  return name ? (await getStore()).getBlob(name) : null;
+}
+
+export function blobNameFromUrl(url?: string): string | null {
+  if (!url || !url.startsWith("/uploads/")) return null;
+  const name = url.slice("/uploads/".length);
+  return /^[a-zA-Z0-9_-]+\.(png|jpe?g|webp)$/.test(name) ? name : null;
+}
+
 export async function deleteScreenshotFile(screenshotUrl?: string): Promise<void> {
-  if (!screenshotUrl || !screenshotUrl.startsWith("/uploads/")) return;
-  const filename = path.basename(screenshotUrl);
+  const name = blobNameFromUrl(screenshotUrl);
+  if (!name) return;
   try {
-    await fs.unlink(path.join(UPLOADS_DIR, filename));
-  } catch (err: unknown) {
-    if ((err as NodeJS.ErrnoException)?.code !== "ENOENT") {
-      console.error("Failed to delete screenshot:", err);
-    }
+    await (await getStore()).removeBlob(name);
+  } catch (err) {
+    console.error("Failed to delete screenshot:", err);
   }
 }
 
