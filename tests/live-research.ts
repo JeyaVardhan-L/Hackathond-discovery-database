@@ -2,7 +2,8 @@
 import { gatherSource } from "../lib/research/sources";
 import { webSearch } from "../lib/research/search";
 import { resolveOfficialPage } from "../lib/research/resolve";
-process.chdir(require("os").tmpdir());
+import os from "os";
+process.chdir(os.tmpdir());
 (async () => {
   const b = await gatherSource("https://codegeist2026.devpost.com/");
   console.log("pages:", b.pages.map((p) => `${p.finalUrl} (${p.text.length} chars, via ${p.via})`));
