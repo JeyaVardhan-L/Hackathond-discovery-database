@@ -177,7 +177,9 @@ export async function aiJson<T>(req: AiRequest<T>): Promise<AiResult<T>> {
   const attempts: string[] = [];
   if (providers.length === 0) {
     throw new NoProviderError(
-      `No ${req.task === "vision" ? "vision-capable " : ""}AI provider is configured. Add a free key (e.g. GEMINI_API_KEY or GROQ_API_KEY) to .env.local.`,
+      req.task === "vision"
+        ? "No AI provider that reads screenshots is configured. Add a free GEMINI_API_KEY or MISTRAL_API_KEY (see Settings)."
+        : "No AI provider is configured. Add a free key such as GEMINI_API_KEY or GROQ_API_KEY (see Settings).",
       attempts
     );
   }
