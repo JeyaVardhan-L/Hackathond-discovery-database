@@ -1,0 +1,109 @@
+/* The import tab: a drop zone on blueprint paper, then a check table. */
+
+.import-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+  margin-bottom: var(--space-xl);
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 320px;
+  padding: var(--space-xl) var(--space-lg);
+  border: var(--rule-hair) dashed var(--color-rule-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  background-position: -1px -1px;
+  text-align: center;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.dropzone[data-over="true"] { border-color: var(--color-accent); border-style: solid; background-color: var(--color-accent-soft); }
+.dropzone:has(input:focus-visible) .button { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.drop-title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-light);
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.15;
+}
+
+.paste { width: 100%; max-width: 520px; margin-top: var(--space-md); text-align: left; }
+.paste summary { cursor: pointer; color: var(--color-ink-2); text-align: center; }
+.paste summary:hover { color: var(--color-ink); }
+.paste textarea { width: 100%; margin-block: var(--space-sm); background: var(--color-paper-2); }
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-card);
+}
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.steps li:last-child { border-bottom: 0; }
+.steps li::before {
+  content: counter(step);
+  grid-row: span 3;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+.steps h3 { font-size: var(--text-lg); margin-bottom: var(--space-2xs); }
+.steps p { color: var(--color-ink-2); }
+.steps .button { justify-self: start; margin-top: var(--space-sm); }
+
+.panel {
+  margin-bottom: var(--space-xl);
+  padding: var(--space-lg);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: var(--radius-card);
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.panel-head p { margin-top: var(--space-2xs); }
+.panel-actions { display: flex; gap: var(--space-xs); }
+
+.warnings { margin: 0 0 var(--space-md); padding-left: var(--space-lg); color: var(--color-error); }
+
+.preview input[type="checkbox"] { width: 18px; height: 18px; margin: var(--space-2xs) 0 0; accent-color: var(--color-accent); cursor: pointer; }
+.preview .row.is-bad { background: var(--color-error-soft); }
+.bad-label { color: var(--color-error); }
+.problems { margin: var(--space-2xs) 0 0; padding-left: var(--space-md); color: var(--color-ink-2); font-size: var(--text-xs); }
+
+.rejected { margin-top: var(--space-md); }
+.rejected summary { cursor: pointer; color: var(--color-ink-2); }
+.rejected ul { margin: var(--space-sm) 0 0; padding-left: var(--space-lg); }
+.rejected li { margin-bottom: var(--space-2xs); }
+
+.notice.saved { border-color: var(--color-accent); margin-bottom: var(--space-lg); }
+.notice.local { margin-top: var(--space-lg); }
+.notice code { color: var(--color-ink); }
+
+@media (max-width: 60rem) {
+  .import-grid { grid-template-columns: minmax(0, 1fr); }
+  .dropzone { min-height: 240px; }
+}

@@ -2,9 +2,11 @@
 
 import * as store from "./store.js";
 import { esc } from "./dom.js";
+import { renderImport } from "./views/import.js";
 import { renderDatabase } from "./views/database.js";
 
 const views = {
+  import: renderImport,
   database: renderDatabase,
 };
 
