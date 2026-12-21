@@ -1,0 +1,46 @@
+/* Blueprint, recoloured: deep green paper, mint ink, one bright green signal. Dark only. */
+:root {
+  color-scheme: dark;
+
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 2.074rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1280px; --gutter: 40px; --gap-columns: 24px; --section-gap-s: 64px; --section-gap: 96px; --section-gap-l: 128px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Paper: three steps of deep green, the darkest is the page. */
+  --color-paper: oklch(16% 0.028 162);
+  --color-paper-2: oklch(19.5% 0.034 162);
+  --color-paper-3: oklch(24% 0.04 162);
+
+  /* Ink: mint white for reading, a softer mint for secondary text. */
+  --color-ink: oklch(94% 0.03 155);
+  --color-ink-2: oklch(84% 0.06 155);
+  --color-muted: oklch(70% 0.045 158);
+
+  /* Blueprint lines. */
+  --color-rule: oklch(78% 0.09 155 / 0.14);
+  --color-rule-strong: oklch(78% 0.09 155 / 0.38);
+
+  /* The one signal. */
+  --color-accent: oklch(80% 0.18 150);
+  --color-accent-ink: oklch(17% 0.04 158);
+  --color-accent-soft: oklch(80% 0.18 150 / 0.12);
+  --color-focus: oklch(86% 0.16 150);
+
+  --color-error: oklch(72% 0.16 27);
+  --color-error-soft: oklch(72% 0.16 27 / 0.12);
+  --color-success: var(--color-accent);
+
+  --font-display: "Source Serif 4", Georgia, ui-serif, serif;
+  --font-body: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-outlier: var(--font-body);
+  --weight-light: 300;
+  --weight-regular: 400;
+
+  --radius-card: 2px; --radius-control: 2px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.02em;
+  --grid-cell: 32px;
+}
