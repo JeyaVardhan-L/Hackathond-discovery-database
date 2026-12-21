@@ -2,8 +2,10 @@
 
 import * as store from "./store.js";
 import { esc } from "./dom.js";
+import { renderDatabase } from "./views/database.js";
 
 const views = {
+  database: renderDatabase,
 };
 
 const titles = {
