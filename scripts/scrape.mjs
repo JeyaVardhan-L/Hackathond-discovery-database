@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+// Pulls open hackathons from the platforms, keeps only brand-backed ones,
+// and merges them into data/hackathons.json.
+//
+//   node scripts/scrape.mjs            update data/hackathons.json
+//   node scripts/scrape.mjs --dry-run  print what would change, write nothing
+//
+// Entries that came from an import file are never overwritten by a scraper.
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { FORMAT, validateHackathon } from "../assets/js/schema.js";
+import { judge } from "./prestige.mjs";
+import { fetchDevpost } from "./sources/devpost.mjs";
+import { fetchUnstop } from "./sources/unstop.mjs";
+
+const DATA = new URL("../data/hackathons.json", import.meta.url);
+const DRY = process.argv.includes("--dry-run");
+const KEEP_ENDED_DAYS = 30;
+
+const SOURCES = [
+  ["devpost", fetchDevpost],
+  ["unstop", fetchUnstop],
+];
+
+async function fetchJson(url, tries = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "user-agent": "HackHub/1.0 (personal hackathon list)", accept: "application/json" },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      if (i >= tries) throw new Error(`${url}: ${err.message}`);
+      await new Promise((r) => setTimeout(r, 1500 * i));
+    }
+  }
+}
+
+const today = new Date().toISOString().slice(0, 10);
+
+function prizeLine(p) {
+  if (!p?.amount) return "no cash prize listed";
+  return `${p.currency} ${p.amount.toLocaleString("en-US")} in prizes`;
+}
+
+async function main() {
+  const existing = JSON.parse(readFileSync(DATA, "utf8"));
+  const kept = new Map();
+  for (const raw of existing.hackathons || []) {
+    const { ok, item } = validateHackathon(raw);
+    if (ok) kept.set(item.id, item);
+  }
+
+  const report = [];
+  let anySucceeded = false;
+
+  for (const [name, fetchSource] of SOURCES) {
+    let raw;
+    try {
+      raw = await fetchSource({ fetchJson });
+      anySucceeded = true;
+    } catch (err) {
+      report.push(`${name}: failed, ${err.message}`);
+      continue;
+    }
+
+    let added = 0;
+    let updated = 0;
+    let dropped = 0;
+    for (const h of raw) {
+      const verdict = judge(h);
+      if (!verdict) {
+        dropped++;
+        continue;
+      }
+      const { ok, item, errors } = validateHackathon({
+        ...h,
+        tier: verdict.tier,
+        backers: verdict.backers,
+        tier_reason: `${h.organizer} on ${h.platform}, matched ${verdict.matched.join(", ")}; ${prizeLine(h.prize)}`,
+        checked_at: today,
+        added_by: `scraper:${name}`,
+      });
+      if (!ok) {
+        report.push(`${name}: skipped "${h.title}": ${errors.join("; ")}`);
+        continue;
+      }
+      const before = kept.get(item.id);
+      // A hand-checked import knows more than a listing page: leave it alone.
+      if (before && !String(before.added_by || "").startsWith("scraper:")) continue;
+      if (before) updated++;
+      else added++;
+      kept.set(item.id, item);
+    }
+    report.push(`${name}: ${raw.length} listed, ${added} new, ${updated} refreshed, ${dropped} dropped as not brand-backed`);
+  }
+
+  // Scraped entries that ended a while ago are just noise now.
+  const cutoff = new Date(Date.now() - KEEP_ENDED_DAYS * 86400000).toISOString().slice(0, 10);
+  let pruned = 0;
+  for (const [id, h] of kept) {
+    const last = h.end_date || h.registration_deadline || h.start_date;
+    if (String(h.added_by || "").startsWith("scraper:") && last && last < cutoff) {
+      kept.delete(id);
+      pruned++;
+    }
+  }
+  if (pruned) report.push(`pruned ${pruned} scraped hackathons that ended before ${cutoff}`);
+
+  const hackathons = [...kept.values()].sort((a, b) =>
+    (a.registration_deadline || a.end_date || "").localeCompare(b.registration_deadline || b.end_date || "") || a.id.localeCompare(b.id),
+  );
+  const next = { format: FORMAT, generated_at: new Date().toISOString(), hackathons };
+
+  console.log(report.join("\n"));
+  console.log(`total: ${hackathons.length}`);
+
+  if (!anySucceeded) {
+    console.error("Every source failed; leaving the data file as it was.");
+    process.exit(1);
+  }
+  if (DRY) return;
+
+  // Only rewrite the file when the list itself changed, so the timestamp alone never makes a commit.
+  const strip = (d) => JSON.stringify(d.hackathons.map(({ checked_at, ...h }) => h));
+  if (strip(next) === strip({ hackathons: [...(existing.hackathons || [])].map((r) => validateHackathon(r).item).filter(Boolean) })) {
+    console.log("No changes.");
+    return;
+  }
+  writeFileSync(DATA, JSON.stringify(next, null, 2) + "\n");
+  console.log("Wrote data/hackathons.json");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

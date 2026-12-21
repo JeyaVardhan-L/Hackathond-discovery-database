@@ -1,5 +1,349 @@
 {
   "format": "hackhub/1",
-  "generated_at": null,
-  "hackathons": []
+  "generated_at": "2026-12-21T19:22:22.756Z",
+  "hackathons": [
+    {
+      "title": "Codegeist 2026: Build with context. Ship with confidence.",
+      "url": "https://codegeist2026.devpost.com/",
+      "organizer": "Atlassian",
+      "backers": [
+        "Atlassian"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Atlassian on Devpost, matched Atlassian; USD 120,000 in prizes",
+      "platform": "Devpost",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2026-12-22",
+      "start_date": "2026-10-27",
+      "end_date": "2026-12-22",
+      "prize": {
+        "amount": 120000,
+        "currency": "USD",
+        "text": "$120,000 in prizes"
+      },
+      "themes": [
+        "Machine Learning/AI",
+        "Enterprise",
+        "Productivity"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://codegeist2026.devpost.com/"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:devpost",
+      "id": "codegeist-2026-build-with-context-ship-with-confidence"
+    },
+    {
+      "title": "IITM FedEx SMART Center Hackathon",
+      "url": "https://unstop.com/hackathons/shaastra-fedex-hackathon-2027-iit-madras-1866058",
+      "organizer": "Indian Institute of Technology (IIT), Madras",
+      "backers": [
+        "Indian Institute of Technology (IIT), Madras"
+      ],
+      "tier": "major",
+      "tier_reason": "Indian Institute of Technology (IIT), Madras on Unstop, matched Indian Institute of Technology, IIT; INR 100,000 in prizes",
+      "platform": "Unstop",
+      "mode": "in-person",
+      "location": "Chennai, India",
+      "registration_deadline": "2026-12-22",
+      "start_date": null,
+      "end_date": "2027-01-06",
+      "prize": {
+        "amount": 100000,
+        "currency": "INR",
+        "text": "INR 1,00,000 in cash prizes"
+      },
+      "themes": [],
+      "eligibility": null,
+      "team_size": {
+        "min": 2,
+        "max": 4
+      },
+      "summary": null,
+      "sources": [
+        "https://unstop.com/hackathons/shaastra-fedex-hackathon-2027-iit-madras-1866058"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:unstop",
+      "id": "iitm-fedex-smart-center-hackathon-2027"
+    },
+    {
+      "title": "EnCode 2027: Code To Innovate",
+      "url": "https://unstop.com/hackathons/encode-2027-code-to-innovate-udgam27-iit-guwahati-1858368",
+      "organizer": "Indian Institute of Technology (IIT), Guwahati",
+      "backers": [
+        "Indian Institute of Technology (IIT), Guwahati"
+      ],
+      "tier": "major",
+      "tier_reason": "Indian Institute of Technology (IIT), Guwahati on Unstop, matched Indian Institute of Technology, IIT; INR 100,000 in prizes",
+      "platform": "Unstop",
+      "mode": "in-person",
+      "location": "Guwahati, India",
+      "registration_deadline": "2026-12-31",
+      "start_date": null,
+      "end_date": "2027-01-23",
+      "prize": {
+        "amount": 100000,
+        "currency": "INR",
+        "text": "INR 1,00,000 in cash prizes"
+      },
+      "themes": [],
+      "eligibility": null,
+      "team_size": {
+        "min": 1,
+        "max": 4
+      },
+      "summary": null,
+      "sources": [
+        "https://unstop.com/hackathons/encode-2027-code-to-innovate-udgam27-iit-guwahati-1858368"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:unstop",
+      "id": "encode-2027-code-to-innovate"
+    },
+    {
+      "title": "Open Agentic Web Challenge",
+      "url": "https://cognizant-agenticweb.devpost.com/",
+      "organizer": "Cognizant",
+      "backers": [
+        "Cognizant"
+      ],
+      "tier": "major",
+      "tier_reason": "Cognizant on Devpost, matched Cognizant; USD 10,000 in prizes",
+      "platform": "Devpost",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-11",
+      "start_date": "2026-11-11",
+      "end_date": "2027-01-11",
+      "prize": {
+        "amount": 10000,
+        "currency": "USD",
+        "text": "$10,000 in prizes"
+      },
+      "themes": [
+        "Machine Learning/AI",
+        "Web",
+        "Social Good"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://cognizant-agenticweb.devpost.com/"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:devpost",
+      "id": "open-agentic-web-challenge-2027"
+    },
+    {
+      "title": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026",
+      "url": "https://cloud9.devpost.com/",
+      "organizer": "Cloud9",
+      "backers": [
+        "Cloud9",
+        "JetBrains"
+      ],
+      "tier": "major",
+      "tier_reason": "Cloud9 on Devpost, matched JetBrains; USD 25,000 in prizes",
+      "platform": "Devpost",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-12",
+      "start_date": "2026-11-17",
+      "end_date": "2027-01-12",
+      "prize": {
+        "amount": 25000,
+        "currency": "USD",
+        "text": "$25,000 in prizes"
+      },
+      "themes": [
+        "Databases",
+        "Gaming",
+        "Machine Learning/AI"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://cloud9.devpost.com/"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:devpost",
+      "id": "cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026-2027"
+    },
+    {
+      "title": "AWS Partnerships re:Imagined - Agents and Automations Hackathon",
+      "url": "https://awspartnerautomation.devpost.com/",
+      "organizer": "Amazon",
+      "backers": [
+        "Amazon",
+        "AWS"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Amazon on Devpost, matched Amazon, AWS; USD 40,000 in prizes",
+      "platform": "Devpost",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-20",
+      "start_date": "2026-11-18",
+      "end_date": "2027-01-20",
+      "prize": {
+        "amount": 40000,
+        "currency": "USD",
+        "text": "$40,000 in prizes"
+      },
+      "themes": [
+        "Machine Learning/AI",
+        "Enterprise",
+        "Productivity"
+      ],
+      "eligibility": "Invite only",
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://awspartnerautomation.devpost.com/"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:devpost",
+      "id": "aws-partnerships-re-imagined-agents-and-automations-hackathon-2027"
+    },
+    {
+      "title": "Twilio Voice AI Hackathon",
+      "url": "https://twilio.devpost.com/",
+      "organizer": "Twilio",
+      "backers": [
+        "Twilio"
+      ],
+      "tier": "major",
+      "tier_reason": "Twilio on Devpost, matched Twilio; USD 30,000 in prizes",
+      "platform": "Devpost",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-25",
+      "start_date": "2026-12-01",
+      "end_date": "2027-01-25",
+      "prize": {
+        "amount": 30000,
+        "currency": "USD",
+        "text": "$30,000 in prizes"
+      },
+      "themes": [
+        "Machine Learning/AI",
+        "Communication",
+        "Voice skills"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://twilio.devpost.com/"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:devpost",
+      "id": "twilio-voice-ai-hackathon-2027"
+    },
+    {
+      "title": "Business Battlefield 2027",
+      "url": "https://business-battkefuekd.devpost.com/",
+      "organizer": "Stripe",
+      "backers": [
+        "Stripe"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Stripe on Devpost, matched Stripe; no cash prize listed",
+      "platform": "Devpost",
+      "mode": "in-person",
+      "location": "Virginia De Land Theatre",
+      "registration_deadline": "2027-02-20",
+      "start_date": "2027-02-20",
+      "end_date": "2027-02-20",
+      "prize": null,
+      "themes": [
+        "Low/No Code",
+        "Voice skills",
+        "Design"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://business-battkefuekd.devpost.com/"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:devpost",
+      "id": "business-battlefield-2027"
+    },
+    {
+      "title": "WiCS Hackathon",
+      "url": "https://wics-hackathon.devpost.com/",
+      "organizer": "MLH",
+      "backers": [
+        "MLH"
+      ],
+      "tier": "flagship",
+      "tier_reason": "MLH on Devpost, matched MLH; no cash prize listed",
+      "platform": "Devpost",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-03-02",
+      "start_date": "2027-02-28",
+      "end_date": "2027-03-02",
+      "prize": null,
+      "themes": [
+        "Beginner Friendly",
+        "Design",
+        "Education"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://wics-hackathon.devpost.com/"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:devpost",
+      "id": "wics-hackathon-2027"
+    },
+    {
+      "title": "Nebius AI Builder Hackathon",
+      "url": "https://nebiusaibuilderhackathon.devpost.com/",
+      "organizer": "nebius",
+      "backers": [
+        "nebius",
+        "Nebius"
+      ],
+      "tier": "major",
+      "tier_reason": "nebius on Devpost, matched Nebius; USD 50,000 in prizes",
+      "platform": "Devpost",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-03-11",
+      "start_date": "2026-12-18",
+      "end_date": "2027-03-11",
+      "prize": {
+        "amount": 50000,
+        "currency": "USD",
+        "text": "$50,000 in prizes"
+      },
+      "themes": [
+        "Machine Learning/AI",
+        "Beginner Friendly",
+        "Robotic Process Automation"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://nebiusaibuilderhackathon.devpost.com/"
+      ],
+      "checked_at": "2026-12-21",
+      "added_by": "scraper:devpost",
+      "id": "nebius-ai-builder-hackathon-2027"
+    }
+  ]
 }
