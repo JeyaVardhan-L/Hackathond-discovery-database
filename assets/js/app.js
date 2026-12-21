@@ -2,10 +2,14 @@
 
 import * as store from "./store.js";
 import { esc } from "./dom.js";
+import { renderCalendar } from "./views/calendar.js";
+import { renderPass } from "./views/pass.js";
 import { renderImport } from "./views/import.js";
 import { renderDatabase } from "./views/database.js";
 
 const views = {
+  calendar: renderCalendar,
+  pass: renderPass,
   import: renderImport,
   database: renderDatabase,
 };

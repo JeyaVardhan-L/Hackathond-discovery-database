@@ -1,7 +1,8 @@
 // The database tab: every hackathon in one table, with search, filters and details.
 
 import * as store from "../store.js";
-import { esc, safeUrl, getParams, setParams } from "../dom.js";
+import * as pass from "../pass.js";
+import { esc, safeUrl, getParams, setParams, toast } from "../dom.js";
 
 // Rough rates, only for sorting by prize across currencies. Never shown.
 const TO_USD = { USD: 1, INR: 1 / 85, EUR: 1.08, GBP: 1.27, CAD: 0.73, AUD: 0.66, SGD: 0.74, JPY: 0.0067 };
@@ -91,7 +92,8 @@ export function renderDatabase(root, { rerender }) {
   else rows.sort((a, b) => key(a).localeCompare(key(b)));
 
   const filtered = q || tier || mode || show !== "current";
-  const cols = 6;
+  const cols = 7;
+  const saved = new Set(pass.ids());
   const error = store.getLoadError();
 
   root.innerHTML = `
@@ -172,6 +174,7 @@ export function renderDatabase(root, { rerender }) {
               <th scope="col">Runs</th>
               <th scope="col" class="right">Prize</th>
               <th scope="col">Format</th>
+              <th scope="col"><span class="visually-hidden">Pass</span></th>
             </tr>
           </thead>
           <tbody>
@@ -191,6 +194,7 @@ export function renderDatabase(root, { rerender }) {
                 <td data-label="Runs" class="num">${esc(store.formatRange(h.start_date, h.end_date))}</td>
                 <td data-label="Prize" class="right num">${h.prize ? esc(store.formatPrize(h.prize)) : `<span class="muted">None listed</span>`}</td>
                 <td data-label="Format">${esc(h.mode === "in-person" ? "In person" : h.mode[0].toUpperCase() + h.mode.slice(1))}${h.mode !== "online" && h.location ? `<span class="cell-note">${esc(h.location)}</span>` : ""}</td>
+                <td class="right"><button class="button button-quiet button-small pass-toggle" type="button" data-pass="${esc(h.id)}" aria-pressed="${saved.has(h.id)}" aria-label="${saved.has(h.id) ? "Remove" : "Add"} ${esc(h.title)} ${saved.has(h.id) ? "from" : "to"} your pass">${saved.has(h.id) ? "On your pass" : "Add to pass"}</button></td>
               </tr>
               ${expanded ? detailsRow(h, cols) : ""}`;
             }).join("")}
@@ -226,7 +230,16 @@ export function renderDatabase(root, { rerender }) {
   });
 
   // One handler per render: main is reused across renders, so assign instead of adding.
+  root.onchange = null;
   root.onclick = (e) => {
+    const passId = e.target.closest("[data-pass]")?.dataset.pass;
+    if (passId) {
+      const added = pass.toggle(passId);
+      toast(added ? "Added to your pass. It shows on the calendar now." : "Removed from your pass.");
+      rerender();
+      root.querySelector(`[data-pass="${CSS.escape(passId)}"]`)?.focus();
+      return;
+    }
     const toggle = e.target.closest("[data-toggle]");
     if (toggle) {
       const id = toggle.dataset.toggle;
