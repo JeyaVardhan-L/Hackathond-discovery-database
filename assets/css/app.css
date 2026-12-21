@@ -1,12 +1,27 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (from the user's blueprint portfolio template, blue swapped for green, dark only)
- * paper: oklch(16% 0.028 162) · accent: oklch(80% 0.18 150) · display: Source Serif 4 300 · body: JetBrains Mono 400
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (the user's blueprint portfolio template with white swapped for black and blue for light green)
+ * paper: oklch(0% 0 0) · surface: absolute black, at the owner's request · accent: oklch(88% 0.17 150) · display: Source Serif 4 300 · body: JetBrains Mono 400
  * nav: top bar with four tabs and the instruction.md download · signature: the pass calendar on blueprint grid paper · states: loading, empty, error, full
  * axes: dark-green/serif-light/green · posture: workbench · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P2 H2 E2 S2 R2 V2 · weakest: V, the grid paper is kept to the calendar and the drop zone so tables stay quiet */
+/* Hallmark · pre-emit critique: P2 H2 E2 S2 R2 V2 · weakest: V, graph paper runs behind every page, so tables and panels sit on solid black to stay readable */
+/* Hallmark · waive 7b · --color-paper and --color-accent-ink are oklch(0% 0 0) · the owner asked for a pitch black page, the template's white turned to black */
+/* Hallmark · waive 22 · the black paper carries no chroma, the green lives in the graph paper lines and ink · pitch black was the owner's request for this page */
 @import url("./tokens.css");
 @import url("./base.css");
 
 body {
+  /* Graph paper: fine lines every 16px, heavier ones every 80px, fixed so it reads as the desk. */
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--color-grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid-minor) 1px, transparent 1px);
+  background-size:
+    var(--grid-major) var(--grid-major),
+    var(--grid-major) var(--grid-major),
+    var(--grid-minor) var(--grid-minor),
+    var(--grid-minor) var(--grid-minor);
+  background-attachment: fixed;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;

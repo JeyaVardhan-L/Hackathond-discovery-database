@@ -21,6 +21,7 @@
 }
 
 .db {
+  background: var(--color-paper);
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-sm);
