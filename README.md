@@ -112,3 +112,7 @@ Plain HTML, CSS and JavaScript, hosted on GitHub Pages.
 3. A calendar feed (.ics) for Google Calendar and phone calendars.
 4. A page and a shareable link for each hackathon.
 5. Tags for themes, location and who can enter.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). It does not cover the video clips and still frames in `assets/media/`, the footer video and poster, or the web font, which come from other people and keep whatever terms they have. Hackathon details belong to their organisers.
