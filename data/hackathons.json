@@ -1,6 +1,6 @@
 {
   "format": "hackhub/1",
-  "generated_at": "2026-12-22T03:58:06.935Z",
+  "generated_at": "2026-12-22T06:18:36.429Z",
   "hackathons": [
     {
       "title": "Codegeist 2026: Build with context. Ship with confidence.",
@@ -140,6 +140,38 @@
       "id": "encode-2027-code-to-innovate"
     },
     {
+      "title": "Google - Agent Harness on Physical-Engineering's Last Exam",
+      "url": "https://www.kaggle.com/competitions/physical-engineerings-last-exam",
+      "organizer": "Google",
+      "backers": [
+        "Google"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Google on Kaggle, matched Google; no cash prize listed",
+      "platform": "Kaggle",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-05",
+      "start_date": "2026-11-09",
+      "end_date": "2027-01-05",
+      "prize": null,
+      "themes": [
+        "engineering",
+        "nlp",
+        "model comparison",
+        "agentic"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": "Build autonomous agent harnesses to solve real-world structural, civil, electrical, and mechanical engineering tasks",
+      "sources": [
+        "https://www.kaggle.com/competitions/physical-engineerings-last-exam"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:kaggle",
+      "id": "google-agent-harness-on-physical-engineering-s-last-exam-2027"
+    },
+    {
       "title": "BUILD&BREAK || E-Summit '27",
       "url": "https://unstop.com/hackathons/buildbreak-e-summit-27-e-summit27-iit-roorkee-indian-institute-of-technology-roorkee-1866770",
       "organizer": "Indian Institute of Technology Roorkee",
@@ -272,6 +304,36 @@
       "id": "cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026-2027"
     },
     {
+      "title": "Name That LLM",
+      "url": "https://www.kaggle.com/competitions/name-that-llm",
+      "organizer": "Kaggle",
+      "backers": [
+        "Kaggle"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Kaggle on Kaggle, matched Kaggle; no cash prize listed",
+      "platform": "Kaggle",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-14",
+      "start_date": "2026-10-14",
+      "end_date": "2027-01-14",
+      "prize": null,
+      "themes": [
+        "classification",
+        "balanced accuracy score"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": "Identify the model behind the text",
+      "sources": [
+        "https://www.kaggle.com/competitions/name-that-llm"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:kaggle",
+      "id": "name-that-llm-2027"
+    },
+    {
       "title": "McHacks 14",
       "url": "https://mchacks.ca/",
       "organizer": "McHacks 14",
@@ -389,6 +451,38 @@
       "id": "aws-partnerships-re-imagined-agents-and-automations-hackathon-2027"
     },
     {
+      "title": "Google Quantum AI - Verifiable Quantum Circuit Compilation",
+      "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
+      "organizer": "Google Quantum AI",
+      "backers": [
+        "Google Quantum AI",
+        "Google"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Google Quantum AI on Kaggle, matched Google; no cash prize listed",
+      "platform": "Kaggle",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-20",
+      "start_date": "2026-10-22",
+      "end_date": "2027-01-20",
+      "prize": null,
+      "themes": [
+        "physics",
+        "computer science",
+        "custom metric"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": "Reducing the resources required for quantum applications",
+      "sources": [
+        "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:kaggle",
+      "id": "google-quantum-ai-verifiable-quantum-circuit-compilation-2027"
+    },
+    {
       "title": "Boilermake XIV",
       "url": "https://boilermake.org/",
       "organizer": "Boilermake XIV",
@@ -449,6 +543,68 @@
       "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "twilio-voice-ai-hackathon-2027"
+    },
+    {
+      "title": "Santa 2026 - The Elf Calculator",
+      "url": "https://www.kaggle.com/competitions/santa-2026",
+      "organizer": "Kaggle",
+      "backers": [
+        "Kaggle"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Kaggle on Kaggle, matched Kaggle; no cash prize listed",
+      "platform": "Kaggle",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-28",
+      "start_date": "2026-11-18",
+      "end_date": "2027-01-28",
+      "prize": null,
+      "themes": [
+        "optimization",
+        "holidays and cultural events",
+        "competition metric",
+        "custom metric"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": "Write arithmetic programs to build large target numbers from small starting values in the fewest steps",
+      "sources": [
+        "https://www.kaggle.com/competitions/santa-2026"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:kaggle",
+      "id": "santa-2026-the-elf-calculator-2027"
+    },
+    {
+      "title": "5-Day AI Evaluation Intensive Course with Google",
+      "url": "https://www.kaggle.com/competitions/5-day-ai-evaluation-intensive-course-with-google",
+      "organizer": "Google",
+      "backers": [
+        "Google"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Google on Kaggle, matched Google; no cash prize listed",
+      "platform": "Kaggle",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-29",
+      "start_date": "2026-12-07",
+      "end_date": "2027-01-29",
+      "prize": null,
+      "themes": [
+        "learn",
+        "evaluation"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": "January 25 – 29, 2027",
+      "sources": [
+        "https://www.kaggle.com/competitions/5-day-ai-evaluation-intensive-course-with-google"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:kaggle",
+      "id": "5-day-ai-evaluation-intensive-course-with-google-2027"
     },
     {
       "title": "QHacks",
