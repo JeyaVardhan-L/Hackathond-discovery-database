@@ -1,23 +1,45 @@
 /* Phone sizes. Loaded last, so these win: smaller type, tighter cards and a first screen
    that fits exactly, whatever height the browser's own bars leave. */
 @media (max-width: 52rem) {
-  /* The whole first screen: words at the top, the record filling what is left. */
-  body[data-route="database"] .scene { height: 100vh; height: 100svh; min-height: 540px; padding-bottom: 0; }
-  body:not([data-route="database"]) .scene { height: 88px; }
-  .scene-clip {
-    left: 50%;
-    width: max(100%, min(140%, 80vh));
-    width: max(100%, min(140%, 80svh));
-    transform: translateX(-50%);
+  /* Home is one screen: words, two big buttons, the record in a frame, the next deadline. */
+  body[data-route="home"] .scene {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
+  body:not([data-route="home"]) .scene { height: 88px; }
   .head-bar { padding-top: max(var(--space-sm), env(safe-area-inset-top)); padding-bottom: var(--space-sm); }
+  .theme-toggle { width: 44px; height: 44px; }
+  .stub { min-height: 44px; }
 
-  .hero { padding: clamp(8px, 2.5svh, 32px) var(--space-lg) 0; }
-  .badge { margin-bottom: var(--space-sm); padding: var(--space-2xs) var(--space-sm); font-size: var(--text-xs); }
-  .hero h1 { font-size: clamp(28px, 8.4vw, 44px); line-height: 1.08; }
-  .hero-sub { max-width: 30ch; margin-top: var(--space-sm); font-size: var(--text-sm); }
-  .hero-actions { grid-template-columns: 1fr 1fr; max-width: 320px; margin-top: var(--space-md); gap: var(--space-xs); }
-  .hero-actions > * { min-height: 40px; padding-inline: var(--space-xs); font-size: 13px; }
+  .hero { padding: var(--space-2xs) var(--space-md) 0; }
+  .badge { display: none; }
+  .hero h1 { font-size: clamp(30px, 9vw, 44px); line-height: 1.08; }
+  .hero-sub { max-width: 34ch; margin-top: var(--space-xs); font-size: var(--text-sm); line-height: 1.5; }
+  .hero-actions { display: grid; grid-template-columns: 1.4fr 1fr; width: 100%; max-width: 440px; margin-top: var(--space-md); gap: var(--space-xs); }
+  .hero-actions > * { justify-content: center; min-height: 52px; padding-inline: var(--space-xs); font-size: 15px; }
+
+  body[data-route="home"] .scene-art {
+    display: block;
+    position: relative;
+    flex: 1;
+    min-height: 96px;
+    margin: var(--space-md) var(--space-md) 0;
+    overflow: hidden;
+    border-radius: var(--radius-sheet);
+  }
+  .scene-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-glass-line); pointer-events: none; }
+  .scene-clip { object-position: 50% 82%; transform: scale(1.1); transform-origin: 50% 78%; }
+  :root[data-theme="dark"] .scene-clip { filter: brightness(0.7); }
+  .scene::after { height: 96px; }
+  .hero { order: 1; }
+  .scene-art { order: 2; }
+  .next-card { order: 3; position: static; width: auto; margin: var(--space-sm) var(--space-md) 0; }
+  .next-step, .next-pass { min-height: 44px; }
+  .next-pass { width: 44px; }
 
   .sheet { padding: var(--space-md) var(--space-sm); }
   .view-head { margin-bottom: var(--space-sm); }
@@ -25,25 +47,12 @@
 
   /* The bar at the bottom */
   .tabbar { padding: var(--space-2xs); border-radius: var(--radius-card); }
-  .tabbar a { min-height: 44px; border-radius: var(--radius-control); }
+  .tabbar a { min-height: 48px; border-radius: var(--radius-control); }
   .tabbar svg { width: 18px; height: 18px; }
 }
 
 @media (max-width: 40rem) {
-  /* Cards */
   .toast { left: var(--space-md); right: var(--space-md); bottom: 80px; width: fit-content; margin-inline: auto; translate: none; }
-  .filters { margin-bottom: var(--space-sm); gap: var(--space-xs); }
-  .filters input, .filters-toggle { min-height: 40px; }
-  .hk { grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-sm); row-gap: var(--space-2xs); align-items: start; padding: var(--space-sm); }
-  .hk-date { width: 40px; height: 44px; border-radius: var(--radius-small); }
-  .hk-day { font-size: 17px; }
-  .hk-mon { margin-top: 2px; font-size: 11px; }
-  .hk-title { font-size: 15px; line-height: 1.35; }
-  .hk-org { font-size: var(--text-xs); line-height: 1.4; }
-  .hk-meta { margin-top: var(--space-2xs); gap: 0 var(--space-xs); }
-  .pass-toggle { min-width: 64px; }
-  .detail-summary { font-size: var(--text-sm); }
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* Pass, calendar, import */
   .pass-card { --tear: 84px; padding: var(--space-md); }
@@ -54,4 +63,15 @@
   .drop-title { font-size: var(--text-lg); }
   .steps h3, .step h3 { font-size: var(--text-md); }
   .entry h3, .agenda a { font-size: var(--text-sm); }
+}
+
+/* A short phone has no room for the deadline card under the record. */
+@media (max-width: 52rem) and (max-height: 640px) {
+  .next-card { display: none; }
+  .hero-sub { display: none; }
+}
+
+/* Fingers need room. */
+@media (pointer: coarse), (max-width: 52rem) {
+  .button, .button-small, input[type="search"], input[type="text"], select { min-height: 44px; }
 }

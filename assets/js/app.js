@@ -9,6 +9,7 @@ import { renderImport } from "./views/import.js";
 import { renderDatabase } from "./views/database.js";
 
 const views = {
+  home: (root) => { root.innerHTML = ""; },
   calendar: renderCalendar,
   pass: renderPass,
   import: renderImport,
@@ -16,6 +17,7 @@ const views = {
 };
 
 const titles = {
+  home: "Home",
   database: "Database",
   calendar: "Calendar",
   pass: "Pass",
@@ -27,7 +29,7 @@ let ready = false;
 
 function currentRoute() {
   const route = location.hash.replace(/^#\/?/, "").split("?")[0];
-  return titles[route] ? route : "database";
+  return titles[route] ? route : "home";
 }
 
 function markTab(route) {
@@ -37,7 +39,7 @@ function markTab(route) {
     if (r === route) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  document.title = route === "database" ? "HackHub: find hackathons worth entering" : `${titles[route]} – HackHub`;
+  document.title = route === "home" ? "HackHub: find hackathons worth entering" : `${titles[route]} – HackHub`;
 }
 
 // The signature stub in the top bar always shows how many hackathons are on the pass.
@@ -78,17 +80,16 @@ window.addEventListener("hashchange", () => {
   lastRoute = route;
   render({ focus: changed });
   if (changed) window.scrollTo(0, 0);
-  if (route === "database") playHero();
+  if (route === "home") playHero();
 });
 
 // Another tab changed the pass or the imports: stay in step.
 window.addEventListener("storage", () => render());
 
-// "Browse the list" scrolls to the sheet instead of changing the hash.
-document.querySelector("[data-scroll-to]").addEventListener("click", (e) => {
+// The skip link must not change the hash, which is the router's.
+document.querySelector(".skip").addEventListener("click", (e) => {
   e.preventDefault();
-  main.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  main.focus({ preventScroll: true });
+  (currentRoute() === "home" ? document.querySelector(".hero a") : main).focus();
 });
 
 // ---- light and dark ----
@@ -139,7 +140,7 @@ function playHero() {
   heroClip.poster = heroClip.dataset[`poster${name}`];
   if (still) return;
   if (heroClip.getAttribute("src") !== src) heroClip.src = src;
-  if (heroSeen && currentRoute() === "database") heroClip.play().catch(() => {});
+  if (heroSeen && currentRoute() === "home") heroClip.play().catch(() => {});
 }
 phone.addEventListener("change", playHero);
 new IntersectionObserver(([entry]) => {
@@ -205,7 +206,7 @@ card.addEventListener("click", (e) => {
 
 renderLoading();
 markTab(currentRoute());
-if (currentRoute() === "database") playHero();
+if (currentRoute() === "home") playHero();
 await store.load();
 ready = true;
 render();

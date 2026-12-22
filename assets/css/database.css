@@ -1,133 +1,155 @@
-/* The database tab: a search bar, then one card per hackathon, details opened in place. */
+/* The database tab: a search bar and chips, then a grid of record sleeves. Details open in a panel. */
 
 .count { color: var(--color-muted); }
 
-/* ---- filters: search first, the four choices beside it ---- */
+/* ---- filters: everything is one tap, nothing hides in a menu ---- */
 
-.filters {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
-  gap: var(--space-sm);
-  align-items: end;
-  margin-bottom: var(--space-lg);
-}
-.filters select, .filters input { width: 100%; min-width: 0; }
-
-.filters-toggle { display: none; }
-
-/* ---- the list ---- */
-
-.hk-list { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
-
-.hk {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  gap: var(--space-md);
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin-bottom: var(--space-lg); }
+.filters .search { flex: 1 1 100%; min-height: 52px; padding-inline: var(--space-md); border-radius: var(--radius-card); font-size: var(--text-md); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.chip { position: relative; display: inline-flex; }
+.chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.chip span {
+  display: inline-flex;
   align-items: center;
-  padding: var(--space-md);
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  color: var(--color-ink-2);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.chip input:hover + span { background: var(--color-paper-2); }
+.chip input:checked + span { background: var(--color-accent); box-shadow: none; color: var(--color-accent-ink); }
+.chip input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.filters .sort { margin-left: auto; min-height: 44px; }
+
+/* ---- the sleeves ---- */
+
+.hk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+.hk {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--color-paper);
   box-shadow: inset 0 0 0 1px var(--color-rule);
-  transition: box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
-.hk:hover { box-shadow: inset 0 0 0 1px var(--color-rule-strong); }
-.hk.is-open { background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule-strong); }
+.hk:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--color-rule-strong), var(--shadow-card); }
 .hk.is-ended { opacity: 0.6; }
 
-/* The day it closes, like a page torn off a desk calendar. */
-.hk-date {
-  display: flex;
-  flex-direction: column;
+/* The sleeve, with its record slid half out. Flagship sleeves are solid blue. */
+.hk-cover { position: relative; height: 112px; overflow: hidden; background: var(--color-accent-soft); color: var(--color-accent-text); }
+.is-flagship .hk-cover, .dialog-head.is-flagship { background: var(--color-accent); color: var(--color-accent-ink); }
+.hk-cover .hk-disc { position: absolute; top: 12px; right: -28px; width: 140px; height: 140px; transition: transform var(--dur-long) var(--ease-out); }
+.hk:hover .hk-cover .hk-disc { transform: translateX(-12px) rotate(40deg); }
+.hk-cover-name { position: absolute; left: var(--space-md); bottom: var(--space-sm); max-width: calc(100% - 140px); font-size: var(--text-md); line-height: 1.25; }
+
+.hk-disc {
+  display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-control);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  line-height: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 63%, var(--color-vinyl) 64%),
+    repeating-radial-gradient(circle, var(--color-vinyl) 0 2px, var(--color-vinyl-groove) 2px 3px);
 }
-.hk-day { font-size: 24px; letter-spacing: var(--tracking-display); }
-.hk-mon { margin-top: var(--space-2xs); font-size: var(--text-xs); }
-.hk-date.is-empty { background: var(--color-paper-2); color: var(--color-muted); }
-.hk-date.is-empty .hk-day { font-size: var(--text-sm); }
-
-.hk-body { min-width: 0; }
-.hk-title { font-size: 17px; line-height: 1.3; letter-spacing: -0.01em; }
-.row-toggle {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-/* The whole card opens the details, not just the words. */
-.row-toggle::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
-.hk { position: relative; }
-.hk-side, .hk-details { position: relative; z-index: 1; }
-.row-toggle:hover, .row-toggle[aria-expanded="true"] { color: var(--color-accent-text); }
-
-.hk-org { margin-top: 2px; color: var(--color-muted); font-size: var(--text-sm); }
-.hk-meta {
+.hk-disc b {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2xs) var(--space-sm);
-  margin-top: var(--space-xs);
-  color: var(--color-ink-2);
-  font-size: var(--text-xs);
+  justify-content: center;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: var(--color-label);
+  color: var(--color-label-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
 }
 
-.hk-side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-xs); }
-.hk-left { color: var(--color-muted); font-size: var(--text-xs); white-space: nowrap; }
+.hk-body { min-width: 0; padding: var(--space-md) var(--space-md) var(--space-sm); }
+.hk-title { font-size: 17px; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.row-toggle { padding: 0; border: 0; background: none; color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; }
+/* The whole sleeve opens the details, not only the words. */
+.row-toggle::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); }
+.row-toggle:focus-visible { outline: none; }
+.row-toggle:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+/* The sleeve already names the organiser; the text stays for screen readers. */
+.hk-org { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hk-prize { margin-top: var(--space-sm); font-size: var(--text-xl); line-height: 1.1; letter-spacing: var(--tracking-display); }
+.hk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-xs); margin-top: var(--space-xs); color: var(--color-muted); font-size: var(--text-xs); }
+
+.hk-foot { display: flex; align-items: center; gap: var(--space-md); padding: 0 var(--space-md) var(--space-md); }
+.hk-when { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-xs); min-width: 0; color: var(--color-muted); font-size: var(--text-xs); }
+.hk-left { color: var(--color-ink); }
 .hk-left.is-soon { color: var(--color-accent-text); }
-.pass-toggle { min-width: 72px; }
+.hk-bar { flex: 1 1 100%; height: 4px; margin-top: var(--space-2xs); overflow: hidden; border-radius: 2px; background: var(--color-rule); }
+.hk-bar i { display: block; height: 100%; border-radius: 2px; background: var(--color-accent); }
+.pass-toggle { position: relative; z-index: 2; min-width: 80px; min-height: 44px; }
 
-/* ---- details ---- */
+/* ---- the details panel ---- */
 
-.hk-details {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 240px);
-  gap: var(--space-lg) var(--space-xl);
-  padding-top: var(--space-md);
-  border-top: var(--rule-hair) solid var(--color-rule);
+.hk-dialog {
+  width: min(720px, calc(100% - 2 * var(--space-md)));
+  max-height: min(86vh, 800px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-sheet);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-sheet);
 }
+.hk-dialog[open] { display: flex; flex-direction: column; animation: rise var(--dur-short) var(--ease-out); }
+.hk-dialog::backdrop { background: rgb(5 10 30 / 0.6); }
+body:has(.hk-dialog[open]) { overflow: hidden; }
+.dialog-head { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md); background: var(--color-accent-soft); color: var(--color-accent-text); }
+.dialog-head .hk-disc { width: 72px; height: 72px; }
+.dialog-head > div { flex: 1; min-width: 0; }
+.dialog-head h2 { font-size: var(--text-lg); line-height: 1.25; overflow-wrap: anywhere; }
+.dialog-head p { margin-top: var(--space-2xs); }
+.dialog-close { display: flex; flex: none; align-self: flex-start; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-paper); color: var(--color-ink); cursor: pointer; }
+.dialog-body { overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg); }
+.dialog-foot { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) max(var(--space-md), env(safe-area-inset-bottom)); border-top: var(--rule-hair) solid var(--color-rule); }
+.dialog-foot .button { min-height: 52px; font-size: var(--text-md); }
+
+.hk-details { display: grid; gap: var(--space-lg); }
 .detail-summary { font-size: 17px; line-height: 1.5; margin-bottom: var(--space-md); max-width: 60ch; }
 .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-sm) var(--space-lg); margin: 0; }
 .facts dt { color: var(--color-muted); font-size: var(--text-xs); }
 .facts dd { margin: 0; font-size: var(--text-sm); }
 .detail-side { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
-.detail-side .button { margin-bottom: var(--space-xs); }
 .sources { margin: 0; padding: 0; list-style: none; font-size: var(--text-xs); }
 .sources li { overflow-wrap: anywhere; }
 
 .cell-note { display: block; color: var(--color-muted); font-size: var(--text-xs); }
 
-@media (max-width: 60rem) {
-  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filters .field-grow { grid-column: 1 / -1; }
-}
-
 @media (max-width: 40rem) {
-  .hk { grid-template-columns: 52px minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-sm); }
-  .hk-date { width: 52px; height: 52px; }
-  .hk-day { font-size: 20px; }
-  .hk-side { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
-  .hk-details { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* Search stays in view; the rest folds behind one button. */
-@media (max-width: 40rem) {
-  .filters { grid-template-columns: minmax(0, 1fr) auto; margin-bottom: var(--space-md); }
-  .filters .field-grow { grid-column: 1; font-size: 0; }
-  .filters input { font-size: 16px; min-height: 44px; }
-  .filters-toggle { display: inline-flex; min-height: 44px; }
-  .filters > label:not(.field-grow) { display: none; }
-  .filters.is-expanded { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filters.is-expanded .field-grow, .filters.is-expanded .filters-toggle { grid-column: 1 / -1; }
-  .filters.is-expanded > label:not(.field-grow) { display: flex; }
   .view-head p { display: none; }
+  .filters { gap: var(--space-xs); margin-bottom: var(--space-md); }
+  .chip span { padding: 0 var(--space-sm); }
+  .filters .sort { flex: 1; margin-left: 0; }
+
+  /* On a phone the sleeve shrinks to a tile beside the words, so more fit on a screen. */
+  .hk-list { gap: var(--space-sm); }
+  .hk { grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; }
+  .hk:hover { transform: none; }
+  .hk-cover { align-self: start; width: 64px; height: 64px; margin: var(--space-sm) 0 0 var(--space-sm); border-radius: var(--radius-control); }
+  .hk-cover .hk-disc, .hk:hover .hk-cover .hk-disc { top: 4px; right: 4px; width: 56px; height: 56px; transform: none; }
+  .hk-cover .hk-disc b { font-size: 10px; }
+  .hk-cover-name { display: none; }
+  .hk-body { padding: var(--space-sm) var(--space-sm) var(--space-xs); }
+  .hk-title { font-size: var(--text-md); }
+  .hk-org { position: static; width: auto; height: auto; clip-path: none; white-space: normal; margin-top: 2px; color: var(--color-muted); font-size: var(--text-xs); }
+  .hk-prize { display: inline-block; margin: var(--space-2xs) var(--space-xs) 0 0; font-size: var(--text-md); }
+  .hk-meta { display: inline-flex; margin-top: var(--space-2xs); }
+  .hk-body { padding-bottom: var(--space-2xs); }
+  .hk-foot { grid-column: 1 / -1; padding: 0 var(--space-sm) var(--space-sm) 84px; }
+  .hk-close, .hk-bar { display: none; }
+
+  .hk-dialog { width: 100%; max-width: 100%; max-height: 90svh; margin: auto 0 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -34,7 +34,9 @@ a { color: inherit; }
   color: var(--color-on-sky);
   height: 248px;
 }
-body[data-route="database"] .scene { height: 100vh; height: 100svh; min-height: 680px; }
+body[data-route="home"] .scene { height: 100vh; height: 100svh; min-height: 680px; }
+
+.scene-art { display: contents; }
 
 .scene-clip {
   position: absolute;
@@ -50,9 +52,10 @@ body[data-route="database"] .scene { height: 100vh; height: 100svh; min-height: 
 }
 
 /* Away from the database the scene is a calm strip of the same blue for the header to sit on. */
-body:not([data-route="database"]) .scene-clip,
-body:not([data-route="database"]) .hero,
-body:not([data-route="database"]) .next-card { display: none; }
+body:not([data-route="home"]) .scene-art,
+body:not([data-route="home"]) .scene-clip,
+body:not([data-route="home"]) .hero,
+body:not([data-route="home"]) .next-card { display: none; }
 
 .scene::after {
   content: "";
@@ -164,7 +167,7 @@ body:not([data-route="database"]) .next-card { display: none; }
 /* The record at night: the clip dimmed to a dark sky, with the same stars over its upper half. */
 :root[data-theme="dark"] .scene-clip { filter: brightness(0.4) saturate(1.2); }
 .scene-stars { display: none; }
-:root[data-theme="dark"] body[data-route="database"] .scene-stars {
+:root[data-theme="dark"] body[data-route="home"] .scene-stars {
   display: block;
   position: absolute;
   inset: 0;
@@ -211,6 +214,7 @@ body:not([data-route="database"]) .next-card { display: none; }
 
 /* ---- the next-deadline card, where the reference has its now-playing card ---- */
 
+.next-card[hidden] { display: none; }
 .next-card {
   position: absolute;
   z-index: var(--z-raised);
@@ -282,8 +286,16 @@ body:not([data-route="database"]) .next-card { display: none; }
   color: var(--color-ink);
   box-shadow: var(--shadow-sheet);
 }
-body[data-route="database"] .sheet { margin-top: -120px; }
 .sheet:focus { outline: none; }
+html[data-theme] body[data-route="home"] .sheet { display: none; }
+body[data-route="home"] .site-foot { margin-top: 0; }
+/* With no sheet between them, the foot of the record scene melts into the footer's sky. */
+@media (min-width: 52.01rem) {
+  body[data-route="home"] .scene-clip {
+    -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 82%);
+    mask-image: linear-gradient(to bottom, #000 68%, transparent 82%);
+  }
+}
 
 .view-head {
   display: flex;
@@ -377,7 +389,7 @@ body[data-route="database"] .sheet { margin-top: -120px; }
 .button-quiet { background: var(--color-paper); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule-strong); }
 .button-quiet:hover { background: var(--color-paper-2); color: var(--color-ink); }
 
-.button-small { min-height: 32px; padding: 0 var(--space-sm); font-size: var(--text-xs); }
+.button-small { min-height: 40px; padding: 0 var(--space-sm); font-size: var(--text-xs); }
 
 .button[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-accent-text); box-shadow: inset 0 0 0 1px var(--color-accent); }
 
@@ -485,7 +497,7 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
     right: var(--space-sm);
     bottom: max(var(--space-sm), env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-2xs);
     max-width: 440px;
     margin-inline: auto;
@@ -512,32 +524,11 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
 }
 
 @media (max-width: 52rem) {
-  /* Plain sky above for the words, the record large and whole underneath. */
-  body[data-route="database"] .scene { height: auto; min-height: 100svh; padding-bottom: 82vw; }
-  body:not([data-route="database"]) .scene { height: 112px; }
-  .scene-clip {
-    top: auto;
-    bottom: 0;
-    left: -14%;
-    width: 128%;
-    height: auto;
-    aspect-ratio: 10 / 9;
-    transform: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
-  }
-  .hero { padding: var(--space-md) var(--space-lg) 0; }
-  .badge { margin-bottom: var(--space-md); }
-  .hero h1 { font-size: clamp(36px, 11vw, 48px); line-height: 1.04; }
-  .hero-sub { margin-top: var(--space-md); font-size: var(--text-md); line-height: 1.5; }
-  .hero-actions { display: grid; grid-template-columns: 1.3fr 1fr; width: 100%; max-width: 400px; margin-top: var(--space-lg); }
-  .hero-actions > * { justify-content: center; min-height: 48px; }
-  .next-card { display: none; }
+  .next-card { bottom: auto; }
 
   /* The sheet runs edge to edge, so the cards get the whole width. */
   .sheet { width: 100%; padding: var(--space-lg) var(--space-sm); border-radius: 24px 24px 0 0; margin-top: -24px; margin-bottom: var(--space-lg); }
-  body:not([data-route="database"]) .sheet { margin-top: -24px; }
-  body[data-route="database"] .sheet { margin-top: -32px; }
+  body:not([data-route="home"]) .sheet { margin-top: -24px; }
   .view-head h1, .view-head h2 { font-size: 30px; }
 
   /* The computer sits at the bottom, wider than the screen so it reads at phone size. */

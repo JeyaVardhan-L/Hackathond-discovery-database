@@ -40,6 +40,12 @@
   --color-accent-text: #0050c4; /* the accent when it is the text itself */
   --color-focus: #0050c4;
 
+  /* The record on each sleeve. */
+  --color-vinyl: #0b1020;
+  --color-vinyl-groove: #252c42;
+  --color-label: #ffffff;
+  --color-label-ink: #0050c4;
+
   --color-error: #b42318;
   --color-error-soft: #fdecea;
 

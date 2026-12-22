@@ -10,10 +10,12 @@ A hackathon list that only keeps events run or backed by companies, universities
 | --- | --- |
 | ![The same page at night, with stars](docs/home-dark.png) | <img src="docs/home-phone.png" alt="The home page on a phone" width="240"> |
 
+![The database: a grid of record sleeves with search and filter buttons](docs/database.png)
+
 ## What it does
 
-- Lists hackathons with their closing date, format, prize and the company behind them.
-- Searches and filters by tier, format and status, and sorts by deadline, prize or name.
+- Shows each hackathon as a record sleeve with its prize, format, organiser and days left. Tap one for the details and the official page.
+- Searches, filters by format or tier in one tap, and sorts by deadline, prize or name.
 - Saves hackathons to a pass, with a code and a file you can move to another device.
 - Draws saved hackathons on a month calendar, with a list of what is coming up.
 - Imports a JSON file written by an AI assistant from your own links and screenshots.
