@@ -10,7 +10,7 @@ Live site: https://jeyavardhan-l.github.io/Hackathond-discovery-database/
 
 instruction.md can be downloaded from the top bar on every page of the site.
 
-**2. Scrapers.** A GitHub Action runs every six hours, reads the open hackathons on Devpost and Unstop, and keeps only the ones whose organiser matches [data/brands.json](data/brands.json). Edit that file to change who counts.
+**2. Scrapers.** A GitHub Action runs every six hours, reads the open hackathons on Devpost, Unstop, Devfolio and MLH (and Kaggle, if you add its key), and keeps only the ones whose organiser or name matches [data/brands.json](data/brands.json). Edit that file to change who counts.
 
 ## Where the data lives
 
@@ -50,5 +50,6 @@ then open http://localhost:8000. Opening `index.html` straight from disk won't l
 ## Not built yet
 
 - Accounts. The pass is per browser for now; its code is meant to carry over once logins exist.
-- Devfolio, MLH, DoraHacks, Kaggle and the other sources from the plan.
+- DoraHacks. Its API answers automated requests with a human check, so it is left out.
+- Kaggle runs only once KAGGLE_USERNAME and KAGGLE_KEY are added as repo secrets (a free Kaggle account has them under Settings, API).
 - Deadline alerts by email or Telegram.

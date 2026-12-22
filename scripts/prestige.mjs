@@ -13,6 +13,8 @@ const lists = {
   institutions: brands.institutions.map((n) => [n, wordRe(n)]),
 };
 const notTheBrand = brands.not_the_brand.map(wordRe);
+// Well-known hackathons by name (HackMIT, ETHIndia): the event itself is the name people know.
+const events = (brands.events || []).map((n) => [n, wordRe(n)]);
 
 function find(list, text) {
   return list.filter(([, re]) => re.test(text)).map(([n]) => n);
@@ -43,6 +45,9 @@ export function judge({ organizer, title, prize }) {
 
   const major = [...new Set([...byOrg(lists.major), ...byTitle(lists.major)])];
   if (major.length) return { tier: "major", backers: [org, ...major], matched: major };
+
+  const known = find(events, name);
+  if (known.length) return { tier: "major", backers: [org], matched: known };
 
   // A top institution's own contests only count with a real cash prize.
   const institutions = byOrg(lists.institutions);

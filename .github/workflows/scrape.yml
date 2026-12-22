@@ -24,8 +24,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Pull from Devpost and Unstop
+      - name: Pull from the platforms
         run: node scripts/scrape.mjs
+        env:
+          # Optional. Add these as repo secrets to include Kaggle; without them it is skipped.
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
 
       - name: Commit if the list changed
         run: |
@@ -36,5 +40,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/hackathons.json
-          git commit -m "Refresh the hackathon list from Devpost and Unstop"
+          git commit -m "Refresh the hackathon list"
           git push

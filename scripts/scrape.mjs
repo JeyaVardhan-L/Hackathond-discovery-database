@@ -12,6 +12,9 @@ import { FORMAT, validateHackathon } from "../assets/js/schema.js";
 import { judge } from "./prestige.mjs";
 import { fetchDevpost } from "./sources/devpost.mjs";
 import { fetchUnstop } from "./sources/unstop.mjs";
+import { fetchDevfolio } from "./sources/devfolio.mjs";
+import { fetchMlh } from "./sources/mlh.mjs";
+import { fetchKaggle } from "./sources/kaggle.mjs";
 
 const DATA = new URL("../data/hackathons.json", import.meta.url);
 const DRY = process.argv.includes("--dry-run");
@@ -20,22 +23,41 @@ const KEEP_ENDED_DAYS = 30;
 const SOURCES = [
   ["devpost", fetchDevpost],
   ["unstop", fetchUnstop],
+  ["devfolio", fetchDevfolio],
+  ["mlh", fetchMlh],
+  ["kaggle", fetchKaggle],
 ];
 
-async function fetchJson(url, tries = 3) {
+const UA = "HackHub/1.0 (personal hackathon list)";
+
+async function request(url, { method = "GET", headers = {}, body, as = "json" } = {}, tries = 3) {
   for (let i = 1; ; i++) {
     try {
       const res = await fetch(url, {
-        headers: { "user-agent": "HackHub/1.0 (personal hackathon list)", accept: "application/json" },
+        method,
+        headers: { "user-agent": UA, accept: as === "json" ? "application/json" : "text/html", ...headers },
+        body,
         signal: AbortSignal.timeout(20000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      return as === "json" ? await res.json() : await res.text();
     } catch (err) {
       if (i >= tries) throw new Error(`${url}: ${err.message}`);
       await new Promise((r) => setTimeout(r, 1500 * i));
     }
   }
+}
+const fetchJson = (url, headers) => request(url, { headers });
+const fetchText = (url) => request(url, { as: "text" });
+const postJson = (url, data) => request(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+
+/** "nebius" or "ACME LABS" read better as "Nebius" and "Acme Labs". */
+function tidyName(name) {
+  const s = String(name || "").trim();
+  if (!s || !/[a-z]/i.test(s)) return s;
+  if (s !== s.toLowerCase() && s !== s.toUpperCase()) return s;
+  if (s === s.toUpperCase() && s.length <= 5) return s; // IBM, AWS, ISRO
+  return s.toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -59,7 +81,11 @@ async function main() {
   for (const [name, fetchSource] of SOURCES) {
     let raw;
     try {
-      raw = await fetchSource({ fetchJson });
+      raw = await fetchSource({ fetchJson, fetchText, postJson });
+      if (raw === null) {
+        report.push(`${name}: skipped, not set up`);
+        continue;
+      }
       anySucceeded = true;
     } catch (err) {
       report.push(`${name}: failed, ${err.message}`);
@@ -69,7 +95,8 @@ async function main() {
     let added = 0;
     let updated = 0;
     let dropped = 0;
-    for (const h of raw) {
+    for (const listed of raw) {
+      const h = { ...listed, organizer: tidyName(listed.organizer) };
       const verdict = judge(h);
       if (!verdict) {
         dropped++;

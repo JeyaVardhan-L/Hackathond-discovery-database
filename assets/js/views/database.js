@@ -14,7 +14,11 @@ const open = new Set();
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const modeText = (m) => (m === "in-person" ? "In person" : m[0].toUpperCase() + m.slice(1));
 
-function leftText(left) {
+// The date that matters on a card: when registration closes, or failing that, when it starts.
+const keyDate = (h) => (h.registration_deadline ? { date: h.registration_deadline, closes: true } : { date: h.start_date || h.end_date, closes: false });
+
+function leftText(left, closes) {
+  if (!closes) return left < 0 ? "Started" : left === 0 ? "Starts today" : left === 1 ? "Starts tomorrow" : `Starts in ${left} days`;
   if (left < 0) return "Closed";
   if (left === 0) return "Closes today";
   if (left === 1) return "Closes tomorrow";
@@ -23,7 +27,7 @@ function leftText(left) {
 
 // The date block on the left of each card: the day it closes, set large.
 function dateBlock(h) {
-  const d = h.registration_deadline || h.end_date;
+  const d = keyDate(h).date;
   if (!d) return `<div class="hk-date is-empty"><span class="hk-day">TBA</span></div>`;
   return `
     <div class="hk-date" aria-hidden="true">
@@ -171,8 +175,8 @@ export function renderDatabase(root, { rerender }) {
           const st = store.status(h, now);
           const expanded = open.has(h.id);
           const on = saved.has(h.id);
-          const due = h.registration_deadline || h.end_date;
-          const left = due ? store.daysBetween(now, due) : null;
+          const key = keyDate(h);
+          const left = key.date ? store.daysBetween(now, key.date) : null;
           const meta = [
             `<span class="tag tag-${esc(h.tier)}">${h.tier === "flagship" ? "Flagship" : "Major"}</span>`,
             `<span>${esc(modeText(h.mode))}${h.mode !== "online" && h.location ? `, ${esc(h.location)}` : ""}</span>`,
@@ -186,11 +190,11 @@ export function renderDatabase(root, { rerender }) {
               <h3 class="hk-title">
                 <button class="row-toggle" type="button" aria-expanded="${expanded}" aria-controls="detail-${esc(h.id)}" data-toggle="${esc(h.id)}">${esc(h.title)}</button>
               </h3>
-              <p class="hk-org">${esc(h.organizer)}${st === "upcoming" ? ", opens soon" : st === "running" ? ", registration closed" : ""}</p>
+              <p class="hk-org">${esc(h.organizer)}${st === "running" && h.registration_deadline ? ", registration closed" : ""}</p>
               <div class="hk-meta">${meta}</div>
             </div>
             <div class="hk-side">
-              ${left === null ? "" : `<span class="hk-left num${left >= 0 && left <= 7 ? " is-soon" : ""}">${leftText(left)}</span>`}
+              ${left === null ? "" : `<span class="hk-left num${left >= 0 && left <= 7 ? " is-soon" : ""}">${leftText(left, key.closes)}</span>`}
               <button class="button button-quiet button-small pass-toggle" type="button" data-pass="${esc(h.id)}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Save"} ${esc(h.title)} ${on ? "from" : "to"} your pass">${on ? "Saved" : "Save"}</button>
             </div>
             ${expanded ? details(h) : ""}

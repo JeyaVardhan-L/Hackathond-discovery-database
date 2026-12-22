@@ -1,6 +1,6 @@
 {
   "format": "hackhub/1",
-  "generated_at": "2026-12-21T19:22:22.756Z",
+  "generated_at": "2026-12-22T03:58:06.935Z",
   "hackathons": [
     {
       "title": "Codegeist 2026: Build with context. Ship with confidence.",
@@ -33,7 +33,7 @@
       "sources": [
         "https://codegeist2026.devpost.com/"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "codegeist-2026-build-with-context-ship-with-confidence"
     },
@@ -67,9 +67,43 @@
       "sources": [
         "https://unstop.com/hackathons/shaastra-fedex-hackathon-2027-iit-madras-1866058"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:unstop",
       "id": "iitm-fedex-smart-center-hackathon-2027"
+    },
+    {
+      "title": "DataForge || E-Summit'27",
+      "url": "https://unstop.com/hackathons/dataforge-e-summit-27-e-summit27-iit-roorkee-indian-institute-of-technology-roorkee-1832285",
+      "organizer": "Indian Institute of Technology Roorkee",
+      "backers": [
+        "Indian Institute of Technology Roorkee"
+      ],
+      "tier": "major",
+      "tier_reason": "Indian Institute of Technology Roorkee on Unstop, matched Indian Institute of Technology; INR 80,000 in prizes",
+      "platform": "Unstop",
+      "mode": "in-person",
+      "location": "Roorkee, India",
+      "registration_deadline": "2026-12-26",
+      "start_date": null,
+      "end_date": "2027-01-31",
+      "prize": {
+        "amount": 80000,
+        "currency": "INR",
+        "text": "INR 80,000 in cash prizes"
+      },
+      "themes": [],
+      "eligibility": null,
+      "team_size": {
+        "min": 2,
+        "max": 5
+      },
+      "summary": null,
+      "sources": [
+        "https://unstop.com/hackathons/dataforge-e-summit-27-e-summit27-iit-roorkee-indian-institute-of-technology-roorkee-1832285"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:unstop",
+      "id": "dataforge-e-summit-27-2027"
     },
     {
       "title": "EnCode 2027: Code To Innovate",
@@ -101,9 +135,70 @@
       "sources": [
         "https://unstop.com/hackathons/encode-2027-code-to-innovate-udgam27-iit-guwahati-1858368"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:unstop",
       "id": "encode-2027-code-to-innovate"
+    },
+    {
+      "title": "BUILD&BREAK || E-Summit '27",
+      "url": "https://unstop.com/hackathons/buildbreak-e-summit-27-e-summit27-iit-roorkee-indian-institute-of-technology-roorkee-1866770",
+      "organizer": "Indian Institute of Technology Roorkee",
+      "backers": [
+        "Indian Institute of Technology Roorkee"
+      ],
+      "tier": "major",
+      "tier_reason": "Indian Institute of Technology Roorkee on Unstop, matched Indian Institute of Technology; INR 80,000 in prizes",
+      "platform": "Unstop",
+      "mode": "in-person",
+      "location": "Roorkee, India",
+      "registration_deadline": "2027-01-06",
+      "start_date": null,
+      "end_date": "2027-01-31",
+      "prize": {
+        "amount": 80000,
+        "currency": "INR",
+        "text": "INR 80,000 in cash prizes"
+      },
+      "themes": [],
+      "eligibility": null,
+      "team_size": {
+        "min": 2,
+        "max": 4
+      },
+      "summary": null,
+      "sources": [
+        "https://unstop.com/hackathons/buildbreak-e-summit-27-e-summit27-iit-roorkee-indian-institute-of-technology-roorkee-1866770"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:unstop",
+      "id": "build-break-e-summit-27-2027"
+    },
+    {
+      "title": "DeltaHacks",
+      "url": "https://www.deltahacks.com/",
+      "organizer": "DeltaHacks",
+      "backers": [
+        "DeltaHacks"
+      ],
+      "tier": "major",
+      "tier_reason": "DeltaHacks on MLH, matched DeltaHacks; no cash prize listed",
+      "platform": "MLH",
+      "mode": "in-person",
+      "location": "Hamilton, Ontario",
+      "registration_deadline": null,
+      "start_date": "2027-01-09",
+      "end_date": "2027-01-10",
+      "prize": null,
+      "themes": [],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://www.mlh.com/events/deltahacks-d5"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:mlh",
+      "id": "deltahacks-2027"
     },
     {
       "title": "Open Agentic Web Challenge",
@@ -136,7 +231,7 @@
       "sources": [
         "https://cognizant-agenticweb.devpost.com/"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "open-agentic-web-challenge-2027"
     },
@@ -172,9 +267,90 @@
       "sources": [
         "https://cloud9.devpost.com/"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026-2027"
+    },
+    {
+      "title": "McHacks 14",
+      "url": "https://mchacks.ca/",
+      "organizer": "McHacks 14",
+      "backers": [
+        "McHacks 14"
+      ],
+      "tier": "major",
+      "tier_reason": "McHacks 14 on MLH, matched McHacks; no cash prize listed",
+      "platform": "MLH",
+      "mode": "in-person",
+      "location": "Montreal, Quebec",
+      "registration_deadline": null,
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-17",
+      "prize": null,
+      "themes": [],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://www.mlh.com/events/mchacks-14"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:mlh",
+      "id": "mchacks-14-2027"
+    },
+    {
+      "title": "nwHacks",
+      "url": "https://nwhacks.io/",
+      "organizer": "nwHacks",
+      "backers": [
+        "nwHacks"
+      ],
+      "tier": "major",
+      "tier_reason": "nwHacks on MLH, matched nwHacks; no cash prize listed",
+      "platform": "MLH",
+      "mode": "in-person",
+      "location": "Vancouver, British Columbia",
+      "registration_deadline": null,
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-17",
+      "prize": null,
+      "themes": [],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://www.mlh.com/events/nwhacks-29"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:mlh",
+      "id": "nwhacks-2027"
+    },
+    {
+      "title": "UofTHacks",
+      "url": "https://uofthacks.com/",
+      "organizer": "UofTHacks",
+      "backers": [
+        "UofTHacks"
+      ],
+      "tier": "major",
+      "tier_reason": "UofTHacks on MLH, matched UofTHacks; no cash prize listed",
+      "platform": "MLH",
+      "mode": "in-person",
+      "location": "Toronto, Ontario",
+      "registration_deadline": null,
+      "start_date": "2027-01-15",
+      "end_date": "2027-01-17",
+      "prize": null,
+      "themes": [],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://www.mlh.com/events/uofthacks-99"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:mlh",
+      "id": "uofthacks-2027"
     },
     {
       "title": "AWS Partnerships re:Imagined - Agents and Automations Hackathon",
@@ -208,9 +384,36 @@
       "sources": [
         "https://awspartnerautomation.devpost.com/"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "aws-partnerships-re-imagined-agents-and-automations-hackathon-2027"
+    },
+    {
+      "title": "Boilermake XIV",
+      "url": "https://boilermake.org/",
+      "organizer": "Boilermake XIV",
+      "backers": [
+        "Boilermake XIV"
+      ],
+      "tier": "major",
+      "tier_reason": "Boilermake XIV on MLH, matched Boilermake; no cash prize listed",
+      "platform": "MLH",
+      "mode": "in-person",
+      "location": "West Lafayette, Indiana",
+      "registration_deadline": null,
+      "start_date": "2027-01-22",
+      "end_date": "2027-01-24",
+      "prize": null,
+      "themes": [],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://www.mlh.com/events/boilermake-xiv"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:mlh",
+      "id": "boilermake-xiv-2027"
     },
     {
       "title": "Twilio Voice AI Hackathon",
@@ -243,9 +446,38 @@
       "sources": [
         "https://twilio.devpost.com/"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "twilio-voice-ai-hackathon-2027"
+    },
+    {
+      "title": "QHacks",
+      "url": "https://qhacks.io",
+      "organizer": "QHacks",
+      "backers": [
+        "QHacks"
+      ],
+      "tier": "major",
+      "tier_reason": "QHacks on MLH, matched QHacks; no cash prize listed",
+      "platform": "MLH",
+      "mode": "in-person",
+      "location": "Kingston, Ontario",
+      "registration_deadline": null,
+      "start_date": "2027-01-29",
+      "end_date": "2027-01-31",
+      "prize": null,
+      "themes": [
+        "Hardware"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://www.mlh.com/events/qhacks-9c-3317"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:mlh",
+      "id": "qhacks-2027"
     },
     {
       "title": "Business Battlefield 2027",
@@ -274,7 +506,7 @@
       "sources": [
         "https://business-battkefuekd.devpost.com/"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "business-battlefield-2027"
     },
@@ -305,20 +537,19 @@
       "sources": [
         "https://wics-hackathon.devpost.com/"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "wics-hackathon-2027"
     },
     {
       "title": "Nebius AI Builder Hackathon",
       "url": "https://nebiusaibuilderhackathon.devpost.com/",
-      "organizer": "nebius",
+      "organizer": "Nebius",
       "backers": [
-        "nebius",
         "Nebius"
       ],
       "tier": "major",
-      "tier_reason": "nebius on Devpost, matched Nebius; USD 50,000 in prizes",
+      "tier_reason": "Nebius on Devpost, matched Nebius; USD 50,000 in prizes",
       "platform": "Devpost",
       "mode": "online",
       "location": "Online",
@@ -341,7 +572,7 @@
       "sources": [
         "https://nebiusaibuilderhackathon.devpost.com/"
       ],
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "nebius-ai-builder-hackathon-2027"
     }
