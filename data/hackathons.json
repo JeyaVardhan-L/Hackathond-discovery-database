@@ -1,6 +1,6 @@
 {
   "format": "hackhub/1",
-  "generated_at": "2026-12-22T06:26:33.212Z",
+  "generated_at": "2026-12-22T18:12:01.354Z",
   "hackathons": [
     {
       "title": "Codegeist 2026: Build with context. Ship with confidence.",
@@ -70,6 +70,75 @@
       "checked_at": "2026-12-22",
       "added_by": "scraper:unstop",
       "id": "iitm-fedex-smart-center-hackathon-2027"
+    },
+    {
+      "title": "CodeStorm Karachi - Hack Day 2026",
+      "url": "https://codestorm-karachi-hack-day.devpost.com/",
+      "organizer": "MLH",
+      "backers": [
+        "MLH"
+      ],
+      "tier": "flagship",
+      "tier_reason": "MLH on Devpost, matched MLH; USD 100 in prizes",
+      "platform": "Devpost",
+      "mode": "in-person",
+      "location": "Saylani IT Training",
+      "registration_deadline": "2026-12-24",
+      "start_date": "2026-12-22",
+      "end_date": "2026-12-24",
+      "prize": {
+        "amount": 100,
+        "currency": "USD",
+        "text": "$100 in prizes"
+      },
+      "themes": [
+        "IoT",
+        "Enterprise",
+        "Fintech"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://codestorm-karachi-hack-day.devpost.com/"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:devpost",
+      "id": "codestorm-karachi-hack-day-2026"
+    },
+    {
+      "title": "Innov-AI-thon",
+      "url": "https://unstop.com/hackathons/innov-ai-thon-elan-nvision-2027-iit-hyderabad-1861730",
+      "organizer": "Indian Institute of Technology (IIT), Hyderabad",
+      "backers": [
+        "Indian Institute of Technology (IIT), Hyderabad"
+      ],
+      "tier": "major",
+      "tier_reason": "Indian Institute of Technology (IIT), Hyderabad on Unstop, matched Indian Institute of Technology, IIT; INR 50,000 in prizes",
+      "platform": "Unstop",
+      "mode": "in-person",
+      "location": "Sangareddi, India",
+      "registration_deadline": "2026-12-25",
+      "start_date": null,
+      "end_date": "2027-01-11",
+      "prize": {
+        "amount": 50000,
+        "currency": "INR",
+        "text": "INR 50,000 in cash prizes"
+      },
+      "themes": [],
+      "eligibility": null,
+      "team_size": {
+        "min": 1,
+        "max": 3
+      },
+      "summary": null,
+      "sources": [
+        "https://unstop.com/hackathons/innov-ai-thon-elan-nvision-2027-iit-hyderabad-1861730"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:unstop",
+      "id": "innov-ai-thon-2027"
     },
     {
       "title": "DataForge || E-Summit'27",
@@ -622,6 +691,38 @@
       "id": "qhacks-2027"
     },
     {
+      "title": "AMD Global Physical AI Behavioral Safety Challenge",
+      "url": "https://zindi.world/competitions/amd-global-physical-ai-safety-challenge",
+      "organizer": "Zindi",
+      "backers": [
+        "Zindi",
+        "AMD"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Zindi on Zindi, matched AMD; USD 10,000 in prizes",
+      "platform": "Zindi",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-02-14",
+      "start_date": "2026-11-09",
+      "end_date": "2027-02-14",
+      "prize": {
+        "amount": 10000,
+        "currency": "USD",
+        "text": "USD 10,000 in prizes"
+      },
+      "themes": [],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://zindi.world/competitions/amd-global-physical-ai-safety-challenge"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:zindi",
+      "id": "amd-global-physical-ai-behavioral-safety-challenge-2027"
+    },
+    {
       "title": "Business Battlefield 2027",
       "url": "https://business-battkefuekd.devpost.com/",
       "organizer": "Stripe",
@@ -717,6 +818,122 @@
       "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "nebius-ai-builder-hackathon-2027"
+    },
+    {
+      "title": "ETHGlobal Cannes 2027",
+      "url": "https://ethglobal.com/events/cannes2027",
+      "organizer": "ETHGlobal",
+      "backers": [
+        "ETHGlobal"
+      ],
+      "tier": "flagship",
+      "tier_reason": "ETHGlobal on ETHGlobal, matched ETHGlobal; no cash prize listed",
+      "platform": "ETHGlobal",
+      "mode": "in-person",
+      "location": "Cannes",
+      "registration_deadline": "2027-04-12",
+      "start_date": "2027-04-14",
+      "end_date": "2027-04-16",
+      "prize": null,
+      "themes": [
+        "Blockchain"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://ethglobal.com/events/cannes2027"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:ethglobal",
+      "id": "ethglobal-cannes-2027"
+    },
+    {
+      "title": "ETHGlobal New York 2027",
+      "url": "https://ethglobal.com/events/newyork2027",
+      "organizer": "ETHGlobal",
+      "backers": [
+        "ETHGlobal"
+      ],
+      "tier": "flagship",
+      "tier_reason": "ETHGlobal on ETHGlobal, matched ETHGlobal; no cash prize listed",
+      "platform": "ETHGlobal",
+      "mode": "in-person",
+      "location": "New York City",
+      "registration_deadline": "2027-06-12",
+      "start_date": "2027-06-14",
+      "end_date": "2027-06-16",
+      "prize": null,
+      "themes": [
+        "Blockchain"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://ethglobal.com/events/newyork2027"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:ethglobal",
+      "id": "ethglobal-new-york-2027"
+    },
+    {
+      "title": "ETHGlobal Tokyo 2027",
+      "url": "https://ethglobal.com/events/tokyo2027",
+      "organizer": "ETHGlobal",
+      "backers": [
+        "ETHGlobal"
+      ],
+      "tier": "flagship",
+      "tier_reason": "ETHGlobal on ETHGlobal, matched ETHGlobal; no cash prize listed",
+      "platform": "ETHGlobal",
+      "mode": "in-person",
+      "location": "Tokyo",
+      "registration_deadline": "2027-08-20",
+      "start_date": "2027-08-23",
+      "end_date": "2027-08-25",
+      "prize": null,
+      "themes": [
+        "Blockchain"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://ethglobal.com/events/tokyo2027"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:ethglobal",
+      "id": "ethglobal-tokyo-2027"
+    },
+    {
+      "title": "ETHGlobal Lisbon 2027",
+      "url": "https://ethglobal.com/events/lisbon2027",
+      "organizer": "ETHGlobal",
+      "backers": [
+        "ETHGlobal"
+      ],
+      "tier": "flagship",
+      "tier_reason": "ETHGlobal on ETHGlobal, matched ETHGlobal; no cash prize listed",
+      "platform": "ETHGlobal",
+      "mode": "in-person",
+      "location": "Lisbon",
+      "registration_deadline": "2027-10-11",
+      "start_date": "2027-10-14",
+      "end_date": "2027-10-16",
+      "prize": null,
+      "themes": [
+        "Blockchain"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": null,
+      "sources": [
+        "https://ethglobal.com/events/lisbon2027"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:ethglobal",
+      "id": "ethglobal-lisbon-2027"
     }
   ]
 }
