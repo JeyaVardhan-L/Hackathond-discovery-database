@@ -20,7 +20,8 @@ A hackathon list that only keeps events run or backed by companies, universities
 - Draws saved hackathons on a month calendar, with a list of what is coming up.
 - Imports a JSON file written by an AI assistant from your own links and screenshots.
 - Refreshes itself every six hours from Devpost, Unstop, Devfolio, MLH and Kaggle.
-- Works on phones and has a dark theme.
+- Shows what closes next, where listings come from and what gets in, below the home screen.
+- Works on phones, including ones set to "Desktop site", and has a dark theme.
 
 ## How hackathons get in
 

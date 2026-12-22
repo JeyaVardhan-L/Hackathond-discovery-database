@@ -1,12 +1,12 @@
 /* Phone sizes. Loaded last, so these win: smaller type, tighter cards and a first screen
    that fits exactly, whatever height the browser's own bars leave. */
-@media (max-width: 52rem) {
+@media (max-width: 52rem), (orientation: portrait) and (max-width: 68rem) {
   /* Home is one screen: words, two big buttons, the record in a frame, the next deadline. */
   body[data-route="home"] .scene {
     display: flex;
     flex-direction: column;
     height: 100vh;
-    height: 100svh;
+    height: calc(100svh / var(--z, 1));
     min-height: 560px;
     padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
@@ -17,7 +17,7 @@
 
   .hero { padding: var(--space-2xs) var(--space-md) 0; }
   .badge { display: none; }
-  .hero h1 { font-size: clamp(30px, 9vw, 44px); line-height: 1.08; }
+  .hero h1 { font-size: clamp(30px, 9vw / var(--z, 1), 44px); line-height: 1.08; }
   .hero-sub { max-width: 34ch; margin-top: var(--space-xs); font-size: var(--text-sm); line-height: 1.5; }
   .hero-actions { display: grid; grid-template-columns: 1.4fr 1fr; width: 100%; max-width: 440px; margin-top: var(--space-md); gap: var(--space-xs); }
   .hero-actions > * { justify-content: center; min-height: 52px; padding-inline: var(--space-xs); font-size: 15px; }
@@ -51,7 +51,7 @@
   .tabbar svg { width: 18px; height: 18px; }
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 40rem), (orientation: portrait) and (min-width: 56rem) and (max-width: 68rem) {
   .toast { left: var(--space-md); right: var(--space-md); bottom: 80px; width: fit-content; margin-inline: auto; translate: none; }
 
   /* Pass, calendar, import */
@@ -72,6 +72,6 @@
 }
 
 /* Fingers need room. */
-@media (pointer: coarse), (max-width: 52rem) {
+@media (pointer: coarse), (max-width: 52rem), (orientation: portrait) and (max-width: 68rem) {
   .button, .button-small, input[type="search"], input[type="text"], select { min-height: 44px; }
 }

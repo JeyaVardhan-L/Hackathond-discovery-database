@@ -14,12 +14,28 @@
       if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#08122e";
     } catch (e) {}
   </script>
+  <script>
+    // A phone set to "Desktop site" lays the page out about 980px wide and then shrinks it.
+    // Scale it back up so text and buttons are a readable size.
+    (function () {
+      var root = document.documentElement;
+      function fit() {
+        var k = window.innerWidth / screen.width;
+        var on = k > 1.6 && matchMedia("(pointer: coarse) and (orientation: portrait)").matches;
+        root.style.zoom = on ? k : "";
+        root.style.setProperty("--z", on ? k : 1);
+      }
+      fit();
+      addEventListener("resize", fit);
+    })();
+  </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://db.onlinewebfonts.com/c/a64ff11d2c24584c767f6257e880dc65?family=Helvetica+Regular">
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" href="assets/css/database.css">
   <link rel="stylesheet" href="assets/css/import.css">
   <link rel="stylesheet" href="assets/css/pass.css">
+  <link rel="stylesheet" href="assets/css/home.css">
   <link rel="stylesheet" href="assets/css/phone.css">
 </head>
 <body data-route="home">

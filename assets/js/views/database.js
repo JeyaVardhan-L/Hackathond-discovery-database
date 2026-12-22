@@ -94,7 +94,8 @@ function drawDialog() {
     </footer>`;
 }
 
-function showDetails(id) {
+export function showDetails(id, onChange) {
+  refresh = onChange;
   if (!dialog) {
     dialog = document.createElement("dialog");
     dialog.className = "hk-dialog";
@@ -116,6 +117,42 @@ function showDetails(id) {
   shown = id;
   drawDialog();
   dialog.showModal();
+}
+
+export function sleeve(h, on, now) {
+  const st = store.status(h, now);
+  const key = keyDate(h);
+  const left = key.date ? store.daysBetween(now, key.date) : null;
+  // The bar fills over the last 30 days, like the one on the home screen.
+  const filled = left === null ? 0 : Math.max(4, Math.min(100, Math.round((1 - left / 30) * 100)));
+  return `
+  <li class="hk${h.tier === "flagship" ? " is-flagship" : ""}${st === "ended" ? " is-ended" : ""}">
+    <div class="hk-cover" aria-hidden="true">
+      ${disc(h)}
+      <span class="hk-cover-name">${esc(h.organizer)}</span>
+    </div>
+    <div class="hk-body">
+      <h3 class="hk-title">
+        <button class="row-toggle" type="button" aria-haspopup="dialog" data-open="${esc(h.id)}">${esc(h.title)}</button>
+      </h3>
+      <p class="hk-org">${esc(h.organizer)}</p>
+      ${h.prize ? `<p class="hk-prize num">${esc(store.formatPrize(h.prize))}</p>` : ""}
+      <p class="hk-meta">
+        ${h.tier === "flagship" ? `<span class="tag tag-flagship">Flagship</span>` : ""}
+        <span>${esc(modeText(h.mode))}${h.mode !== "online" && h.location ? `, ${esc(h.location)}` : ""}</span>
+        ${st === "running" && h.registration_deadline ? "<span>Registration closed</span>" : ""}
+      </p>
+    </div>
+    <div class="hk-foot">
+      <div class="hk-when">
+        ${left === null ? "<span>Date to be announced</span>" : `
+        <span class="hk-left num${left >= 0 && left <= 7 ? " is-soon" : ""}">${leftText(left, key.closes)}</span>
+        <span class="hk-close num">${key.closes ? "Closes" : "Starts"} ${shortDate(key.date)}</span>
+        <span class="hk-bar" aria-hidden="true"><i style="width:${filled}%"></i></span>`}
+      </div>
+      <button class="button button-quiet pass-toggle" type="button" data-pass="${esc(h.id)}" ${saveLabel(h, on)}</button>
+    </div>
+  </li>`;
 }
 
 export function renderDatabase(root, { rerender }) {
@@ -203,42 +240,7 @@ export function renderDatabase(root, { rerender }) {
 
     ${rows.length ? `
       <ol class="hk-list">
-        ${rows.map((h) => {
-          const st = store.status(h, now);
-          const on = saved.has(h.id);
-          const key = keyDate(h);
-          const left = key.date ? store.daysBetween(now, key.date) : null;
-          // The bar fills over the last 30 days, like the one on the home screen.
-          const filled = left === null ? 0 : Math.max(4, Math.min(100, Math.round((1 - left / 30) * 100)));
-          return `
-          <li class="hk${h.tier === "flagship" ? " is-flagship" : ""}${st === "ended" ? " is-ended" : ""}">
-            <div class="hk-cover" aria-hidden="true">
-              ${disc(h)}
-              <span class="hk-cover-name">${esc(h.organizer)}</span>
-            </div>
-            <div class="hk-body">
-              <h3 class="hk-title">
-                <button class="row-toggle" type="button" aria-haspopup="dialog" data-open="${esc(h.id)}">${esc(h.title)}</button>
-              </h3>
-              <p class="hk-org">${esc(h.organizer)}</p>
-              ${h.prize ? `<p class="hk-prize num">${esc(store.formatPrize(h.prize))}</p>` : ""}
-              <p class="hk-meta">
-                ${h.tier === "flagship" ? `<span class="tag tag-flagship">Flagship</span>` : ""}
-                <span>${esc(modeText(h.mode))}${h.mode !== "online" && h.location ? `, ${esc(h.location)}` : ""}</span>
-                ${st === "running" && h.registration_deadline ? "<span>Registration closed</span>" : ""}
-              </p>
-            </div>
-            <div class="hk-foot">
-              <div class="hk-when">
-                ${left === null ? "<span>Date to be announced</span>" : `
-                <span class="hk-left num${left >= 0 && left <= 7 ? " is-soon" : ""}">${leftText(left, key.closes)}</span>
-                <span class="hk-close num">${key.closes ? "Closes" : "Starts"} ${shortDate(key.date)}</span>
-                <span class="hk-bar" aria-hidden="true"><i style="width:${filled}%"></i></span>`}
-              </div>
-              <button class="button button-quiet pass-toggle" type="button" data-pass="${esc(h.id)}" ${saveLabel(h, on)}</button>
-            </div>
-          </li>`;
-        }).join("")}
+        ${rows.map((h) => sleeve(h, saved.has(h.id), now)).join("")}
       </ol>` : ""}
   `;
 
@@ -280,7 +282,7 @@ export function renderDatabase(root, { rerender }) {
       return;
     }
     const card = e.target.closest("[data-open]");
-    if (card) return showDetails(card.dataset.open);
+    if (card) return showDetails(card.dataset.open, rerender);
     const action = e.target.closest("[data-action]")?.dataset.action;
     if (action === "clear") {
       setParams(new URLSearchParams());
@@ -289,5 +291,4 @@ export function renderDatabase(root, { rerender }) {
       store.load().then(rerender);
     }
   };
-  refresh = rerender;
 }

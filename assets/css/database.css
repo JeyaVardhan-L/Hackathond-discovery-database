@@ -127,7 +127,7 @@ body:has(.hk-dialog[open]) { overflow: hidden; }
 
 .cell-note { display: block; color: var(--color-muted); font-size: var(--text-xs); }
 
-@media (max-width: 40rem) {
+@media (max-width: 40rem), (orientation: portrait) and (min-width: 56rem) and (max-width: 68rem) {
   .view-head p { display: none; }
   .filters { gap: var(--space-xs); margin-bottom: var(--space-md); }
   .chip span { padding: 0 var(--space-sm); }
@@ -150,6 +150,6 @@ body:has(.hk-dialog[open]) { overflow: hidden; }
   .hk-foot { grid-column: 1 / -1; padding: 0 var(--space-sm) var(--space-sm) 84px; }
   .hk-close, .hk-bar { display: none; }
 
-  .hk-dialog { width: 100%; max-width: 100%; max-height: 90svh; margin: auto 0 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
+  .hk-dialog { width: 100%; max-width: 100%; max-height: calc(90svh / var(--z, 1)); margin: auto 0 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

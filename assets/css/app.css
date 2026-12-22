@@ -34,7 +34,7 @@ a { color: inherit; }
   color: var(--color-on-sky);
   height: 248px;
 }
-body[data-route="home"] .scene { height: 100vh; height: 100svh; min-height: 680px; }
+body[data-route="home"] .scene { height: 100vh; height: calc(100svh / var(--z, 1)); min-height: 680px; }
 
 .scene-art { display: contents; }
 
@@ -287,15 +287,7 @@ body:not([data-route="home"]) .next-card { display: none; }
   box-shadow: var(--shadow-sheet);
 }
 .sheet:focus { outline: none; }
-html[data-theme] body[data-route="home"] .sheet { display: none; }
-body[data-route="home"] .site-foot { margin-top: 0; }
-/* With no sheet between them, the foot of the record scene melts into the footer's sky. */
-@media (min-width: 52.01rem) {
-  body[data-route="home"] .scene-clip {
-    -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 82%);
-    mask-image: linear-gradient(to bottom, #000 68%, transparent 82%);
-  }
-}
+body[data-route="home"] .sheet { margin-top: -120px; }
 
 .view-head {
   display: flex;
@@ -523,7 +515,7 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
   .toast { bottom: 96px; }
 }
 
-@media (max-width: 52rem) {
+@media (max-width: 52rem), (orientation: portrait) and (max-width: 68rem) {
   .next-card { bottom: auto; }
 
   /* The sheet runs edge to edge, so the cards get the whole width. */
@@ -532,7 +524,7 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
   .view-head h1, .view-head h2 { font-size: 30px; }
 
   /* The computer sits at the bottom, wider than the screen so it reads at phone size. */
-  .site-foot { height: auto; min-height: 0; margin-top: calc(-1 * var(--space-xl)); padding-bottom: calc(150vw * 9 / 16 * 0.8 + 72px); }
+  .site-foot { height: auto; min-height: 0; margin-top: calc(-1 * var(--space-xl)); padding-bottom: calc(150vw / var(--z, 1) * 9 / 16 * 0.8 + 72px); }
   .foot-poster, .foot-clip { top: auto; bottom: 72px; left: -25%; width: 150%; height: auto; aspect-ratio: 16 / 9; }
   .foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); padding: var(--space-2xl) var(--space-lg) 0; }
   .foot-brand { grid-column: 1 / -1; }
@@ -541,7 +533,7 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
   .foot-col a { font-size: var(--text-sm); }
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 30rem), (orientation: portrait) and (min-width: 56rem) and (max-width: 68rem) {
   .stub-word { display: none; }
   .toast { left: var(--space-md); right: var(--space-md); }
 }

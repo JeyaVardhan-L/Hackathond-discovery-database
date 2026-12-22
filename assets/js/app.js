@@ -7,9 +7,10 @@ import { renderCalendar } from "./views/calendar.js";
 import { renderPass } from "./views/pass.js";
 import { renderImport } from "./views/import.js";
 import { renderDatabase } from "./views/database.js";
+import { renderHome } from "./views/home.js";
 
 const views = {
-  home: (root) => { root.innerHTML = ""; },
+  home: renderHome,
   calendar: renderCalendar,
   pass: renderPass,
   import: renderImport,
@@ -132,7 +133,7 @@ const small = matchMedia("(max-width: 900px)").matches;
 // The record. The file already runs forward and then backward, so the browser can simply loop it
 // at full resolution. Phones get a smaller cut, framed on the disc. It rests while out of sight.
 const heroClip = document.querySelector(".scene-clip");
-const phone = matchMedia("(max-width: 52rem)");
+const phone = matchMedia("(max-width: 52rem), (orientation: portrait) and (max-width: 68rem)");
 let heroSeen = true;
 function playHero() {
   const name = phone.matches ? "Phone" : "";

@@ -205,12 +205,12 @@
 .agenda-kind { font-size: var(--text-xs); color: var(--color-muted); }
 .agenda-kind.kind-deadline { color: var(--color-accent-text); }
 
-@media (max-width: 60rem) {
+@media (max-width: 60rem), (orientation: portrait) and (min-width: 56rem) and (max-width: 68rem) {
   .pass-layout, .cal-layout { grid-template-columns: minmax(0, 1fr); }
   .pass-card { position: static; }
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 40rem), (orientation: portrait) and (min-width: 56rem) and (max-width: 68rem) {
   .entry { grid-template-columns: minmax(0, 1fr) auto; }
   .entry-next { grid-column: 1; align-items: flex-start; }
   .day { padding: var(--space-2xs); }
@@ -222,7 +222,7 @@
 }
 
 /* Phones: month and arrows share one line. */
-@media (max-width: 40rem) {
+@media (max-width: 40rem), (orientation: portrait) and (min-width: 56rem) and (max-width: 68rem) {
   .cal-bar { flex-wrap: nowrap; }
   .cal-bar h2 { font-size: var(--text-lg); white-space: nowrap; }
   .cal-nav .button { padding: 0 var(--space-xs); }
