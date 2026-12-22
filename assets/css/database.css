@@ -68,7 +68,7 @@
 }
 .row-title {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 17px;
   line-height: 1.15;
   text-decoration: underline;
   text-decoration-color: transparent;
@@ -94,7 +94,7 @@
 }
 .detail-summary {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 18px;
   line-height: 1.4;
   margin-bottom: var(--space-md);
   max-width: 60ch;

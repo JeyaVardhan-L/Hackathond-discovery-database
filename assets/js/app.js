@@ -2,7 +2,7 @@
 
 import * as store from "./store.js";
 import * as pass from "./pass.js";
-import { esc } from "./dom.js";
+import { esc, toast } from "./dom.js";
 import { renderCalendar } from "./views/calendar.js";
 import { renderPass } from "./views/pass.js";
 import { renderImport } from "./views/import.js";
@@ -67,6 +67,7 @@ function render({ focus = false } = {}) {
       <div class="notice"><p>This part is not built yet.</p></div>`;
   }
   countPass();
+  drawNext();
   if (focus) main.focus({ preventScroll: true });
 }
 
@@ -108,31 +109,117 @@ document.querySelector("[data-scroll-to]").addEventListener("click", (e) => {
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const small = matchMedia("(max-width: 900px)").matches;
 
-// The computer switches on once, then holds on its lit screen. The poster covers it until then.
+// The record plays forward, then back and forth for good, as in the reference: each frame is kept
+// as it plays, then drawn in reverse on a canvas so the loop never jumps. Phones just loop the video.
+const scene = document.querySelector(".scene");
 const heroClip = document.querySelector(".scene-clip");
-const SWITCHED_ON = 2.3;
-let heroDone = false;
+const heroCanvas = document.querySelector(".scene-canvas");
+let heroStarted = false;
 function playHero() {
-  if (still || heroDone) return;
-  heroDone = true;
-  heroClip.src = small ? heroClip.dataset.srcSd : heroClip.dataset.srcHd;
-  heroClip.addEventListener("playing", () => { heroClip.dataset.ready = "true"; }, { once: true });
-  heroClip.addEventListener("timeupdate", function hold() {
-    if (heroClip.currentTime >= SWITCHED_ON) { heroClip.pause(); heroClip.removeEventListener("timeupdate", hold); }
-  });
+  if (still || heroStarted) return;
+  heroStarted = true;
+  heroClip.src = heroClip.dataset.src;
+  if (small) {
+    heroClip.loop = true;
+    heroClip.play().catch(() => {});
+    return;
+  }
+  const frames = [];
+  const MAX_W = 640;
+  let done = false;
+  const keep = () => {
+    if (done || !heroClip.videoWidth) return;
+    const k = Math.min(1, MAX_W / heroClip.videoWidth);
+    const c = document.createElement("canvas");
+    c.width = Math.round(heroClip.videoWidth * k);
+    c.height = Math.round(heroClip.videoHeight * k);
+    c.getContext("2d").drawImage(heroClip, 0, 0, c.width, c.height);
+    frames.push(c);
+  };
+  const perFrame = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
+  const tick = () => {
+    if (done) return;
+    keep();
+    if (perFrame) heroClip.requestVideoFrameCallback(tick);
+    else requestAnimationFrame(tick);
+  };
+  heroClip.addEventListener("play", tick, { once: true });
+  heroClip.addEventListener("ended", () => {
+    done = true;
+    if (frames.length < 2) { heroClip.loop = true; heroClip.play().catch(() => {}); return; }
+    heroCanvas.width = frames[0].width;
+    heroCanvas.height = frames[0].height;
+    const g = heroCanvas.getContext("2d");
+    let i = frames.length - 1, dir = -1, last = 0;
+    g.drawImage(frames[i], 0, 0);
+    scene.dataset.mirror = "true";
+    (function draw(t) {
+      if (t - last >= 1000 / 30) {
+        last = t;
+        g.drawImage(frames[i], 0, 0);
+        if (i + dir >= frames.length || i + dir < 0) dir = -dir;
+        i += dir;
+      }
+      requestAnimationFrame(draw);
+    })(0);
+  }, { once: true });
   heroClip.play().catch(() => {});
 }
 
-// The record plays once as the footer comes into view, then holds on its last frame.
+// The computer switches on, the sky turns to night and it switches off, once, as the footer comes
+// into view. It then holds on the night frame. The poster stands in until the clip is playing.
 const footClip = document.querySelector(".foot-clip");
 if (!still) {
   new IntersectionObserver((entries, obs) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     obs.disconnect();
-    footClip.src = footClip.dataset.src;
+    footClip.src = small ? footClip.dataset.srcSd : footClip.dataset.srcHd;
+    footClip.addEventListener("playing", () => { footClip.dataset.ready = "true"; }, { once: true });
     footClip.play().catch(() => {});
-  }, { threshold: 0.3 }).observe(document.querySelector(".site-foot"));
+  }, { threshold: 0.35 }).observe(document.querySelector(".site-foot"));
 }
+
+// ---- the next-deadline card on the hero ----
+const card = document.querySelector("[data-next]");
+let nextIndex = 0;
+function upcoming() {
+  const now = store.today();
+  const saved = new Set(pass.ids());
+  const due = (h) => h.registration_deadline || h.end_date;
+  return store.all()
+    .filter((h) => due(h) && due(h) >= now)
+    .sort((a, b) => (saved.has(b.id) - saved.has(a.id)) || due(a).localeCompare(due(b)));
+}
+function drawNext() {
+  const list = upcoming();
+  card.hidden = !list.length;
+  if (!list.length) return;
+  nextIndex = (nextIndex + list.length) % list.length;
+  const h = list[nextIndex];
+  const due = h.registration_deadline || h.end_date;
+  const left = store.daysBetween(store.today(), due);
+  const on = pass.has(h.id);
+  // The bar fills over the last 30 days before the deadline.
+  const filled = Math.max(4, Math.min(100, Math.round((1 - left / 30) * 100)));
+  card.querySelector("[data-next-title]").textContent = `${h.organizer}: ${h.title}`;
+  card.querySelector("[data-next-bar]").style.width = `${filled}%`;
+  card.querySelector("[data-next-when]").textContent = `${h.registration_deadline ? "Register by" : "Ends"} ${store.formatDate(due)}`;
+  card.querySelector("[data-next-left]").textContent = left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`;
+  const btn = card.querySelector("[data-next-pass]");
+  btn.setAttribute("aria-pressed", String(on));
+  btn.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${h.title} ${on ? "from" : "to"} your pass`);
+  btn.dataset.id = h.id;
+}
+card.addEventListener("click", (e) => {
+  const step = e.target.closest("[data-next-step]");
+  if (step) { nextIndex += Number(step.dataset.nextStep); return drawNext(); }
+  const btn = e.target.closest("[data-next-pass]");
+  if (btn?.dataset.id) {
+    const added = pass.toggle(btn.dataset.id);
+    toast(added ? "Added to your pass. It shows on the calendar now." : "Removed from your pass.");
+    render();
+  }
+});
 
 renderLoading();
 markTab(currentRoute());

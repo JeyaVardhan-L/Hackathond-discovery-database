@@ -1,5 +1,5 @@
-/* HackHub. Two cinematic scenes hold the colour, a computer on a hill above and a record on a stump below.
-   Between them the data sits on one white sheet with grey ink and a single royal blue accent.
+/* HackHub. Two cinematic scenes hold the colour, a record on a mossy stump above and a computer on a hill below.
+   Between them the data sits on one white sheet with grey ink and the record's blue as the only accent.
    Signature: the white pass stub in the top bar, counting what is on your pass. */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -7,8 +7,8 @@
 body { font-size: var(--text-sm); line-height: 1.6; }
 
 h1 { font-size: var(--text-display); line-height: 1.05; letter-spacing: var(--tracking-display); }
-h2 { font-size: var(--text-xl); line-height: 1.15; }
-h3 { font-size: var(--text-lg); line-height: 1.2; }
+h2 { font-size: var(--text-xl); line-height: 1.15; letter-spacing: var(--tracking-display); }
+h3 { font-size: var(--text-lg); line-height: 1.2; letter-spacing: -0.01em; }
 
 a { color: inherit; }
 
@@ -34,35 +34,28 @@ a { color: inherit; }
   color: var(--color-on-sky);
   height: 248px;
 }
-body[data-route="database"] .scene { height: 100vh; height: 100svh; min-height: 640px; }
+body[data-route="database"] .scene { height: 100vh; height: 100svh; min-height: 680px; }
 
-.scene-poster, .scene-clip {
+.scene-clip, .scene-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: 50% 100%;
+  object-position: 50% 50%;
+  /* Slightly larger than the frame, as in the reference, so no edge of the clip ever shows. */
+  transform: scale(1.08);
 }
-.scene-clip { opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
-.scene-clip[data-ready="true"] { opacity: 1; }
+.scene-canvas { display: none; }
+.scene[data-mirror="true"] .scene-clip { display: none; }
+.scene[data-mirror="true"] .scene-canvas { display: block; }
 
-/* Away from the database only the sky shows: a calm strip for the header to sit on. */
-/* Tall enough that the strip only ever shows sky, never the top of the computer. */
-body:not([data-route="database"]) .scene-poster { height: max(100%, 900px); object-position: 50% 0; }
+/* Away from the database the scene is a calm strip of the same blue for the header to sit on. */
 body:not([data-route="database"]) .scene-clip,
-body:not([data-route="database"]) .hero { display: none; }
-/* Fade the strip's lower edge into the page blue so it has no seam. */
-body:not([data-route="database"]) .scene::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 120px;
-  background: linear-gradient(to bottom, transparent, var(--color-sky));
-  pointer-events: none;
-  z-index: 1;
-}
+body:not([data-route="database"]) .scene-canvas,
+body:not([data-route="database"]) .hero,
+body:not([data-route="database"]) .next-card { display: none; }
 
 .scene::after {
   content: "";
@@ -92,12 +85,12 @@ body:not([data-route="database"]) .scene::before {
   gap: var(--space-xs);
   justify-self: start;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 18px;
   line-height: 1;
   letter-spacing: var(--tracking-display);
   text-decoration: none;
 }
-.brand-mark { width: 22px; height: 22px; }
+.brand-mark { width: 20px; height: 20px; }
 
 .tabs { display: flex; gap: var(--space-xs); }
 .tabs a {
@@ -173,30 +166,88 @@ body:not([data-route="database"]) .scene::before {
 }
 .menu a:hover, .menu a[aria-current="page"] { background: var(--color-glass); color: var(--color-on-sky); }
 
-/* ---- hero, on the calm sky left of the computer ---- */
+/* ---- hero, centred on the sky above the record ---- */
 
 .hero {
-  position: absolute;
+  position: relative;
   z-index: var(--z-raised);
-  top: 50%;
-  left: clamp(24px, 5.5vw, 104px);
-  width: min(440px, 31vw);
-  transform: translateY(-62%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(24px, 7vh, 80px) var(--gutter) 0;
+  text-align: center;
   animation: rise var(--dur-long) var(--ease-out) both;
 }
 .badge {
   display: inline-block;
   margin-bottom: var(--space-lg);
-  padding: var(--space-2xs) var(--space-sm);
+  padding: 6px var(--space-md);
   border-radius: var(--radius-small);
   background: var(--color-glass);
   box-shadow: inset 0 0 0 1px var(--color-glass-line);
-  font-size: var(--text-xs);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-size: var(--text-sm);
   color: var(--color-on-sky);
 }
-.hero h1 { font-size: clamp(44px, 4.4vw, 76px); line-height: 1.02; }
-.hero-sub { margin-top: var(--space-lg); font-size: var(--text-md); line-height: 1.6; color: var(--color-on-sky-2); }
-.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
+.hero h1 { max-width: 19ch; font-size: clamp(40px, 5vw, 72px); line-height: 1.08; }
+.hero-sub { max-width: 34rem; margin-top: var(--space-lg); font-size: 18px; line-height: 1.6; color: var(--color-on-sky-2); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-xl); }
+
+/* ---- the next-deadline card, where the reference has its now-playing card ---- */
+
+.next-card {
+  position: absolute;
+  z-index: var(--z-raised);
+  right: var(--space-xl);
+  bottom: 136px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 300px;
+  animation: rise var(--dur-long) var(--ease-out) 0.3s both;
+}
+.next-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px var(--space-md) 10px 10px;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+}
+.next-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.next-info { flex: 1; min-width: 0; }
+.next-title { font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.next-bar { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--color-rule); overflow: hidden; }
+.next-bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--color-accent); transition: width var(--dur-short) var(--ease-out); }
+.next-times { display: flex; justify-content: space-between; gap: var(--space-xs); margin-top: 2px; font-size: 11px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.next-controls { display: flex; align-items: center; gap: var(--space-xs); }
+.next-step, .next-pass {
+  border: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.next-step { flex: 1; padding: var(--space-xs) 0; border-radius: var(--radius-card); font-size: var(--text-sm); }
+.next-pass { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: var(--color-accent); }
+.next-pass[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
+.next-step:hover, .next-pass:hover { transform: scale(1.04); }
+.next-step:active, .next-pass:active { transform: scale(0.96); }
+.next-card :focus-visible { outline-color: var(--color-on-sky); }
 
 @keyframes rise { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
 
@@ -239,10 +290,12 @@ body[data-route="database"] .sheet { margin-top: -120px; }
   min-height: 640px;
   height: 92vh;
   height: 92svh;
-  background: var(--color-sky-night);
+  background: var(--color-sky-day);
   color: var(--color-on-sky);
 }
-.foot-clip { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 100%; }
+.foot-poster, .foot-clip { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 100%; }
+.foot-clip { opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
+.foot-clip[data-ready="true"] { opacity: 1; }
 .site-foot::before {
   content: "";
   position: absolute;
@@ -262,10 +315,10 @@ body[data-route="database"] .sheet { margin-top: -120px; }
   margin-inline: auto;
   padding: var(--space-2xl) var(--gutter) 0;
 }
-.foot-mark { font-family: var(--font-display); font-size: 56px; line-height: 1; margin-bottom: var(--space-lg); }
+.foot-mark { font-family: var(--font-display); font-size: 48px; line-height: 1; letter-spacing: var(--tracking-display); margin-bottom: var(--space-lg); }
 .foot-brand p:not(.foot-mark) { max-width: 300px; font-size: var(--text-md); color: var(--color-on-sky-2); }
 .foot-brand small { display: block; max-width: 300px; margin-top: var(--space-lg); font-size: var(--text-xs); color: var(--color-on-sky-3); }
-.foot-col h2 { font-size: 30px; margin-bottom: var(--space-lg); }
+.foot-col h2 { font-size: 24px; letter-spacing: var(--tracking-display); margin-bottom: var(--space-lg); }
 .foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
 .foot-col a {
   font-size: var(--text-md);
@@ -410,32 +463,35 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
 @media (min-width: 68.0625rem) { .menu { display: none !important; } }
 
 @media (max-width: 52rem) {
-  /* The computer sits at the bottom, wider than the screen so it reads at phone size; plain sky above. */
-  body[data-route="database"] .scene { height: auto; min-height: 100svh; padding-bottom: calc(170vw * 9 / 16 * 0.82); }
-  body[data-route="database"] .scene-poster,
-  body[data-route="database"] .scene-clip {
+  /* The record sits at the bottom, wider than the screen, with plain sky above for the text. */
+  body[data-route="database"] .scene { height: auto; min-height: 100svh; padding-bottom: calc(190vw * 9 / 16 * 0.8); }
+  .scene-clip, .scene-canvas {
     top: auto;
     bottom: 0;
-    left: -35%;
-    width: 170%;
+    left: -45%;
+    width: 190%;
     height: auto;
     aspect-ratio: 16 / 9;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
+    transform: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
   }
-  .hero { position: relative; top: auto; left: auto; width: auto; transform: none; padding: var(--space-xl) var(--gutter) 0; }
-  .hero h1 { font-size: 44px; }
+  .hero { padding-top: var(--space-xl); }
+  .hero h1 { font-size: 40px; }
+  .hero-sub { font-size: var(--text-md); }
+  .next-card { display: none; }
   .sheet { width: calc(100% - 2 * var(--space-sm)); padding: var(--space-lg) var(--space-md); border-radius: 20px; margin-top: -72px; }
   body[data-route="database"] .sheet { margin-top: -48px; }
   .view-head h1 { font-size: 36px; }
 
+  /* The computer sits at the bottom, wider than the screen so it reads at phone size; plain sky above. */
   .site-foot { height: auto; min-height: 100svh; padding-bottom: calc(170vw * 9 / 16 * 0.85); }
-  .foot-clip { top: auto; bottom: 0; left: -35%; width: 170%; height: auto; aspect-ratio: 16 / 9; }
-  .site-foot::before { height: 100%; background: linear-gradient(to bottom, var(--color-sky) 0, var(--color-sky-night) 55%, transparent 78%); }
+  .foot-poster, .foot-clip { top: auto; bottom: 0; left: -35%; width: 170%; height: auto; aspect-ratio: 16 / 9; }
+  .site-foot::before { height: 100%; background: linear-gradient(to bottom, var(--color-sky) 0, var(--color-sky-day) 55%, transparent 78%); }
   .foot-grid { grid-template-columns: 1fr 1fr; gap: var(--space-lg); padding-top: var(--space-xl); }
   .foot-brand { grid-column: 1 / -1; }
-  .foot-mark { font-size: 44px; margin-bottom: var(--space-md); }
-  .foot-col h2 { font-size: 26px; margin-bottom: var(--space-sm); }
+  .foot-mark { font-size: 40px; margin-bottom: var(--space-md); }
+  .foot-col h2 { font-size: 24px; margin-bottom: var(--space-sm); }
 }
 
 @media (max-width: 30rem) {
@@ -444,6 +500,6 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero { animation: none; }
-  .scene-clip, .foot-clip { display: none; }
+  .hero, .next-card { animation: none; }
+  .foot-clip { display: none; }
 }

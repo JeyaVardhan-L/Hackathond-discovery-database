@@ -1,5 +1,5 @@
-/* HackHub tokens. The world: a computer out on a hill under a big blue sky.
-   The scenes carry the colour; the sheet the data sits on is plain white with one royal blue accent. */
+/* HackHub tokens. The world: a record left out on a mossy stump under a deep blue sky.
+   That sky's blue is the one colour: the page behind everything and the accent on the sheet. */
 :root {
   color-scheme: light;
 
@@ -11,9 +11,9 @@
   --container: 1280px; --gutter: 40px;
   --z-raised: 10; --z-header: 30; --z-toast: 500; --z-tooltip: 600;
 
-  /* The sky, sampled from the two clips, for the parts of each scene the video does not cover. */
-  --color-sky: #3064b1;
-  --color-sky-night: #0246af;
+  /* The record clip's sky, sampled from its frames. Used for the page and anywhere video does not cover. */
+  --color-sky: #0050c4;
+  --color-sky-day: #3064b1; /* the computer clip's sky, only behind the footer */
   --color-on-sky: #ffffff;
   --color-on-sky-2: rgb(255 255 255 / 0.9);
   --color-on-sky-3: rgb(255 255 255 / 0.72);
@@ -32,25 +32,26 @@
   --color-rule: #e5e7eb;
   --color-rule-strong: #cfd5e2;
 
-  /* The one accent, from the references' blue squares. */
-  --color-accent: #1d4ed8;
-  --color-accent-hover: #1a43bd;
+  /* The same blue as the accent on white: 7:1 contrast. */
+  --color-accent: #0050c4;
+  --color-accent-hover: #0044a8;
   --color-accent-ink: #ffffff;
-  --color-accent-soft: #e8eefd;
-  --color-focus: #1d4ed8;
+  --color-accent-soft: #e6effc;
+  --color-focus: #0050c4;
 
   --color-error: #b42318;
   --color-error-soft: #fdecea;
 
-  --font-display: "Instrument Serif", "Times New Roman", serif;
-  --font-body: "Inter", Helvetica, Arial, system-ui, sans-serif;
+  /* One family, the record page's: Helvetica, in its regular weight. Size and colour do the hierarchy. */
+  --font-display: "Helvetica Regular", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "Helvetica Regular", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --weight-light: 400;
   --weight-regular: 400;
-  --weight-medium: 500;
+  --weight-medium: 400;
 
   --radius-small: 8px; --radius-control: 12px; --radius-card: 16px; --radius-sheet: 24px; --radius-pill: 999px;
   --rule-hair: 1px;
   --shadow-card: 0 10px 15px -3px rgb(17 24 39 / 0.1), 0 4px 6px -4px rgb(17 24 39 / 0.1);
   --shadow-sheet: 0 24px 48px -16px rgb(10 20 60 / 0.35);
-  --tracking-display: -0.01em;
+  --tracking-display: -0.025em;
 }

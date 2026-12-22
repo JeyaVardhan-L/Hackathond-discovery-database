@@ -5,12 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HackHub</title>
   <meta name="description" content="A personal list of brand-backed hackathons, with a pass and a calendar for the ones you plan to enter.">
-  <meta name="theme-color" content="#3064b1">
+  <meta name="theme-color" content="#0050c4">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Instrument+Serif&display=swap">
-  <link rel="preload" as="image" href="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/af6deff1-d678-4dc6-ae24-2880b16cdb20.jpg">
+  <link rel="stylesheet" href="https://db.onlinewebfonts.com/c/a64ff11d2c24584c767f6257e880dc65?family=Helvetica+Regular">
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" href="assets/css/database.css">
   <link rel="stylesheet" href="assets/css/import.css">
@@ -19,12 +16,11 @@
 <body data-route="database">
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- The scene: a computer on a hill. Full height on the database, a strip of its sky everywhere else. -->
+  <!-- The scene: a record on a mossy stump. Full height on the database, a strip of its blue everywhere else. -->
   <section class="scene" aria-labelledby="hero-title">
-    <img class="scene-poster" src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/af6deff1-d678-4dc6-ae24-2880b16cdb20.jpg" alt="" fetchpriority="high">
-    <video class="scene-clip" muted playsinline preload="none" aria-hidden="true"
-      data-src-hd="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/abdab52e-bb1b-477d-ae7c-26c5f8915433.mp4"
-      data-src-sd="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/15017aa7-135b-471f-a8a1-42a208bc61b2.mp4"></video>
+    <video class="scene-clip" muted playsinline preload="auto" crossorigin="anonymous" aria-hidden="true"
+      data-src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260611_183632_c311af08-e4b7-458f-81e7-79847a49b3d3.mp4"></video>
+    <canvas class="scene-canvas" aria-hidden="true"></canvas>
 
     <header class="site-head">
       <div class="head-bar">
@@ -61,12 +57,29 @@
     <div class="hero" data-hero>
       <p class="badge">Checked on Devpost and Unstop every six hours</p>
       <h1 id="hero-title">Hackathons run by names you know</h1>
-      <p class="hero-sub">Brand-backed events from the big platforms and from the files your LLM writes. Add the ones you will enter to your pass and they land on your calendar.</p>
+      <p class="hero-sub">Brand-backed events, each one checked before it gets in. Put the ones you will enter on your pass and they land on your calendar.</p>
       <div class="hero-actions">
         <a class="button-light" href="#/database" data-scroll-to="main">Browse the list</a>
         <a class="button-glass" href="#/import">Import a file</a>
       </div>
     </div>
+
+    <!-- Like a now-playing card: the next deadline, from your pass first, then the whole list. -->
+    <aside class="next-card" aria-label="Closing soon" data-next hidden>
+      <div class="next-main">
+        <span class="next-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>
+        <div class="next-info">
+          <p class="next-title" data-next-title></p>
+          <div class="next-bar" aria-hidden="true"><i data-next-bar></i></div>
+          <p class="next-times"><span data-next-when></span><span data-next-left></span></p>
+        </div>
+      </div>
+      <div class="next-controls">
+        <button class="next-step" type="button" data-next-step="-1">Previous</button>
+        <button class="next-pass" type="button" data-next-pass aria-pressed="false" aria-label="Add to your pass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/></svg></button>
+        <button class="next-step" type="button" data-next-step="1">Next</button>
+      </div>
+    </aside>
   </section>
 
   <main id="main" class="sheet" tabindex="-1">
@@ -77,10 +90,12 @@
     </noscript>
   </main>
 
-  <!-- The footer: a record on a mossy stump, laid out like a closing title card. -->
+  <!-- The footer: a computer on a hill that switches on, then off as the sky turns to night. -->
   <footer class="site-foot">
+    <img class="foot-poster" src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/af6deff1-d678-4dc6-ae24-2880b16cdb20.jpg" alt="" loading="lazy">
     <video class="foot-clip" muted playsinline preload="none" aria-hidden="true"
-      data-src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260611_183632_c311af08-e4b7-458f-81e7-79847a49b3d3.mp4"></video>
+      data-src-hd="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/abdab52e-bb1b-477d-ae7c-26c5f8915433.mp4"
+      data-src-sd="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/15017aa7-135b-471f-a8a1-42a208bc61b2.mp4"></video>
     <div class="foot-grid">
       <div class="foot-brand">
         <p class="foot-mark">HackHub</p>
