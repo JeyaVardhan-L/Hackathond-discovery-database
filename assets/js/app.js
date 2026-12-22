@@ -37,7 +37,7 @@ function markTab(route) {
     if (r === route) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  document.title = route === "database" ? "HackHub – hackathons run by names you know" : `${titles[route]} – HackHub`;
+  document.title = route === "database" ? "HackHub: hackathons backed by companies you know" : `${titles[route]} – HackHub`;
 }
 
 // The signature stub in the top bar always shows how many hackathons are on the pass.
@@ -104,6 +104,39 @@ document.querySelector("[data-scroll-to]").addEventListener("click", (e) => {
   main.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   main.focus({ preventScroll: true });
 });
+
+// ---- light and dark ----
+const root = document.documentElement;
+const themeButton = document.querySelector("[data-theme-toggle]");
+let starsDrawn = false;
+// A fixed, seeded field of stars, drawn once into an image the CSS repeats. Nothing twinkles.
+function drawStars() {
+  if (starsDrawn) return;
+  starsDrawn = true;
+  const c = document.createElement("canvas");
+  c.width = 1200; c.height = 900;
+  const g = c.getContext("2d");
+  let seed = 20261222;
+  const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  g.fillStyle = getComputedStyle(root).getPropertyValue("--color-star").trim() || "#dfe8ff";
+  for (let i = 0; i < 520; i++) {
+    const big = rand() < 0.04;
+    g.globalAlpha = big ? 0.95 : 0.25 + rand() * 0.6;
+    g.beginPath();
+    g.arc(rand() * 1200, rand() * 900, big ? 1.1 + rand() * 0.6 : 0.35 + rand() * 0.55, 0, Math.PI * 2);
+    g.fill();
+  }
+  root.style.setProperty("--stars", `url(${c.toDataURL()})`);
+}
+function setTheme(theme, save) {
+  root.dataset.theme = theme;
+  themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#08122e" : "#0050c4";
+  if (theme === "dark") drawStars();
+  if (save) try { localStorage.setItem("hackhub.theme.v1", theme); } catch {}
+}
+setTheme(root.dataset.theme === "dark" ? "dark" : "light", false);
+themeButton.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark", true));
 
 // ---- the two scenes ----
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -216,7 +249,7 @@ card.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-next-pass]");
   if (btn?.dataset.id) {
     const added = pass.toggle(btn.dataset.id);
-    toast(added ? "Added to your pass. It shows on the calendar now." : "Removed from your pass.");
+    toast(added ? "Saved to your pass and added to the calendar." : "Removed from your pass.");
     render();
   }
 });

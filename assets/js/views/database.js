@@ -14,7 +14,7 @@ const open = new Set();
 
 function deadlineCell(h, now) {
   const d = h.registration_deadline || h.end_date;
-  if (!d) return `<span class="muted">Not published</span>`;
+  if (!d) return `<span class="muted">Not announced</span>`;
   const left = store.daysBetween(now, d);
   let note = "";
   if (left < 0) note = "passed";
@@ -29,7 +29,7 @@ function detailsRow(h, cols) {
   const facts = [
     ["Organiser", esc(h.organizer)],
     ["Backed by", esc(h.backers.join(", "))],
-    ["Why it is here", esc(h.tier_reason)],
+    ["Why it is listed", esc(h.tier_reason)],
     ["Platform", h.platform ? esc(h.platform) : null],
     ["Where", h.location ? esc(h.location) : null],
     ["Registration closes", h.registration_deadline ? esc(store.formatDate(h.registration_deadline)) : null],
@@ -54,9 +54,9 @@ function detailsRow(h, cols) {
             <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
           </div>
           <div class="detail-side">
-            <a class="button" href="${esc(safeUrl(h.url))}" target="_blank" rel="noopener noreferrer">Open the official page</a>
-            ${sources ? `<p class="muted">Checked against</p><ul class="sources">${sources}</ul>` : ""}
-            ${h.origin === "local" ? `<p class="muted">Imported in this browser only.</p>` : ""}
+            <a class="button" href="${esc(safeUrl(h.url))}" target="_blank" rel="noopener noreferrer">Official page</a>
+            ${sources ? `<p class="muted">Sources</p><ul class="sources">${sources}</ul>` : ""}
+            ${h.origin === "local" ? `<p class="muted">You imported this. Only this browser has it.</p>` : ""}
           </div>
         </div>
       </td>
@@ -100,15 +100,15 @@ export function renderDatabase(root, { rerender }) {
     <div class="view-head">
       <div>
         <h2>All hackathons</h2>
-        <p>Open a row to see who backs it, why it made the cut and the pages it was checked against.</p>
+        <p>Open a row to see the company behind it, why it is listed and where it was checked.</p>
       </div>
       <p class="count num" aria-live="polite">${rows.length} of ${everything.length} shown</p>
     </div>
 
     ${error ? `
       <div class="notice notice-error" role="alert">
-        <h2>The site's data file did not load</h2>
-        <p>${esc(error.message)}. Anything you imported in this browser still shows below.</p>
+        <h2>The hackathon list did not load</h2>
+        <p>${esc(error.message)}. Anything you imported in this browser is still shown below.</p>
         <div class="actions"><button class="button button-quiet" type="button" data-action="retry">Try again</button></div>
       </div>` : ""}
 
@@ -148,18 +148,18 @@ export function renderDatabase(root, { rerender }) {
 
     ${!everything.length && !error ? `
       <div class="notice">
-        <h2>The database is empty</h2>
-        <p>Give instruction.md to an LLM along with the hackathons you collected, then drop the file it returns on the Import tab. The scrapers also fill this in every few hours once they run.</p>
+        <h2>No hackathons yet</h2>
+        <p>Give an LLM your screenshots or links along with instruction.md, then drop the file it returns on the Import page. The scrapers also add hackathons every six hours.</p>
         <div class="actions">
-          <a class="button" href="#/import">Import a file</a>
+          <a class="button" href="#/import">Add from a file</a>
           <a class="button button-quiet" href="instruction.md" download="instruction.md">Get instruction.md</a>
         </div>
       </div>` : ""}
 
     ${everything.length && !rows.length ? `
       <div class="notice">
-        <h2>Nothing matches these filters</h2>
-        <p>${show === "current" ? "Ended hackathons are hidden. " : ""}Try a shorter search or another tier.</p>
+        <h2>No hackathons match</h2>
+        <p>${show === "current" ? "Ended ones are hidden. " : ""}Try fewer words or another tier.</p>
         <div class="actions"><button class="button button-quiet" type="button" data-action="clear">Clear filters</button></div>
       </div>` : ""}
 
@@ -235,7 +235,7 @@ export function renderDatabase(root, { rerender }) {
     const passId = e.target.closest("[data-pass]")?.dataset.pass;
     if (passId) {
       const added = pass.toggle(passId);
-      toast(added ? "Added to your pass. It shows on the calendar now." : "Removed from your pass.");
+      toast(added ? "Saved to your pass and added to the calendar." : "Removed from your pass.");
       rerender();
       root.querySelector(`[data-pass="${CSS.escape(passId)}"]`)?.focus();
       return;

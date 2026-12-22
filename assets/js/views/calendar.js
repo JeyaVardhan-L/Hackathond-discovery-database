@@ -76,15 +76,15 @@ export function renderCalendar(root, { rerender }) {
     <div class="view-head">
       <div>
         <h1>Calendar</h1>
-        <p>Only the hackathons on your pass. Add more from the database.</p>
+        <p>Dates for the hackathons on your pass. Save more from the list.</p>
       </div>
     </div>
 
     ${!items.length ? `
       <div class="notice cal-empty">
-        <h2>Nothing on your pass yet</h2>
-        <p>The calendar fills in when you press Add to pass on a hackathon in the database.</p>
-        <div class="actions"><a class="button" href="#/database">Go to the database</a></div>
+        <h2>Your calendar is empty</h2>
+        <p>Press Add to pass on any hackathon in the list and its dates show up here.</p>
+        <div class="actions"><a class="button" href="#/database">See the hackathons</a></div>
       </div>` : ""}
 
     <div class="cal-layout">
@@ -116,7 +116,7 @@ export function renderCalendar(root, { rerender }) {
               <span class="agenda-kind kind-${x.kind}">${esc(KIND_TEXT[x.kind])}</span>
               <a href="${esc(safeUrl(x.h.url))}" target="_blank" rel="noopener noreferrer">${esc(x.h.title)}</a>
             </span>
-          </li>`).join("")}</ol>` : `<p class="muted">No dates ahead on your pass.</p>`}
+          </li>`).join("")}</ol>` : `<p class="muted">Nothing coming up on your pass.</p>`}
       </aside>
     </div>
   `;

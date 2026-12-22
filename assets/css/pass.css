@@ -44,9 +44,9 @@
 }
 .pass-facts dt { color: rgb(255 255 255 / 0.75); font-size: var(--text-xs); }
 .pass-facts dd { margin: 0; font-weight: var(--weight-medium); }
-.pass-card .button-quiet { background: var(--color-paper); color: var(--color-ink); box-shadow: none; }
-.pass-card .button-quiet:hover { background: var(--color-paper-2); }
-.pass-actions:has(input:focus-visible) label, .pass-card :focus-visible { outline-color: var(--color-paper); }
+.pass-card .button-quiet { background: var(--color-light); color: var(--color-light-ink); box-shadow: none; }
+.pass-card .button-quiet:hover { background: var(--color-light-2); }
+.pass-actions:has(input:focus-visible) label, .pass-card :focus-visible { outline-color: var(--color-light); }
 .pass-next { grid-column: 1 / -1; }
 .pass-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .pass-actions:has(input:focus-visible) label { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -172,7 +172,7 @@
   color: var(--color-ink);
 }
 .chip-deadline { background: var(--color-accent); color: var(--color-accent-ink); }
-.chip-start { background: var(--color-accent-soft); color: var(--color-accent); }
+.chip-start { background: var(--color-accent-soft); color: var(--color-accent-text); }
 .chip-end { border-style: dashed; color: var(--color-ink-2); }
 
 .agenda {
@@ -193,7 +193,7 @@
 .agenda-what { display: flex; flex-direction: column; min-width: 0; }
 .agenda-what a { overflow-wrap: anywhere; }
 .agenda-kind { font-size: var(--text-xs); color: var(--color-muted); }
-.agenda-kind.kind-deadline { color: var(--color-accent); }
+.agenda-kind.kind-deadline { color: var(--color-accent-text); }
 
 @media (max-width: 60rem) {
   .pass-layout, .cal-layout { grid-template-columns: minmax(0, 1fr); }

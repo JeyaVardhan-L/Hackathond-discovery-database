@@ -83,7 +83,7 @@
   color: var(--color-muted);
   font-size: var(--text-xs);
 }
-.cell-note.is-soon { color: var(--color-accent); font-weight: var(--weight-medium); }
+.cell-note.is-soon { color: var(--color-accent-text); font-weight: var(--weight-medium); }
 
 .detail-row > td { background: var(--color-paper-2); }
 .detail {

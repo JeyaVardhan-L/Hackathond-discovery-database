@@ -9,7 +9,7 @@ let pending = null; // { files: [names], results, rejected, warnings, error, gen
 let chosen = new Set();
 let justSaved = 0;
 
-const CHANGE_TEXT = { new: "New", updated: "Updates one already here", same: "Already here, no change" };
+const CHANGE_TEXT = { new: "New", updated: "Updates a listing", same: "Already listed, no change" };
 
 async function readFiles(fileList) {
   const files = [...fileList];
@@ -73,7 +73,7 @@ function previewTable() {
     <section class="panel" aria-labelledby="preview-title">
       <div class="panel-head">
         <div>
-          <h2 id="preview-title">Check before adding</h2>
+          <h2 id="preview-title">Check these before adding</h2>
           <p class="muted">${esc(pending.files.join(", "))}${pending.generatedBy ? `, written by ${esc(pending.generatedBy)}` : ""}. ${rows.length} hackathon${rows.length === 1 ? "" : "s"}: ${parts.join(", ") || "none"}.</p>
         </div>
         <div class="panel-actions">
@@ -124,7 +124,7 @@ function previewTable() {
 
       ${pending.rejected.length ? `
       <details class="rejected">
-        <summary>The model left out ${pending.rejected.length} as not prestigious enough</summary>
+        <summary>The model skipped ${pending.rejected.length} that did not meet the brand rules</summary>
         <ul>${pending.rejected.map((r) => `<li><span>${esc(r?.title || "Untitled")}</span> <span class="muted">${esc(r?.reason || "No reason given")}</span></li>`).join("")}</ul>
       </details>` : ""}
     </section>`;
@@ -135,11 +135,11 @@ function localPanel() {
   if (!local.length) return "";
   return `
     <section class="notice local" aria-labelledby="local-title">
-      <h2 id="local-title">${local.length} imported hackathon${local.length === 1 ? " lives" : "s live"} only in this browser</h2>
-      <p>To keep ${local.length === 1 ? "it" : "them"} for good and see ${local.length === 1 ? "it" : "them"} on every device, download the database and replace <code>data/hackathons.json</code> in the repo with it.</p>
+      <h2 id="local-title">${local.length} imported hackathon${local.length === 1 ? " is" : "s are"} only in this browser</h2>
+      <p>To keep ${local.length === 1 ? "it" : "them"} and see ${local.length === 1 ? "it" : "them"} on other devices, download the database and replace <code>data/hackathons.json</code> in the repo with it.</p>
       <div class="actions">
         <button class="button" type="button" data-action="export">Download the database</button>
-        <button class="button button-quiet" type="button" data-action="clear-local">Remove local imports</button>
+        <button class="button button-quiet" type="button" data-action="clear-local">Delete these imports</button>
       </div>
     </section>`;
 }
@@ -149,7 +149,7 @@ export function renderImport(root, { rerender }) {
     <div class="view-head">
       <div>
         <h1>Import</h1>
-        <p>Drop the file your LLM gave you. Nothing is added until you check it and press Add.</p>
+        <p>Drop the file your LLM returned. You check every row before anything is added.</p>
       </div>
     </div>
 
@@ -168,7 +168,7 @@ export function renderImport(root, { rerender }) {
       <div class="dropzone" data-dropzone>
         <input class="visually-hidden" type="file" id="import-file" accept=".json,application/json,text/plain" multiple>
         <p class="drop-title">Drop the .json file here</p>
-        <p class="muted">Several files at once is fine.</p>
+        <p class="muted">You can drop several at once.</p>
         <label class="button" for="import-file">Choose a file</label>
         <details class="paste">
           <summary>Or paste the model's answer</summary>
@@ -181,16 +181,16 @@ export function renderImport(root, { rerender }) {
       <ol class="steps">
         <li>
           <h3>Collect</h3>
-          <p>Save screenshots, links and posts of hackathons as you come across them.</p>
+          <p>Save screenshots, links and posts about hackathons when you see them.</p>
         </li>
         <li>
           <h3>Ask</h3>
-          <p>Give them to Claude, ChatGPT or Gemini with instruction.md attached. Turn on web search.</p>
+          <p>Send them to Claude, ChatGPT or Gemini with instruction.md attached, and turn on web search so it can check each one.</p>
           <a class="button button-quiet button-small" href="instruction.md" download="instruction.md">Get instruction.md</a>
         </li>
         <li>
           <h3>Drop</h3>
-          <p>Drop the file it returns here, check the rows, and add them.</p>
+          <p>Drop the file it returns here, check the rows, then add them.</p>
         </li>
       </ol>
     </div>
@@ -255,11 +255,11 @@ export function renderImport(root, { rerender }) {
     } else if (action === "export") {
       store.downloadJson("hackathons.json", store.exportDatabase());
     } else if (action === "clear-local") {
-      if (!confirm("Remove every hackathon imported in this browser? Ones already in the repo stay.")) return;
+      if (!confirm("Delete every hackathon imported in this browser? Ones already in the repo stay.")) return;
       store.clearImported();
       justSaved = 0;
       rerender();
-      toast("Local imports removed.");
+      toast("Imports deleted.");
     }
   };
 }

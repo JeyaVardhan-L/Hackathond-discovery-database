@@ -34,17 +34,17 @@ export function renderPass(root, { rerender }) {
     <div class="view-head">
       <div>
         <h1>Pass</h1>
-        <p>The hackathons you plan to enter. Everything here shows on the calendar.</p>
+        <p>Hackathons you plan to enter. Their dates are on the calendar.</p>
       </div>
     </div>
 
     <div class="pass-layout">
       <section class="pass-card" aria-label="Your pass">
         <p class="muted">Pass</p>
-        <p class="pass-code num">${p ? esc(p.code) : "Not issued yet"}</p>
+        <p class="pass-code num">${p ? esc(p.code) : "No code yet"}</p>
         <dl class="pass-facts">
           <div><dt>Hackathons</dt><dd class="num">${known.length}</dd></div>
-          <div><dt>Issued</dt><dd class="num">${p ? esc(store.formatDate(store.localDay(p.created_at))) : "When you add the first one"}</dd></div>
+          <div><dt>Issued</dt><dd class="num">${p ? esc(store.formatDate(store.localDay(p.created_at))) : "With your first save"}</dd></div>
           <div class="pass-next"><dt>Next date</dt><dd>${next ? `${esc(next.e.h.title)}<span class="cell-note">${esc(next.m[0])} <span class="num">${esc(store.formatDate(next.m[1]))}</span></span>` : "Nothing coming up"}</dd></div>
         </dl>
         <div class="pass-actions">
@@ -52,7 +52,7 @@ export function renderPass(root, { rerender }) {
           <label class="button button-quiet button-small" for="pass-file">Load a pass file</label>
           <input class="visually-hidden" type="file" id="pass-file" accept=".json,application/json">
         </div>
-        <p class="pass-note muted">Kept in this browser. Download it to move it to another one.</p>
+        <p class="pass-note muted">Saved in this browser. Download it to use the same pass on another device.</p>
       </section>
 
       <section class="pass-list" aria-labelledby="pass-list-title">
@@ -60,8 +60,8 @@ export function renderPass(root, { rerender }) {
         ${!known.length && !missing.length ? `
           <div class="notice">
             <h2>Your pass is empty</h2>
-            <p>Open the database and press Add to pass on the hackathons you want to enter.</p>
-            <div class="actions"><a class="button" href="#/database">Go to the database</a></div>
+            <p>Open the list and press Add to pass on a hackathon you want to enter.</p>
+            <div class="actions"><a class="button" href="#/database">See the hackathons</a></div>
           </div>` : ""}
 
         ${known.length ? `<ul class="entries">${known.map(({ h }) => {
@@ -80,8 +80,8 @@ export function renderPass(root, { rerender }) {
 
         ${missing.length ? `
           <div class="notice">
-            <h2>${missing.length} saved hackathon${missing.length === 1 ? " is" : "s are"} no longer in the database</h2>
-            <p>${missing.length === 1 ? "It was" : "They were"} probably imported in another browser or removed from the repo.</p>
+            <h2>${missing.length} saved hackathon${missing.length === 1 ? " is" : "s are"} no longer in the list</h2>
+            <p>${missing.length === 1 ? "It was" : "They were"} probably imported in another browser or taken out of the repo.</p>
             <div class="actions"><button class="button button-quiet" type="button" data-action="drop-missing">Remove ${missing.length === 1 ? "it" : "them"} from the pass</button></div>
           </div>` : ""}
       </section>
@@ -93,7 +93,7 @@ export function renderPass(root, { rerender }) {
     if (!file) return;
     try {
       const added = pass.importPass(JSON.parse(await file.text()));
-      toast(added ? `Added ${added} from that pass.` : "Nothing new in that pass.");
+      toast(added ? `Added ${added} from that pass.` : "That pass has nothing new.");
     } catch (err) {
       toast(err.message.startsWith("That is not") ? err.message : "That file could not be read.");
     }

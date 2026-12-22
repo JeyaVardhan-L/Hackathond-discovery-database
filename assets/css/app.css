@@ -148,6 +148,53 @@ body:not([data-route="database"]) .next-card { display: none; }
   color: var(--color-on-sky);
   cursor: pointer;
 }
+.theme-toggle {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-glass);
+  box-shadow: inset 0 0 0 1px var(--color-glass-line);
+  color: var(--color-on-sky);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.theme-toggle:hover { background: var(--color-glass-hover); }
+.theme-toggle .icon-sun, :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+
+/* ---- night ---- */
+
+/* The stars are drawn once by app.js into --stars. Behind everything, the sky darkens toward the top. */
+:root[data-theme="dark"] body {
+  background-color: var(--color-sky);
+  background-image: var(--stars, none), linear-gradient(to bottom, var(--color-night-top), var(--color-sky) 70%);
+  background-size: 1200px 900px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, fixed;
+}
+:root[data-theme="dark"] .scene { background: transparent; }
+/* The record at night: the clip dimmed to a dark sky, with the same stars over its upper half. */
+:root[data-theme="dark"] .scene-clip,
+:root[data-theme="dark"] .scene-canvas { filter: brightness(0.4) saturate(1.2); }
+.scene-stars { display: none; }
+:root[data-theme="dark"] body[data-route="database"] .scene-stars {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-image: var(--stars, none);
+  background-size: 1200px 900px;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 55%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 55%);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .foot-poster,
+:root[data-theme="dark"] .foot-clip:not([data-ready="true"]) { filter: brightness(0.55); }
+
 .menu {
   margin: 0 var(--space-md);
   padding: var(--space-xs);
@@ -243,7 +290,7 @@ body:not([data-route="database"]) .next-card { display: none; }
   transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
 .next-step { flex: 1; padding: var(--space-xs) 0; border-radius: var(--radius-card); font-size: var(--text-sm); }
-.next-pass { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: var(--color-accent); }
+.next-pass { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: var(--color-accent-text); }
 .next-pass[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
 .next-step:hover, .next-pass:hover { transform: scale(1.04); }
 .next-step:active, .next-pass:active { transform: scale(0.96); }
@@ -361,11 +408,11 @@ body[data-route="database"] .sheet { margin-top: -120px; }
 
 .button-small { min-height: 32px; padding: 0 var(--space-sm); font-size: var(--text-xs); }
 
-.button[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.button[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-accent-text); box-shadow: inset 0 0 0 1px var(--color-accent); }
 
 /* On the sky: white, or glass. */
-.button-light { background: var(--color-paper); color: var(--color-ink); }
-.button-light:hover { background: var(--color-paper-2); }
+.button-light { background: var(--color-light); color: var(--color-light-ink); }
+.button-light:hover { background: var(--color-light-2); }
 .button-glass {
   background: var(--color-glass);
   color: var(--color-on-sky);
@@ -429,7 +476,7 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
   font-size: var(--text-xs);
   white-space: nowrap;
 }
-.tag-flagship { background: var(--color-accent-soft); color: var(--color-accent); }
+.tag-flagship { background: var(--color-accent-soft); color: var(--color-accent-text); }
 
 .muted { color: var(--color-muted); }
 

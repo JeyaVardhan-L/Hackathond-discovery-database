@@ -37,10 +37,16 @@
   --color-accent-hover: #0044a8;
   --color-accent-ink: #ffffff;
   --color-accent-soft: #e6effc;
+  --color-accent-text: #0050c4; /* the accent when it is the text itself */
   --color-focus: #0050c4;
 
   --color-error: #b42318;
   --color-error-soft: #fdecea;
+
+  /* White buttons on the sky stay white in both themes. */
+  --color-light: #ffffff;
+  --color-light-2: #eef2fa;
+  --color-light-ink: #111827;
 
   /* One family, the record page's: Helvetica, in its regular weight. Size and colour do the hierarchy. */
   --font-display: "Helvetica Regular", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -54,4 +60,38 @@
   --shadow-card: 0 10px 15px -3px rgb(17 24 39 / 0.1), 0 4px 6px -4px rgb(17 24 39 / 0.1);
   --shadow-sheet: 0 24px 48px -16px rgb(10 20 60 / 0.35);
   --tracking-display: -0.025em;
+}
+
+/* Night. The same blue sky after dark, with stars, and the sheet turned to deep navy. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-sky: #08122e;
+  --color-night-top: #030818;
+  --color-shade: rgb(0 4 16 / 0.45);
+  --color-glass: rgb(255 255 255 / 0.1);
+  --color-glass-hover: rgb(255 255 255 / 0.18);
+  --color-glass-line: rgb(255 255 255 / 0.24);
+  --color-star: #dfe8ff;
+
+  --color-paper: #0d1630;
+  --color-paper-2: #132041;
+  --color-paper-3: #1a2a52;
+  --color-ink: #e9eefa;
+  --color-ink-2: #c3cce1;
+  --color-muted: #8f9cbc;
+  --color-rule: #1f2d55;
+  --color-rule-strong: #2f4178;
+
+  --color-accent: #0050c4;
+  --color-accent-hover: #1a63d6;
+  --color-accent-soft: #14295e;
+  --color-accent-text: #93b8ff; /* 8:1 on the navy sheet */
+  --color-focus: #93b8ff;
+
+  --color-error: #ff9b8f;
+  --color-error-soft: #3a1620;
+
+  --shadow-card: 0 10px 24px -6px rgb(0 0 0 / 0.55);
+  --shadow-sheet: 0 24px 48px -16px rgb(0 0 0 / 0.7);
 }
