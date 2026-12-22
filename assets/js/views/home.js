@@ -12,6 +12,8 @@ const SOURCES = [
   ["Devfolio", "https://devfolio.co/hackathons", "Hackathons from its search"],
   ["MLH", "https://mlh.io/events", "Well-known events from the season page"],
   ["Kaggle", "https://www.kaggle.com/competitions", "Machine learning competitions"],
+  ["Zindi", "https://zindi.world/competitions", "Sponsored data challenges"],
+  ["ETHGlobal", "https://ethglobal.com/events", "Its in-person and online hackathons"],
 ];
 
 // The names the filter looks for. Fetched once; the section reads fine without it.
@@ -64,7 +66,10 @@ export function renderHome(root, { rerender }) {
         <h2 id="rule-title">What gets listed</h2>
         <p>Only hackathons run or backed by a company, university or event people recognise. Small college fests are left out.</p>
         <p class="muted">The names below are what the filter looks for. They are not partners of this site.</p>
-        <a class="button button-quiet" href="data/brands.json">Full list of names</a>
+        <div class="part-actions">
+          <a class="button button-quiet" href="data/brands.json">Full list of names</a>
+          <button class="button button-quiet names-pause" type="button" data-pause aria-pressed="false">Pause names</button>
+        </div>
       </div>
       <div class="name-rows" data-names></div>
     </section>
@@ -113,6 +118,12 @@ export function renderHome(root, { rerender }) {
       toast(pass.toggle(passId) ? "Saved to your pass." : "Removed from your pass.");
       rerender();
       root.querySelector(`[data-pass="${CSS.escape(passId)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    const pause = e.target.closest("[data-pause]");
+    if (pause) {
+      const stopped = root.querySelector("[data-names]").classList.toggle("is-stopped");
+      pause.setAttribute("aria-pressed", String(stopped));
       return;
     }
     const card = e.target.closest("[data-open]");

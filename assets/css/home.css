@@ -11,7 +11,10 @@
 .source-note { color: var(--color-muted); font-size: var(--text-xs); }
 .source-count { margin-top: auto; padding-top: var(--space-xs); color: var(--color-accent-text); }
 
-.home-names .button { margin-top: var(--space-md); }
+.home-names .part-actions { margin-top: var(--space-md); }
+.names-pause { display: none; }
+.motion .names-pause { display: inline-flex; }
+.motion .is-stopped .name-row { animation-play-state: paused; }
 .home-names p + p { font-size: var(--text-xs); }
 
 /* The names: rows that drift slowly. Without motion they simply wrap. */

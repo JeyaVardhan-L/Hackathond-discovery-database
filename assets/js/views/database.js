@@ -46,7 +46,7 @@ function details(h) {
     ["Who can enter", h.eligibility ? esc(h.eligibility) : null],
     ["Team size", h.team_size ? esc([h.team_size.min, h.team_size.max].filter(Boolean).join(" to ")) : null],
     ["Themes", h.themes.length ? esc(h.themes.join(", ")) : null],
-    ["Last checked", h.checked_at ? esc(store.formatDate(h.checked_at)) : null],
+    ["Last updated", h.checked_at ? esc(store.formatDate(h.checked_at)) : null],
   ].filter(([, v]) => v);
 
   const sources = h.sources

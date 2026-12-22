@@ -18,13 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - name: Pull from the platforms
+        id: scrape
         run: node scripts/scrape.mjs
         env:
           # Optional. Add KAGGLE_API_TOKEN as a repo secret to include Kaggle; without it Kaggle is skipped.
@@ -43,3 +44,11 @@ jobs:
           git add data/hackathons.json
           git commit -m "Refresh the hackathon list"
           git push
+
+      - name: Report a broken source
+        if: steps.scrape.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.scrape.outputs.failed }}
+        run: |
+          echo "::error::Could not read: $FAILED"
+          exit 1

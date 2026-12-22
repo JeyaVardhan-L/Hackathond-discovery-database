@@ -7,7 +7,7 @@
 //
 // Entries that came from an import file are never overwritten by a scraper.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { FORMAT, validateHackathon } from "../assets/js/schema.js";
 import { judge } from "./prestige.mjs";
 import { fetchDevpost } from "./sources/devpost.mjs";
@@ -15,6 +15,8 @@ import { fetchUnstop } from "./sources/unstop.mjs";
 import { fetchDevfolio } from "./sources/devfolio.mjs";
 import { fetchMlh } from "./sources/mlh.mjs";
 import { fetchKaggle } from "./sources/kaggle.mjs";
+import { fetchZindi } from "./sources/zindi.mjs";
+import { fetchEthglobal } from "./sources/ethglobal.mjs";
 
 const DATA = new URL("../data/hackathons.json", import.meta.url);
 const DRY = process.argv.includes("--dry-run");
@@ -26,6 +28,8 @@ const SOURCES = [
   ["devfolio", fetchDevfolio],
   ["mlh", fetchMlh],
   ["kaggle", fetchKaggle],
+  ["zindi", fetchZindi],
+  ["ethglobal", fetchEthglobal],
 ];
 
 const UA = "HackHub/1.0 (personal hackathon list)";
@@ -77,6 +81,7 @@ async function main() {
 
   const report = [];
   let anySucceeded = false;
+  const failed = [];
 
   for (const [name, fetchSource] of SOURCES) {
     let raw;
@@ -86,8 +91,12 @@ async function main() {
         report.push(`${name}: skipped, not set up`);
         continue;
       }
+      // These always have something open, so an empty answer means the page changed.
+      // ETHGlobal can honestly have no event coming up.
+      if (!raw.length && name !== "ethglobal") throw new Error("it returned nothing");
       anySucceeded = true;
     } catch (err) {
+      failed.push(name);
       report.push(`${name}: failed, ${err.message}`);
       continue;
     }
@@ -142,6 +151,8 @@ async function main() {
   const next = { format: FORMAT, generated_at: new Date().toISOString(), hackathons };
 
   console.log(report.join("\n"));
+  // The workflow saves what did work, then fails the run so a broken source gets noticed.
+  if (failed.length && process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `failed=${failed.join(", ")}\n`);
   console.log(`total: ${hackathons.length}`);
 
   if (!anySucceeded) {
