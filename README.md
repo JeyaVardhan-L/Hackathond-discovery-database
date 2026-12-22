@@ -1,55 +1,94 @@
 # HackHub
 
-A personal database of hackathons worth entering: ones run or backed by companies and names people recognise. Hackathons you plan to enter go on your pass, and the calendar shows only those.
+A hackathon list that only keeps events run or backed by companies, universities and names people recognise. Save the ones you want to enter and see their dates on a calendar.
 
-Live site: https://jeyavardhan-l.github.io/Hackathond-discovery-database/
+**[Open the site](https://jeyavardhan-l.github.io/Hackathond-discovery-database/)**
+
+![HackHub home page with a vinyl record on a mossy stump under a blue sky](docs/home-light.png)
+
+| Dark theme | Phone |
+| --- | --- |
+| ![The same page at night, with stars](docs/home-dark.png) | <img src="docs/home-phone.png" alt="The home page on a phone" width="240"> |
+
+## What it does
+
+- Lists hackathons with their closing date, format, prize and the company behind them.
+- Searches and filters by tier, format and status, and sorts by deadline, prize or name.
+- Saves hackathons to a pass, with a code and a file you can move to another device.
+- Draws saved hackathons on a month calendar, with a list of what is coming up.
+- Imports a JSON file written by an AI assistant from your own links and screenshots.
+- Refreshes itself every six hours from Devpost, Unstop, Devfolio, MLH and Kaggle.
+- Works on phones and has a dark theme.
 
 ## How hackathons get in
 
-**1. Import files written by an LLM (the main way).** Collect screenshots, links and posts as you come across them. Give them to Claude, ChatGPT or Gemini together with [instruction.md](instruction.md), with web search turned on. The model researches each one, drops the small ones, and returns a JSON file. Drop that file on the Import tab, check the rows, and add them.
+### Scrapers
 
-instruction.md can be downloaded from the top bar on every page of the site.
+A GitHub Action reads the open listings on each platform and keeps the ones whose organiser or name matches [data/brands.json](data/brands.json). Edit that file to change who counts.
 
-**2. Scrapers.** A GitHub Action runs every six hours, reads the open hackathons on Devpost, Unstop, Devfolio and MLH (and Kaggle, if you add its key), and keeps only the ones whose organiser or name matches [data/brands.json](data/brands.json). Edit that file to change who counts.
+| Source | What it reads | Note |
+| --- | --- | --- |
+| Devpost | The JSON behind its listing page | Undocumented, so it can change |
+| Unstop | The JSON behind its listing page | Mostly college events, so most are dropped |
+| Devfolio | The search API its site uses | Rarely has a listing that passes the filter |
+| MLH | The event data in its season page | Only well-known events are kept |
+| Kaggle | The public API | Needs a `KAGGLE_API_TOKEN` repo secret |
 
-## Where the data lives
+To turn Kaggle on, create a token on Kaggle under Settings, API Tokens. Add it to the repo under Settings, Secrets and variables, Actions, with the name `KAGGLE_API_TOKEN`.
 
-| What | Where |
-| --- | --- |
-| The shared database | `data/hackathons.json` in this repo |
-| Imports you added in the browser | That browser's local storage, until you commit them |
-| Your pass | That browser's local storage, with a download to move it |
+### Your own finds
 
-GitHub Pages has no server, so an import can't write to the repo by itself. After importing, open the Import tab, press **Download the database**, and replace `data/hackathons.json` with the file. Commit it and every device sees it. The scrapers never overwrite an entry that came from an import.
+1. Collect links, screenshots and posts.
+2. Give them to Claude, ChatGPT or Gemini along with [instruction.md](instruction.md), with web search on.
+3. Drop the JSON file it returns on the Import page, check the rows and add them.
 
-## Files
+Imports stay in your browser. To publish them, press **Download the database** on the Import page, replace `data/hackathons.json` with the file and commit it. The scrapers never overwrite an imported entry.
 
-```
-index.html               the page
-assets/css/              tokens.css holds every colour and font
-assets/js/schema.js      the "hackhub/1" format, used by the site and the scrapers
-assets/js/views/         database, import, pass, calendar
-instruction.md           the brief for the LLM
-data/hackathons.json     the database
-data/brands.json         who counts as a real backer
-scripts/scrape.mjs       the scraper (node scripts/scrape.mjs --dry-run to preview)
-```
+## Run it locally
 
-This repo was rebuilt from scratch in December 2026. The old Next.js version lives in the git history.
-
-## Running it locally
-
-Any static server works, for example:
+There is nothing to build or install. Any static server works:
 
 ```
 python -m http.server 8000
 ```
 
-then open http://localhost:8000. Opening `index.html` straight from disk won't load the data, because browsers block `fetch` on `file://`.
+Then open http://localhost:8000. Opening `index.html` from disk does not load the data, because browsers block `fetch` on `file://`.
 
-## Not built yet
+To preview what the scrapers would change, with Node 22 or newer:
 
-- Accounts. The pass is per browser for now; its code is meant to carry over once logins exist.
-- DoraHacks. Its API answers automated requests with a human check, so it is left out.
-- Kaggle runs only once a `KAGGLE_API_TOKEN` repo secret exists. Make the token on Kaggle under Settings, API Tokens, then add it in the repo under Settings, Secrets and variables, Actions.
-- Deadline alerts by email or Telegram.
+```
+node scripts/scrape.mjs --dry-run
+```
+
+## Layout
+
+```
+index.html              the page
+assets/css/             tokens.css holds every colour and font
+assets/js/app.js        routing, theme, the two video scenes
+assets/js/views/        database, calendar, pass, import
+assets/js/schema.js     the "hackhub/1" format, shared by the site and the scrapers
+assets/media/           the record loop and its still frames
+data/hackathons.json    the database
+data/brands.json        who counts as a backer
+scripts/                the scraper, its sources and the brand filter
+instruction.md          the brief for the AI assistant
+```
+
+Plain HTML, CSS and JavaScript, hosted on GitHub Pages.
+
+## Limits
+
+- No accounts. The pass and imports live in one browser.
+- No reminders. You have to open the site to see a deadline.
+- Scraped listings carry only what the platform publishes, so some have no prize or closing date.
+- The filter matches names, so it can let in or miss an event. Check the official page before you enter.
+- DoraHacks is left out, because its API asks automated requests to prove they are human.
+
+## Next
+
+1. Deadline reminders by Telegram or email.
+2. Accounts, so the pass follows you across devices.
+3. A calendar feed (.ics) for Google Calendar and phone calendars.
+4. A page and a shareable link for each hackathon.
+5. Tags for themes, location and who can enter.

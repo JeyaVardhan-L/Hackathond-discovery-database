@@ -76,7 +76,6 @@ window.addEventListener("hashchange", () => {
   const route = currentRoute();
   const changed = route !== lastRoute;
   lastRoute = route;
-  closeMenu();
   render({ focus: changed });
   if (changed) window.scrollTo(0, 0);
   if (route === "database") playHero();
@@ -84,19 +83,6 @@ window.addEventListener("hashchange", () => {
 
 // Another tab changed the pass or the imports: stay in step.
 window.addEventListener("storage", () => render());
-
-// ---- the phone menu ----
-const menuButton = document.querySelector("[data-menu]");
-const menu = document.getElementById("menu");
-function closeMenu() {
-  menu.hidden = true;
-  menuButton.setAttribute("aria-expanded", "false");
-}
-menuButton.addEventListener("click", () => {
-  menu.hidden = !menu.hidden;
-  menuButton.setAttribute("aria-expanded", String(!menu.hidden));
-});
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { closeMenu(); menuButton.focus(); } });
 
 // "Browse the list" scrolls to the sheet instead of changing the hash.
 document.querySelector("[data-scroll-to]").addEventListener("click", (e) => {
@@ -142,62 +128,25 @@ themeButton.addEventListener("click", () => setTheme(root.dataset.theme === "dar
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const small = matchMedia("(max-width: 900px)").matches;
 
-// The record plays forward, then back and forth for good, as in the reference: each frame is kept
-// as it plays, then drawn in reverse on a canvas so the loop never jumps. Phones just loop the video.
-const scene = document.querySelector(".scene");
+// The record. The file already runs forward and then backward, so the browser can simply loop it
+// at full resolution. Phones get a smaller cut, framed on the disc. It rests while out of sight.
 const heroClip = document.querySelector(".scene-clip");
-const heroCanvas = document.querySelector(".scene-canvas");
-let heroStarted = false;
+const phone = matchMedia("(max-width: 52rem)");
+let heroSeen = true;
 function playHero() {
-  if (still || heroStarted) return;
-  heroStarted = true;
-  heroClip.src = heroClip.dataset.src;
-  if (small) {
-    heroClip.loop = true;
-    heroClip.play().catch(() => {});
-    return;
-  }
-  const frames = [];
-  const MAX_W = 640;
-  let done = false;
-  const keep = () => {
-    if (done || !heroClip.videoWidth) return;
-    const k = Math.min(1, MAX_W / heroClip.videoWidth);
-    const c = document.createElement("canvas");
-    c.width = Math.round(heroClip.videoWidth * k);
-    c.height = Math.round(heroClip.videoHeight * k);
-    c.getContext("2d").drawImage(heroClip, 0, 0, c.width, c.height);
-    frames.push(c);
-  };
-  const perFrame = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
-  const tick = () => {
-    if (done) return;
-    keep();
-    if (perFrame) heroClip.requestVideoFrameCallback(tick);
-    else requestAnimationFrame(tick);
-  };
-  heroClip.addEventListener("play", tick, { once: true });
-  heroClip.addEventListener("ended", () => {
-    done = true;
-    if (frames.length < 2) { heroClip.loop = true; heroClip.play().catch(() => {}); return; }
-    heroCanvas.width = frames[0].width;
-    heroCanvas.height = frames[0].height;
-    const g = heroCanvas.getContext("2d");
-    let i = frames.length - 1, dir = -1, last = 0;
-    g.drawImage(frames[i], 0, 0);
-    scene.dataset.mirror = "true";
-    (function draw(t) {
-      if (t - last >= 1000 / 30) {
-        last = t;
-        g.drawImage(frames[i], 0, 0);
-        if (i + dir >= frames.length || i + dir < 0) dir = -dir;
-        i += dir;
-      }
-      requestAnimationFrame(draw);
-    })(0);
-  }, { once: true });
-  heroClip.play().catch(() => {});
+  const name = phone.matches ? "Phone" : "";
+  const src = heroClip.dataset[`src${name}`];
+  heroClip.poster = heroClip.dataset[`poster${name}`];
+  if (still) return;
+  if (heroClip.getAttribute("src") !== src) heroClip.src = src;
+  if (heroSeen && currentRoute() === "database") heroClip.play().catch(() => {});
 }
+phone.addEventListener("change", playHero);
+new IntersectionObserver(([entry]) => {
+  heroSeen = entry.isIntersecting;
+  if (!heroSeen) heroClip.pause();
+  else playHero();
+}).observe(heroClip);
 
 // The computer switches on, the sky turns to night and it switches off, once, as the footer comes
 // into view. It then holds on the night frame. The poster stands in until the clip is playing.

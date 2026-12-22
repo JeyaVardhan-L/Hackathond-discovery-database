@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>HackHub</title>
   <meta name="description" content="Hackathons from companies and brands, in one place. Save the ones you like and keep track of their dates.">
   <meta name="theme-color" content="#0050c4">
@@ -26,9 +26,9 @@
 
   <!-- The scene: a record on a mossy stump. Full height on the database, a strip of its blue everywhere else. -->
   <section class="scene" aria-labelledby="hero-title">
-    <video class="scene-clip" muted playsinline preload="auto" crossorigin="anonymous" aria-hidden="true"
-      data-src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260611_183632_c311af08-e4b7-458f-81e7-79847a49b3d3.mp4"></video>
-    <canvas class="scene-canvas" aria-hidden="true"></canvas>
+    <video class="scene-clip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+      data-src="assets/media/record-loop.mp4" data-poster="assets/media/record.jpg"
+      data-src-phone="assets/media/record-loop-phone.mp4" data-poster-phone="assets/media/record-phone.jpg"></video>
     <div class="scene-stars" aria-hidden="true"></div>
 
     <header class="site-head">
@@ -53,18 +53,8 @@
             <span class="stub-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span>
             <span class="stub-word">Pass</span><span class="stub-count num" data-pass-count>0</span>
           </a>
-          <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu" data-menu>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
         </div>
       </div>
-      <nav class="menu" id="menu" aria-label="Sections" hidden>
-        <a href="#/database" data-route="database">Database</a>
-        <a href="#/calendar" data-route="calendar">Calendar</a>
-        <a href="#/pass" data-route="pass">Pass</a>
-        <a href="#/import" data-route="import">Import</a>
-        <a href="instruction.md" download="instruction.md">Get instruction.md</a>
-      </nav>
     </header>
 
     <div class="hero" data-hero>
@@ -141,6 +131,14 @@
       </nav>
     </div>
   </footer>
+
+  <!-- Phones and tablets: the sections sit under the thumb. -->
+  <nav class="tabbar" aria-label="Sections">
+    <a href="#/database" data-route="database"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Database</a>
+    <a href="#/calendar" data-route="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Calendar</a>
+    <a href="#/pass" data-route="pass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/></svg>Pass</a>
+    <a href="#/import" data-route="import"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Import</a>
+  </nav>
 
   <script type="module" src="assets/js/app.js"></script>
 </body>

@@ -10,6 +10,7 @@ const prizeUsd = (h) => (h.prize?.amount ? h.prize.amount * (TO_USD[h.prize.curr
 
 
 const open = new Set();
+let moreFilters = false; // phones only: the four choices stay folded until asked for
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const modeText = (m) => (m === "in-person" ? "In person" : m[0].toUpperCase() + m.slice(1));
@@ -118,10 +119,11 @@ export function renderDatabase(root, { rerender }) {
         <div class="actions"><button class="button button-quiet" type="button" data-action="retry">Try again</button></div>
       </div>` : ""}
 
-    <form class="filters" role="search" data-filters>
+    <form class="filters${moreFilters ? " is-expanded" : ""}" role="search" data-filters>
       <label class="field field-grow">Search
         <input type="search" name="q" value="${esc(q)}" placeholder="Search hackathons" autocomplete="off">
       </label>
+      <button class="button button-quiet filters-toggle" type="button" data-action="filters" aria-expanded="${moreFilters}">Filters${tier || mode || show !== "current" || sort !== "deadline" ? " (on)" : ""}</button>
       <label class="field">Tier
         <select name="tier">
           <option value="">All</option>
@@ -250,7 +252,11 @@ export function renderDatabase(root, { rerender }) {
       return;
     }
     const action = e.target.closest("[data-action]")?.dataset.action;
-    if (action === "clear") {
+    if (action === "filters") {
+      moreFilters = !moreFilters;
+      rerender();
+      root.querySelector(".filters-toggle")?.focus();
+    } else if (action === "clear") {
       setParams(new URLSearchParams());
       rerender();
     } else if (action === "retry") {

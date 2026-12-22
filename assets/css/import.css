@@ -111,3 +111,7 @@
   .import-grid { grid-template-columns: minmax(0, 1fr); }
   .dropzone { min-height: 240px; }
 }
+
+@media (max-width: 40rem) {
+  .drop-title { font-size: var(--text-xl); }
+}

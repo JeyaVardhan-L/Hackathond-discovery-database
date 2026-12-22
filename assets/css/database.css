@@ -13,6 +13,8 @@
 }
 .filters select, .filters input { width: 100%; min-width: 0; }
 
+.filters-toggle { display: none; }
+
 /* ---- the list ---- */
 
 .hk-list { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
@@ -115,4 +117,17 @@
   .hk-day { font-size: 20px; }
   .hk-side { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
   .hk-details { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Search stays in view; the rest folds behind one button. */
+@media (max-width: 40rem) {
+  .filters { grid-template-columns: minmax(0, 1fr) auto; margin-bottom: var(--space-md); }
+  .filters .field-grow { grid-column: 1; font-size: 0; }
+  .filters input { font-size: 16px; min-height: 44px; }
+  .filters-toggle { display: inline-flex; min-height: 44px; }
+  .filters > label:not(.field-grow) { display: none; }
+  .filters.is-expanded { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters.is-expanded .field-grow, .filters.is-expanded .filters-toggle { grid-column: 1 / -1; }
+  .filters.is-expanded > label:not(.field-grow) { display: flex; }
+  .view-head p { display: none; }
 }

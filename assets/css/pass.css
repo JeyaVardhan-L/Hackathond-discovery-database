@@ -220,3 +220,12 @@
   .bar { margin: 0 2px; padding: 0; border-radius: 3px; }
   .bar > span:first-child { display: none; }
 }
+
+/* Phones: month and arrows share one line. */
+@media (max-width: 40rem) {
+  .cal-bar { flex-wrap: nowrap; }
+  .cal-bar h2 { font-size: var(--text-lg); white-space: nowrap; }
+  .cal-nav .button { padding: 0 var(--space-xs); }
+  .agenda { padding: var(--space-md); }
+  .agenda h2 { font-size: var(--text-lg); }
+}
