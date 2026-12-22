@@ -1,51 +1,56 @@
-/* Graph paper, recoloured: pitch black paper, light green ink and lines. Dark only. */
+/* HackHub tokens. The world: a computer out on a hill under a big blue sky.
+   The scenes carry the colour; the sheet the data sits on is plain white with one royal blue accent. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
-  --text-display-s: 1.44rem; --text-display: 2.074rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --container: 1280px; --gutter: 40px; --gap-columns: 24px; --section-gap-s: 64px; --section-gap: 96px; --section-gap-l: 128px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 2rem; --text-3xl: 2.5rem;
+  --text-display: 2.75rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 150ms; --dur-short: 220ms; --dur-long: 700ms;
+  --container: 1280px; --gutter: 40px;
+  --z-raised: 10; --z-header: 30; --z-toast: 500; --z-tooltip: 600;
 
-  /* The template's light theme with its white swapped for black and its blue for light green.
-     Paper: the page is pitch black; panels sit one small step above it. */
-  --color-paper: oklch(0% 0 0);
-  --color-paper-2: oklch(10% 0.018 150);
-  --color-paper-3: oklch(15% 0.03 150);
+  /* The sky, sampled from the two clips, for the parts of each scene the video does not cover. */
+  --color-sky: #3064b1;
+  --color-sky-night: #0246af;
+  --color-on-sky: #ffffff;
+  --color-on-sky-2: rgb(255 255 255 / 0.9);
+  --color-on-sky-3: rgb(255 255 255 / 0.72);
+  --color-glass: rgb(255 255 255 / 0.14);
+  --color-glass-hover: rgb(255 255 255 / 0.22);
+  --color-glass-line: rgb(255 255 255 / 0.34);
+  --color-shade: rgb(10 20 60 / 0.28);
 
-  /* Ink: in the template the blue is also the text colour, so here the text is light green. */
-  --color-ink: oklch(92% 0.1 150);
-  --color-ink-2: oklch(84% 0.1 150);
-  --color-muted: oklch(70% 0.08 150);
+  /* The sheet: white paper, cool grey ink. */
+  --color-paper: #ffffff;
+  --color-paper-2: #f4f6fb;
+  --color-paper-3: #e9edf7;
+  --color-ink: #111827;
+  --color-ink-2: #374151;
+  --color-muted: #6b7280;
+  --color-rule: #e5e7eb;
+  --color-rule-strong: #cfd5e2;
 
-  /* Graph paper lines, at the template's strengths (0.14 and 0.42). */
-  --color-rule: oklch(88% 0.14 150 / 0.14);
-  --color-rule-strong: oklch(88% 0.14 150 / 0.42);
-  --color-grid-minor: oklch(88% 0.14 150 / 0.1);
-  --color-grid-major: oklch(88% 0.14 150 / 0.2);
+  /* The one accent, from the references' blue squares. */
+  --color-accent: #1d4ed8;
+  --color-accent-hover: #1a43bd;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e8eefd;
+  --color-focus: #1d4ed8;
 
-  /* The one signal: the same light green, solid. */
-  --color-accent: oklch(88% 0.17 150);
-  --color-accent-ink: oklch(0% 0 0);
-  --color-accent-soft: oklch(88% 0.17 150 / 0.12);
-  --color-focus: oklch(94% 0.12 150);
+  --color-error: #b42318;
+  --color-error-soft: #fdecea;
 
-  --color-error: oklch(72% 0.16 27);
-  --color-error-soft: oklch(72% 0.16 27 / 0.12);
-  --color-success: var(--color-accent);
-
-  --font-display: "Source Serif 4", Georgia, ui-serif, serif;
-  --font-body: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --font-outlier: var(--font-body);
-  --weight-light: 300;
+  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-body: "Inter", Helvetica, Arial, system-ui, sans-serif;
+  --weight-light: 400;
   --weight-regular: 400;
+  --weight-medium: 500;
 
-  --radius-card: 2px; --radius-control: 2px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
-  --tracking-display: -0.02em;
-  --grid-cell: 32px;
-  --grid-minor: 16px;
-  --grid-major: 80px;
+  --radius-small: 8px; --radius-control: 12px; --radius-card: 16px; --radius-sheet: 24px; --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: 0 10px 15px -3px rgb(17 24 39 / 0.1), 0 4px 6px -4px rgb(17 24 39 / 0.1);
+  --shadow-sheet: 0 24px 48px -16px rgb(10 20 60 / 0.35);
+  --tracking-display: -0.01em;
 }

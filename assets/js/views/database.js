@@ -99,8 +99,8 @@ export function renderDatabase(root, { rerender }) {
   root.innerHTML = `
     <div class="view-head">
       <div>
-        <h1>Database</h1>
-        <p>Hackathons run or backed by companies and names people know. Open a row for the details.</p>
+        <h2>All hackathons</h2>
+        <p>Open a row to see who backs it, why it made the cut and the pages it was checked against.</p>
       </div>
       <p class="count num" aria-live="polite">${rows.length} of ${everything.length} shown</p>
     </div>

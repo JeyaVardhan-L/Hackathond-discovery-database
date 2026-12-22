@@ -1,4 +1,4 @@
-/* The pass card, its list, and the calendar on blueprint paper. */
+/* The pass as a blue ticket, its list, and the calendar of what is on it. */
 
 /* ---- pass ---- */
 
@@ -9,28 +9,44 @@
   align-items: start;
 }
 
+/* A ticket: royal blue, two notches where it would tear, a perforation between the code and the facts. */
 .pass-card {
+  --notch: 12px;
+  --tear: 132px;
   position: sticky;
-  top: 88px;
+  top: var(--space-lg);
   padding: var(--space-lg);
-  border: var(--rule-hair) solid var(--color-accent);
   border-radius: var(--radius-card);
-  background-color: var(--color-paper-2);
-  color: var(--color-ink);
-  background-image:
-    linear-gradient(var(--color-rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-card);
+  -webkit-mask: radial-gradient(circle var(--notch) at 0 var(--tear), transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle var(--notch) at 100% var(--tear), transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle var(--notch) at 0 var(--tear), transparent 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--notch) at 100% var(--tear), transparent 98%, #000) right / 51% 100% no-repeat;
 }
+.pass-card .muted, .pass-card .cell-note, .pass-note { color: rgb(255 255 255 / 0.75); }
 .pass-code {
+  height: calc(var(--tear) - 2 * var(--space-lg) - 22px);
   margin: var(--space-2xs) 0 var(--space-lg);
-  font-size: var(--text-xl);
-  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1;
   overflow-wrap: anywhere;
 }
-.pass-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin: 0 0 var(--space-lg); }
-.pass-facts dt { color: var(--color-muted); font-size: var(--text-xs); }
-.pass-facts dd { margin: 0; }
+.pass-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+  margin: 0 0 var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1.5px dashed rgb(255 255 255 / 0.45);
+}
+.pass-facts dt { color: rgb(255 255 255 / 0.75); font-size: var(--text-xs); }
+.pass-facts dd { margin: 0; font-weight: var(--weight-medium); }
+.pass-card .button-quiet { background: var(--color-paper); color: var(--color-ink); box-shadow: none; }
+.pass-card .button-quiet:hover { background: var(--color-paper-2); }
+.pass-actions:has(input:focus-visible) label, .pass-card :focus-visible { outline-color: var(--color-paper); }
 .pass-next { grid-column: 1 / -1; }
 .pass-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .pass-actions:has(input:focus-visible) label { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -40,7 +56,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: var(--rule-hair) solid var(--color-rule-strong);
+  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-card);
 }
 .entry {
@@ -53,6 +69,7 @@
 }
 .entry:last-child { border-bottom: 0; }
 .entry.is-ended { opacity: 0.6; }
+.entry h3 { font-size: 22px; }
 .entry h3 a { text-decoration: none; }
 .entry h3 a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
 .entry-main p { font-size: var(--text-xs); margin-top: var(--space-2xs); }
@@ -78,7 +95,7 @@
   gap: var(--space-sm);
   margin-bottom: var(--space-sm);
 }
-.cal-bar h2 { font-size: var(--text-2xl); }
+.cal-bar h2 { font-size: var(--text-3xl); }
 .cal-nav { display: flex; gap: var(--space-2xs); }
 
 .legend {
@@ -93,7 +110,7 @@
 }
 .legend li { display: flex; align-items: center; gap: var(--space-xs); }
 .legend .chip { margin: 0; }
-.legend-run { display: inline-block; width: 24px; height: 3px; background: var(--color-accent); opacity: 0.55; }
+.legend-run { display: inline-block; width: 24px; height: 4px; border-radius: 2px; background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent); }
 
 .weekdays, .grid {
   display: grid;
@@ -102,25 +119,23 @@
 .weekdays span { padding: 0 var(--space-xs) var(--space-2xs); color: var(--color-muted); font-size: var(--text-xs); }
 
 .grid {
-  border-top: var(--rule-hair) solid var(--color-rule-strong);
-  border-left: var(--rule-hair) solid var(--color-rule-strong);
+  overflow: hidden;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
 }
 .day {
   position: relative;
   min-height: 112px;
   padding: var(--space-xs);
-  border-right: var(--rule-hair) solid var(--color-rule-strong);
-  border-bottom: var(--rule-hair) solid var(--color-rule-strong);
-  background-image:
-    linear-gradient(var(--color-rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
-  background-size: 16px 16px;
+  border-right: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
   min-width: 0;
 }
-.day.is-outside { background-image: none; background-color: var(--color-paper-2); }
+.day:nth-child(7n) { border-right: 0; }
+.day.is-outside { background-color: var(--color-paper-2); }
 .day.is-past .day-num { color: var(--color-muted); }
 .day.is-running::after {
   content: "";
@@ -128,24 +143,26 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 3px;
+  height: 4px;
   background: var(--color-accent);
-  opacity: 0.55;
+  opacity: 0.35;
 }
 .day-num { font-size: var(--text-xs); color: var(--color-ink-2); }
 .day.is-today .day-num {
   align-self: flex-start;
+  min-width: 22px;
   padding: 0 var(--space-2xs);
   background: var(--color-accent);
   color: var(--color-accent-ink);
-  border-radius: var(--radius-control);
+  border-radius: 6px;
+  text-align: center;
 }
 
 .chip {
   display: block;
-  padding: 1px var(--space-2xs);
+  padding: 1px var(--space-xs);
   border: var(--rule-hair) solid var(--color-accent);
-  border-radius: var(--radius-control);
+  border-radius: 6px;
   font-size: var(--text-xs);
   line-height: 1.5;
   white-space: nowrap;
@@ -155,15 +172,15 @@
   color: var(--color-ink);
 }
 .chip-deadline { background: var(--color-accent); color: var(--color-accent-ink); }
-.chip-start { border-style: solid; }
+.chip-start { background: var(--color-accent-soft); color: var(--color-accent); }
 .chip-end { border-style: dashed; color: var(--color-ink-2); }
 
 .agenda {
   padding: var(--space-lg);
-  border: var(--rule-hair) solid var(--color-rule-strong);
   border-radius: var(--radius-card);
+  background: var(--color-paper-2);
 }
-.agenda h2 { font-size: var(--text-xl); margin-bottom: var(--space-md); }
+.agenda h2 { font-size: var(--text-2xl); margin-bottom: var(--space-md); }
 .agenda ol { margin: 0; padding: 0; list-style: none; }
 .agenda li {
   display: grid;
