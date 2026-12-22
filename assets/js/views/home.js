@@ -89,15 +89,21 @@ export function renderHome(root, { rerender }) {
 
   animateHome(root);
 
-  // Three rows that slide past each other as the page scrolls.
+  // Three rows that drift past each other. Each holds its names twice so the loop has no seam.
   loadBrands().then((b) => {
     const rows = root.querySelector("[data-names]");
     if (!rows || !b?.flagship) return;
     const size = Math.ceil(b.flagship.length / 3);
     rows.innerHTML = [0, 1, 2]
-      .map((i) => `<ul class="name-row">${b.flagship.slice(i * size, (i + 1) * size).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`)
+      .map((i) => {
+        const names = b.flagship.slice(i * size, (i + 1) * size).map(esc);
+        const once = names.map((n) => `<li>${n}</li>`).join("");
+        const again = names.map((n) => `<li aria-hidden="true">${n}</li>`).join("");
+        return `<ul class="name-row">${once}${again}</ul>`;
+      })
       .join("");
-    dispatchEvent(new Event("scroll"));
+    // The same slow speed for every row, however long it is: 30px a second.
+    for (const row of rows.children) row.style.setProperty("--drift", `${row.scrollWidth / 2 / 30}s`);
   });
 
   root.onchange = null;

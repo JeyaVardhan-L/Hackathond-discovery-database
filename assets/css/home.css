@@ -14,13 +14,19 @@
 .home-names .button { margin-top: var(--space-md); }
 .home-names p + p { font-size: var(--text-xs); }
 
-/* The names: rows that slide with the scroll. Without motion they simply wrap. */
+/* The names: rows that drift slowly. Without motion they simply wrap. */
 .name-rows { display: grid; gap: var(--space-xs); margin-top: var(--space-lg); overflow: hidden; }
-.name-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
-.name-row li { padding: var(--space-xs) var(--space-md); border-radius: 999px; background: var(--color-paper-2); font-size: var(--text-lg); white-space: nowrap; }
+.name-row { display: flex; flex-wrap: wrap; row-gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
+.name-row li[aria-hidden] { display: none; }
+.name-row li { margin-right: var(--space-xs); padding: var(--space-xs) var(--space-md); border-radius: 999px; background: var(--color-paper-2); font-size: var(--text-lg); white-space: nowrap; }
 .name-row:nth-child(2) li { background: var(--color-accent-soft); color: var(--color-accent-text); }
 .motion .name-rows { -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
-.motion .name-row { flex-wrap: nowrap; width: 100%; }
+.motion .name-row { flex-wrap: nowrap; width: max-content; animation: drift var(--drift, 120s) linear infinite; }
+.motion .name-row li[aria-hidden] { display: block; }
+.motion .name-row:nth-child(2) { animation-direction: reverse; }
+/* Hold a finger or the pointer on a row to stop it and read. */
+.motion .name-row:hover, .motion .name-row:active { animation-play-state: paused; }
+@keyframes drift { to { translate: -50% 0; } }
 
 /* A record on each source, and a bar for its share of what is open. */
 .source-disc { width: 56px; height: 56px; margin-bottom: var(--space-xs); }

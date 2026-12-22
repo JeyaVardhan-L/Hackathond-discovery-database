@@ -1,5 +1,5 @@
-// Movement for the home sections. Everything is tied to arriving at a section or to scrolling,
-// nothing loops, and none of it runs for people who ask for reduced motion.
+// Movement for the home sections, on arriving at one or while scrolling. The name rows drift
+// by themselves in CSS. None of it runs for people who ask for reduced motion.
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seen = new Set(); // sections already played, so saving a card does not replay them
@@ -28,14 +28,6 @@ function onScroll() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
-    const rows = document.querySelector("[data-names]");
-    if (rows) {
-      const p = progress(rows, 1, 0);
-      [...rows.children].forEach((row, i) => {
-        const range = Math.min(720, row.scrollWidth - rows.clientWidth);
-        row.style.translate = `${-Math.max(0, range) * (i % 2 ? 1 - p : p)}px 0`;
-      });
-    }
     const how = document.querySelector(".how");
     if (how) {
       // The line has to be able to finish even when this is the last thing before the footer.
