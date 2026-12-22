@@ -577,36 +577,6 @@
       "id": "santa-2026-the-elf-calculator-2027"
     },
     {
-      "title": "5-Day AI Evaluation Intensive Course with Google",
-      "url": "https://www.kaggle.com/competitions/5-day-ai-evaluation-intensive-course-with-google",
-      "organizer": "Google",
-      "backers": [
-        "Google"
-      ],
-      "tier": "flagship",
-      "tier_reason": "Google on Kaggle, matched Google; no cash prize listed",
-      "platform": "Kaggle",
-      "mode": "online",
-      "location": "Online",
-      "registration_deadline": "2027-01-29",
-      "start_date": "2026-12-07",
-      "end_date": "2027-01-29",
-      "prize": null,
-      "themes": [
-        "learn",
-        "evaluation"
-      ],
-      "eligibility": null,
-      "team_size": null,
-      "summary": "January 25 – 29, 2027",
-      "sources": [
-        "https://www.kaggle.com/competitions/5-day-ai-evaluation-intensive-course-with-google"
-      ],
-      "checked_at": "2026-12-22",
-      "added_by": "scraper:kaggle",
-      "id": "5-day-ai-evaluation-intensive-course-with-google-2027"
-    },
-    {
       "title": "QHacks",
       "url": "https://qhacks.io",
       "organizer": "QHacks",

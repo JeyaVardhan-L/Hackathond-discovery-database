@@ -6,12 +6,16 @@ const LIST = "https://www.kaggle.com/api/v1/competitions/list";
 const KEEP = new Set(["featured", "research", "analytics"]);
 const day = (s) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
 
-function prize(reward) {
-  const text = String(reward || "");
-  const amount = Number(text.replace(/[^\d.]/g, ""));
-  if (!amount || !/[$€£]/.test(text)) return null;
-  const currency = text.includes("€") ? "EUR" : text.includes("£") ? "GBP" : "USD";
-  return { amount, currency, text: `${text} in prizes` };
+// Rewards arrive as "50,000 Usd" or "$50,000"; "Knowledge", "Swag" and "Kudos" are not cash.
+export function prize(reward) {
+  const text = String(reward || "").trim();
+  const m = /^([$€£])\s?([\d,]+)$/.exec(text) || /^([\d,]+)\s?(usd|eur|gbp)$/i.exec(text);
+  if (!m) return null;
+  const symbol = /^[$€£]$/.test(m[1]);
+  const amount = Number((symbol ? m[2] : m[1]).replace(/,/g, ""));
+  if (!amount) return null;
+  const currency = symbol ? { $: "USD", "€": "EUR", "£": "GBP" }[m[1]] : m[2].toUpperCase();
+  return { amount, currency, text: `${currency} ${amount.toLocaleString("en-US")} in prizes` };
 }
 
 export async function fetchKaggle({ fetchJson, env = process.env, maxPages = 3 }) {
@@ -25,6 +29,7 @@ export async function fetchKaggle({ fetchJson, env = process.env, maxPages = 3 }
     if (!Array.isArray(list) || !list.length) break;
     for (const c of list) {
       if (!KEEP.has(String(c.category || "").toLowerCase())) continue;
+      if (/\bcourse\b/i.test(c.title)) continue; // Kaggle also lists its courses here.
       const url = c.url?.startsWith("http") ? c.url : `https://www.kaggle.com/competitions/${c.ref}`;
       out.push({
         title: c.title,
@@ -33,7 +38,7 @@ export async function fetchKaggle({ fetchJson, env = process.env, maxPages = 3 }
         platform: "Kaggle",
         mode: "online",
         location: "Online",
-        registration_deadline: day(c.deadline),
+        registration_deadline: day(c.newEntrantDeadline) || day(c.deadline),
         start_date: day(c.enabledDate),
         end_date: day(c.deadline),
         prize: prize(c.reward),
