@@ -4,6 +4,9 @@ A hackathon list that only keeps events run or backed by companies, universities
 
 **[Open the site](https://jeyavardhan-l.github.io/Hackathond-discovery-database/)**
 
+[![Checks](https://github.com/JeyaVardhan-L/Hackathond-discovery-database/actions/workflows/check.yml/badge.svg)](https://github.com/JeyaVardhan-L/Hackathond-discovery-database/actions/workflows/check.yml)
+[![Refresh hackathons](https://github.com/JeyaVardhan-L/Hackathond-discovery-database/actions/workflows/scrape.yml/badge.svg)](https://github.com/JeyaVardhan-L/Hackathond-discovery-database/actions/workflows/scrape.yml)
+
 ![HackHub home page with a vinyl record on a mossy stump under a blue sky](docs/home-light.png)
 
 | Dark theme | Phone |
@@ -19,7 +22,7 @@ A hackathon list that only keeps events run or backed by companies, universities
 - Saves hackathons to a pass, with a code and a file you can move to another device.
 - Draws saved hackathons on a month calendar, with a list of what is coming up.
 - Imports a JSON file written by an AI assistant from your own links and screenshots.
-- Refreshes itself every six hours from Devpost, Unstop, Devfolio, MLH and Kaggle.
+- Refreshes itself every six hours from Devpost, Unstop, Devfolio, MLH, Kaggle, Zindi and ETHGlobal.
 - Shows what closes next, where listings come from and what gets in, below the home screen.
 - Works on phones, including ones set to "Desktop site", and has a dark theme.
 
@@ -36,6 +39,8 @@ A GitHub Action reads the open listings on each platform and keeps the ones whos
 | Devfolio | The search API its site uses | Rarely has a listing that passes the filter |
 | MLH | The event data in its season page | Only well-known events are kept |
 | Kaggle | The public API | Needs a `KAGGLE_API_TOKEN` repo secret |
+| Zindi | The public competitions API | Only challenges whose title names a sponsor on the list |
+| ETHGlobal | The event data in its events page | Blockchain hackathons |
 
 To turn Kaggle on, create a token on Kaggle under Settings, API Tokens. Add it to the repo under Settings, Secrets and variables, Actions, with the name `KAGGLE_API_TOKEN`.
 
@@ -46,6 +51,8 @@ To turn Kaggle on, create a token on Kaggle under Settings, API Tokens. Add it t
 3. Drop the JSON file it returns on the Import page, check the rows and add them.
 
 Imports stay in your browser. To publish them, press **Download the database** on the Import page, replace `data/hackathons.json` with the file and commit it. The scrapers never overwrite an imported entry.
+
+If a source errors or returns nothing, the run keeps what the others found and then fails, so GitHub tells you.
 
 ## Run it locally
 
@@ -63,6 +70,12 @@ To preview what the scrapers would change, with Node 22 or newer:
 node scripts/scrape.mjs --dry-run
 ```
 
+To run the tests:
+
+```
+node --test tests/*.test.mjs
+```
+
 ## Layout
 
 ```
@@ -75,6 +88,7 @@ assets/media/           the record loop and its still frames
 data/hackathons.json    the database
 data/brands.json        who counts as a backer
 scripts/                the scraper, its sources and the brand filter
+tests/                  dates, prizes, the brand filter and the data file
 instruction.md          the brief for the AI assistant
 ```
 
@@ -87,6 +101,9 @@ Plain HTML, CSS and JavaScript, hosted on GitHub Pages.
 - Scraped listings carry only what the platform publishes, so some have no prize or closing date.
 - The filter matches names, so it can let in or miss an event. Check the official page before you enter.
 - DoraHacks is left out, because its API asks automated requests to prove they are human.
+- HackerEarth is left out, because its event feed does not say who runs each event.
+- A scraped hackathon that gets cancelled stays listed until its end date passes.
+- The footer video and the font load from other people's servers, so either can disappear.
 
 ## Next
 
