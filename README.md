@@ -51,5 +51,5 @@ then open http://localhost:8000. Opening `index.html` straight from disk won't l
 
 - Accounts. The pass is per browser for now; its code is meant to carry over once logins exist.
 - DoraHacks. Its API answers automated requests with a human check, so it is left out.
-- Kaggle runs only once KAGGLE_USERNAME and KAGGLE_KEY are added as repo secrets (a free Kaggle account has them under Settings, API).
+- Kaggle runs only once a `KAGGLE_API_TOKEN` repo secret exists. Make the token on Kaggle under Settings, API Tokens, then add it in the repo under Settings, Secrets and variables, Actions.
 - Deadline alerts by email or Telegram.

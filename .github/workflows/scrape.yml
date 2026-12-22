@@ -27,7 +27,8 @@ jobs:
       - name: Pull from the platforms
         run: node scripts/scrape.mjs
         env:
-          # Optional. Add these as repo secrets to include Kaggle; without them it is skipped.
+          # Optional. Add KAGGLE_API_TOKEN as a repo secret to include Kaggle; without it Kaggle is skipped.
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
 

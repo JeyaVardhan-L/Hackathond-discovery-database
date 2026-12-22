@@ -1,5 +1,6 @@
-// Kaggle: its public API, which needs a free account key.
-// Set KAGGLE_USERNAME and KAGGLE_KEY (repo secrets in the Action); without them this source is skipped.
+// Kaggle: its public API, which needs a free account token.
+// Set KAGGLE_API_TOKEN (the KGAT_ token from Settings, API Tokens) as a repo secret.
+// The older KAGGLE_USERNAME and KAGGLE_KEY pair from kaggle.json also works. With neither, this source is skipped.
 
 const LIST = "https://www.kaggle.com/api/v1/competitions/list";
 const KEEP = new Set(["featured", "research", "analytics"]);
@@ -14,8 +15,10 @@ function prize(reward) {
 }
 
 export async function fetchKaggle({ fetchJson, env = process.env, maxPages = 3 }) {
-  if (!env.KAGGLE_USERNAME || !env.KAGGLE_KEY) return null; // not set up: skip quietly
-  const auth = `Basic ${Buffer.from(`${env.KAGGLE_USERNAME}:${env.KAGGLE_KEY}`).toString("base64")}`;
+  let auth;
+  if (env.KAGGLE_API_TOKEN) auth = `Bearer ${env.KAGGLE_API_TOKEN.trim()}`;
+  else if (env.KAGGLE_USERNAME && env.KAGGLE_KEY) auth = `Basic ${Buffer.from(`${env.KAGGLE_USERNAME}:${env.KAGGLE_KEY}`).toString("base64")}`;
+  else return null; // not set up: skip quietly
   const out = [];
   for (let page = 1; page <= maxPages; page++) {
     const list = await fetchJson(`${LIST}?sortBy=latestDeadline&page=${page}`, { authorization: auth });
