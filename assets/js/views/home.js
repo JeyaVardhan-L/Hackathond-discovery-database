@@ -4,6 +4,7 @@ import * as store from "../store.js";
 import * as pass from "../pass.js";
 import { esc, toast } from "../dom.js";
 import { sleeve, showDetails } from "./database.js";
+import { animateHome } from "../motion.js";
 
 const SOURCES = [
   ["Devpost", "https://devpost.com/hackathons", "Open challenges from its listing page"],
@@ -27,6 +28,7 @@ export function renderHome(root, { rerender }) {
   const due = (h) => h.registration_deadline || h.end_date;
   const soon = open.filter((h) => due(h) && due(h) >= now).sort((a, b) => due(a).localeCompare(due(b))).slice(0, 4);
   const count = (name) => open.filter((h) => h.platform === name).length;
+  const most = Math.max(1, ...SOURCES.map(([name]) => count(name)));
 
   root.innerHTML = `
     ${soon.length ? `
@@ -48,21 +50,23 @@ export function renderHome(root, { rerender }) {
       <ul class="source-grid">
         ${SOURCES.map(([name, url, note]) => `
           <li><a href="${url}" target="_blank" rel="noopener noreferrer">
+            <span class="hk-disc source-disc" aria-hidden="true"><b>${name[0]}</b></span>
             <span class="source-name">${name}</span>
             <span class="source-note">${note}</span>
-            <span class="source-count num">${count(name) ? `${count(name)} open now` : "None open now"}</span>
+            <span class="source-count num">${count(name) ? `<span data-count="${count(name)}">${count(name)}</span> open now` : "None open now"}</span>
+            <span class="source-bar" aria-hidden="true"><i style="--share:${count(name) / most}"></i></span>
           </a></li>`).join("")}
       </ul>
     </section>
 
-    <section class="home-part home-split" aria-labelledby="rule-title">
+    <section class="home-part home-names" aria-labelledby="rule-title">
       <div>
         <h2 id="rule-title">What gets listed</h2>
         <p>Only hackathons run or backed by a company, university or event people recognise. Small college fests are left out.</p>
         <p class="muted">The names below are what the filter looks for. They are not partners of this site.</p>
         <a class="button button-quiet" href="data/brands.json">Full list of names</a>
       </div>
-      <ul class="name-wall" data-names></ul>
+      <div class="name-rows" data-names></div>
     </section>
 
     <section class="home-part" aria-labelledby="add-title">
@@ -83,12 +87,17 @@ export function renderHome(root, { rerender }) {
       </div>
     </section>`;
 
+  animateHome(root);
+
+  // Three rows that slide past each other as the page scrolls.
   loadBrands().then((b) => {
-    const wall = root.querySelector("[data-names]");
-    if (!wall || !b?.flagship) return;
-    const shown = b.flagship.slice(0, 24);
-    const rest = b.flagship.length - shown.length;
-    wall.innerHTML = shown.map((n) => `<li>${esc(n)}</li>`).join("") + (rest > 0 ? `<li class="muted num">${rest} more</li>` : "");
+    const rows = root.querySelector("[data-names]");
+    if (!rows || !b?.flagship) return;
+    const size = Math.ceil(b.flagship.length / 3);
+    rows.innerHTML = [0, 1, 2]
+      .map((i) => `<ul class="name-row">${b.flagship.slice(i * size, (i + 1) * size).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`)
+      .join("");
+    dispatchEvent(new Event("scroll"));
   });
 
   root.onchange = null;
