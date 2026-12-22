@@ -44,8 +44,9 @@ body[data-route="database"] .scene { height: 100vh; height: 100svh; min-height: 
   max-width: none;
   object-fit: cover;
   object-position: 50% 50%;
-  /* Slightly larger than the frame, as in the reference, so no edge of the clip ever shows. */
-  transform: scale(1.08);
+  /* Grown from the top edge, so the sky stays put and the record sits lower, clear of the text. */
+  transform: scale(1.22);
+  transform-origin: 50% 0;
 }
 .scene-canvas { display: none; }
 .scene[data-mirror="true"] .scene-clip { display: none; }
@@ -199,10 +200,8 @@ body:not([data-route="database"]) .next-card { display: none; }
   margin: 0 var(--space-md);
   padding: var(--space-xs);
   border-radius: var(--radius-card);
-  background: rgb(10 20 60 / 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: inset 0 0 0 1px var(--color-glass-line);
+  background: var(--color-sky);
+  box-shadow: var(--shadow-sheet), inset 0 0 0 1px var(--color-glass-line);
 }
 .menu a {
   display: block;
@@ -247,7 +246,7 @@ body:not([data-route="database"]) .next-card { display: none; }
   position: absolute;
   z-index: var(--z-raised);
   right: var(--space-xl);
-  bottom: 136px;
+  bottom: 160px;
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
@@ -334,24 +333,27 @@ body[data-route="database"] .sheet { margin-top: -120px; }
 .site-foot {
   position: relative;
   overflow: hidden;
-  min-height: 640px;
-  height: 92vh;
-  height: 92svh;
-  background: var(--color-sky-day);
+  min-height: 560px;
+  height: 84vh;
+  height: 84svh;
+  margin-top: calc(-1 * var(--space-2xl));
   color: var(--color-on-sky);
 }
-.foot-poster, .foot-clip { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 100%; }
+/* No edge between the page and the footer: the scene fades in out of the same sky. */
+.foot-poster, .foot-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 60%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 60%);
+}
 .foot-clip { opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
 .foot-clip[data-ready="true"] { opacity: 1; }
-.site-foot::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
-  height: 45%;
-  background: linear-gradient(to bottom, var(--color-sky), transparent);
-  pointer-events: none;
-}
+
 .foot-grid {
   position: relative;
   z-index: 2;
@@ -360,13 +362,13 @@ body[data-route="database"] .sheet { margin-top: -120px; }
   gap: var(--space-xl);
   max-width: var(--container);
   margin-inline: auto;
-  padding: var(--space-2xl) var(--gutter) 0;
+  padding: calc(var(--space-2xl) + var(--space-xl)) var(--gutter) 0;
 }
-.foot-mark { font-family: var(--font-display); font-size: 48px; line-height: 1; letter-spacing: var(--tracking-display); margin-bottom: var(--space-lg); }
+.foot-mark { font-family: var(--font-display); font-size: 32px; line-height: 1; letter-spacing: var(--tracking-display); margin-bottom: var(--space-lg); }
 .foot-brand p:not(.foot-mark) { max-width: 300px; font-size: var(--text-md); color: var(--color-on-sky-2); }
 .foot-brand small { display: block; max-width: 300px; margin-top: var(--space-lg); font-size: var(--text-xs); color: var(--color-on-sky-3); }
-.foot-col h2 { font-size: 24px; letter-spacing: var(--tracking-display); margin-bottom: var(--space-lg); }
-.foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.foot-col h2 { font-size: var(--text-sm); color: var(--color-on-sky-3); margin-bottom: var(--space-sm); }
+.foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
 .foot-col a {
   font-size: var(--text-md);
   color: var(--color-on-sky-2);
@@ -482,9 +484,10 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
 
 .toast {
   position: fixed;
-  right: var(--space-lg);
+  left: 50%;
   bottom: var(--space-lg);
   z-index: var(--z-toast);
+  translate: -50% 0;
   display: flex;
   align-items: center;
   max-width: 360px;
@@ -532,13 +535,11 @@ input::placeholder, textarea::placeholder { color: var(--color-muted); }
   .view-head h1 { font-size: 36px; }
 
   /* The computer sits at the bottom, wider than the screen so it reads at phone size; plain sky above. */
-  .site-foot { height: auto; min-height: 100svh; padding-bottom: calc(170vw * 9 / 16 * 0.85); }
+  .site-foot { height: auto; min-height: 0; margin-top: calc(-1 * var(--space-xl)); padding-bottom: calc(170vw * 9 / 16 * 0.8); }
   .foot-poster, .foot-clip { top: auto; bottom: 0; left: -35%; width: 170%; height: auto; aspect-ratio: 16 / 9; }
-  .site-foot::before { height: 100%; background: linear-gradient(to bottom, var(--color-sky) 0, var(--color-sky-day) 55%, transparent 78%); }
   .foot-grid { grid-template-columns: 1fr 1fr; gap: var(--space-lg); padding-top: var(--space-xl); }
   .foot-brand { grid-column: 1 / -1; }
-  .foot-mark { font-size: 40px; margin-bottom: var(--space-md); }
-  .foot-col h2 { font-size: 24px; margin-bottom: var(--space-sm); }
+  .foot-mark { font-size: 28px; margin-bottom: var(--space-sm); }
 }
 
 @media (max-width: 30rem) {

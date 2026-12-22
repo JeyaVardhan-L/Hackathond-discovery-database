@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HackHub</title>
-  <meta name="description" content="Hackathons run or backed by companies and well-known brands. Save the ones you want to enter and see their dates on a calendar.">
+  <meta name="description" content="Hackathons from companies and brands, in one place. Save the ones you like and keep track of their dates.">
   <meta name="theme-color" content="#0050c4">
   <script>
     // Pick the theme before the first paint so the page never flashes the wrong one.
@@ -34,7 +34,7 @@
     <header class="site-head">
       <div class="head-bar">
         <a class="brand" href="#/database" aria-label="HackHub, the database">
-          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7.5" y="6.5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
           <span>HackHub</span>
         </a>
         <nav class="tabs" aria-label="Sections">
@@ -68,12 +68,12 @@
     </header>
 
     <div class="hero" data-hero>
-      <p class="badge">Updated from Devpost and Unstop every six hours</p>
-      <h1 id="hero-title">Hackathons backed by companies you know</h1>
-      <p class="hero-sub">Each listing names the company behind it and links to the official page. Save the ones you want to enter and their deadlines go on your calendar.</p>
+      <p class="badge">Updated every six hours</p>
+      <h1 id="hero-title">Find hackathons worth entering</h1>
+      <p class="hero-sub">Hackathons from companies and brands, in one place. Save the ones you like and keep track of the dates.</p>
       <div class="hero-actions">
-        <a class="button-light" href="#/database" data-scroll-to="main">See the hackathons</a>
-        <a class="button-glass" href="#/import">Add from a file</a>
+        <a class="button-light" href="#/database" data-scroll-to="main">Browse hackathons</a>
+        <a class="button-glass" href="#/import">Import a file</a>
       </div>
     </div>
 
@@ -112,8 +112,8 @@
     <div class="foot-grid">
       <div class="foot-brand">
         <p class="foot-mark">HackHub</p>
-        <p>Hackathons backed by companies and well-known brands, with the backer named on every listing.</p>
-        <small>Your pass and your imports are saved in this browser only. To keep imports for good, download the database and commit it to the repo.</small>
+        <p>Hackathons from companies and brands, in one place.</p>
+        <small>Your saves stay in this browser.</small>
       </div>
       <nav class="foot-col" aria-label="Pages">
         <h2>Pages</h2>
@@ -128,15 +128,15 @@
         <h2>Files</h2>
         <ul>
           <li><a href="instruction.md" download="instruction.md">instruction.md</a></li>
-          <li><a href="data/hackathons.json">All hackathons as JSON</a></li>
-          <li><a href="data/brands.json">The brand list</a></li>
+          <li><a href="data/hackathons.json">Data</a></li>
+          <li><a href="data/brands.json">Brand list</a></li>
         </ul>
       </nav>
       <nav class="foot-col" aria-label="Project">
         <h2>Project</h2>
         <ul>
-          <li><a href="https://github.com/JeyaVardhan-L/Hackathond-discovery-database">Code on GitHub</a></li>
-          <li><a href="https://github.com/JeyaVardhan-L/Hackathond-discovery-database/actions">Scraper runs</a></li>
+          <li><a href="https://github.com/JeyaVardhan-L/Hackathond-discovery-database">GitHub</a></li>
+          <li><a href="https://github.com/JeyaVardhan-L/Hackathond-discovery-database/actions">Updates</a></li>
         </ul>
       </nav>
     </div>

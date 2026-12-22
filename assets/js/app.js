@@ -37,7 +37,7 @@ function markTab(route) {
     if (r === route) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  document.title = route === "database" ? "HackHub: hackathons backed by companies you know" : `${titles[route]} – HackHub`;
+  document.title = route === "database" ? "HackHub: find hackathons worth entering" : `${titles[route]} – HackHub`;
 }
 
 // The signature stub in the top bar always shows how many hackathons are on the pass.
@@ -236,7 +236,7 @@ function drawNext() {
   const filled = Math.max(4, Math.min(100, Math.round((1 - left / 30) * 100)));
   card.querySelector("[data-next-title]").textContent = `${h.organizer}: ${h.title}`;
   card.querySelector("[data-next-bar]").style.width = `${filled}%`;
-  card.querySelector("[data-next-when]").textContent = `${h.registration_deadline ? "Register by" : "Ends"} ${store.formatDate(due)}`;
+  card.querySelector("[data-next-when]").textContent = `${h.registration_deadline ? "Closes" : "Ends"} ${store.formatDate(due)}`;
   card.querySelector("[data-next-left]").textContent = left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`;
   const btn = card.querySelector("[data-next-pass]");
   btn.setAttribute("aria-pressed", String(on));
@@ -249,7 +249,7 @@ card.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-next-pass]");
   if (btn?.dataset.id) {
     const added = pass.toggle(btn.dataset.id);
-    toast(added ? "Saved to your pass and added to the calendar." : "Removed from your pass.");
+    toast(added ? "Saved to your pass." : "Removed from your pass.");
     render();
   }
 });

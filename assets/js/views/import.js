@@ -73,7 +73,7 @@ function previewTable() {
     <section class="panel" aria-labelledby="preview-title">
       <div class="panel-head">
         <div>
-          <h2 id="preview-title">Check these before adding</h2>
+          <h2 id="preview-title">Review</h2>
           <p class="muted">${esc(pending.files.join(", "))}${pending.generatedBy ? `, written by ${esc(pending.generatedBy)}` : ""}. ${rows.length} hackathon${rows.length === 1 ? "" : "s"}: ${parts.join(", ") || "none"}.</p>
         </div>
         <div class="panel-actions">
@@ -124,7 +124,7 @@ function previewTable() {
 
       ${pending.rejected.length ? `
       <details class="rejected">
-        <summary>The model skipped ${pending.rejected.length} that did not meet the brand rules</summary>
+        <summary>${pending.rejected.length} skipped</summary>
         <ul>${pending.rejected.map((r) => `<li><span>${esc(r?.title || "Untitled")}</span> <span class="muted">${esc(r?.reason || "No reason given")}</span></li>`).join("")}</ul>
       </details>` : ""}
     </section>`;
@@ -149,7 +149,7 @@ export function renderImport(root, { rerender }) {
     <div class="view-head">
       <div>
         <h1>Import</h1>
-        <p>Drop the file your LLM returned. You check every row before anything is added.</p>
+        <p>Add hackathons from a file. You review them before anything is saved.</p>
       </div>
     </div>
 
@@ -159,7 +159,7 @@ export function renderImport(root, { rerender }) {
       <div class="notice notice-error" role="alert">
         <h2>That file could not be read</h2>
         <p>${esc(pending.error)}</p>
-        <p class="muted">Ask the model to answer again with only the JSON described in instruction.md.</p>
+        <p class="muted">Ask the assistant to reply with only the JSON from instruction.md.</p>
       </div>` : ""}
 
     ${pending && !pending.error ? previewTable() : ""}
@@ -167,11 +167,11 @@ export function renderImport(root, { rerender }) {
     <div class="import-grid">
       <div class="dropzone" data-dropzone>
         <input class="visually-hidden" type="file" id="import-file" accept=".json,application/json,text/plain" multiple>
-        <p class="drop-title">Drop the .json file here</p>
-        <p class="muted">You can drop several at once.</p>
+        <p class="drop-title">Drop a file here</p>
+        <p class="muted">JSON, one or more files.</p>
         <label class="button" for="import-file">Choose a file</label>
         <details class="paste">
-          <summary>Or paste the model's answer</summary>
+          <summary>Or paste text</summary>
           <label class="visually-hidden" for="import-text">The model's answer</label>
           <textarea id="import-text" placeholder="Paste the JSON, with or without its code fence"></textarea>
           <button class="button button-quiet" type="button" data-action="read-text">Check the text</button>
@@ -181,16 +181,16 @@ export function renderImport(root, { rerender }) {
       <ol class="steps">
         <li>
           <h3>Collect</h3>
-          <p>Save screenshots, links and posts about hackathons when you see them.</p>
+          <p>Save links or screenshots of hackathons you find.</p>
         </li>
         <li>
           <h3>Ask</h3>
-          <p>Send them to Claude, ChatGPT or Gemini with instruction.md attached, and turn on web search so it can check each one.</p>
+          <p>Give them to an AI assistant along with instruction.md.</p>
           <a class="button button-quiet button-small" href="instruction.md" download="instruction.md">Get instruction.md</a>
         </li>
         <li>
-          <h3>Drop</h3>
-          <p>Drop the file it returns here, check the rows, then add them.</p>
+          <h3>Import</h3>
+          <p>Drop the file it gives back here.</p>
         </li>
       </ol>
     </div>

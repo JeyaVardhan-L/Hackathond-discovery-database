@@ -34,7 +34,7 @@ export function renderPass(root, { rerender }) {
     <div class="view-head">
       <div>
         <h1>Pass</h1>
-        <p>Hackathons you plan to enter. Their dates are on the calendar.</p>
+        <p>The hackathons you saved.</p>
       </div>
     </div>
 
@@ -52,16 +52,16 @@ export function renderPass(root, { rerender }) {
           <label class="button button-quiet button-small" for="pass-file">Load a pass file</label>
           <input class="visually-hidden" type="file" id="pass-file" accept=".json,application/json">
         </div>
-        <p class="pass-note muted">Saved in this browser. Download it to use the same pass on another device.</p>
+        <p class="pass-note muted">Saved in this browser. Download it to use on another device.</p>
       </section>
 
       <section class="pass-list" aria-labelledby="pass-list-title">
         <h2 id="pass-list-title" class="visually-hidden">On your pass</h2>
         ${!known.length && !missing.length ? `
           <div class="notice">
-            <h2>Your pass is empty</h2>
-            <p>Open the list and press Add to pass on a hackathon you want to enter.</p>
-            <div class="actions"><a class="button" href="#/database">See the hackathons</a></div>
+            <h2>Nothing saved yet</h2>
+            <p>Press Save on any hackathon to add it here.</p>
+            <div class="actions"><a class="button" href="#/database">Browse hackathons</a></div>
           </div>` : ""}
 
         ${known.length ? `<ul class="entries">${known.map(({ h }) => {
@@ -80,8 +80,8 @@ export function renderPass(root, { rerender }) {
 
         ${missing.length ? `
           <div class="notice">
-            <h2>${missing.length} saved hackathon${missing.length === 1 ? " is" : "s are"} no longer in the list</h2>
-            <p>${missing.length === 1 ? "It was" : "They were"} probably imported in another browser or taken out of the repo.</p>
+            <h2>${missing.length} saved hackathon${missing.length === 1 ? " is" : "s are"} no longer listed</h2>
+            <p>${missing.length === 1 ? "It was" : "They were"} probably removed or imported in another browser.</p>
             <div class="actions"><button class="button button-quiet" type="button" data-action="drop-missing">Remove ${missing.length === 1 ? "it" : "them"} from the pass</button></div>
           </div>` : ""}
       </section>
