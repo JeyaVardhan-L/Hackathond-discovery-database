@@ -1,6 +1,6 @@
 {
   "format": "hackhub/1",
-  "generated_at": "2026-12-22T06:18:36.429Z",
+  "generated_at": "2026-12-22T06:26:33.212Z",
   "hackathons": [
     {
       "title": "Codegeist 2026: Build with context. Ship with confidence.",
@@ -147,14 +147,18 @@
         "Google"
       ],
       "tier": "flagship",
-      "tier_reason": "Google on Kaggle, matched Google; no cash prize listed",
+      "tier_reason": "Google on Kaggle, matched Google; USD 400,000 in prizes",
       "platform": "Kaggle",
       "mode": "online",
       "location": "Online",
       "registration_deadline": "2027-01-05",
       "start_date": "2026-11-09",
       "end_date": "2027-01-05",
-      "prize": null,
+      "prize": {
+        "amount": 400000,
+        "currency": "USD",
+        "text": "USD 400,000 in prizes"
+      },
       "themes": [
         "engineering",
         "nlp",
@@ -204,6 +208,40 @@
       "checked_at": "2026-12-22",
       "added_by": "scraper:unstop",
       "id": "build-break-e-summit-27-2027"
+    },
+    {
+      "title": "Name That LLM",
+      "url": "https://www.kaggle.com/competitions/name-that-llm",
+      "organizer": "Kaggle",
+      "backers": [
+        "Kaggle"
+      ],
+      "tier": "flagship",
+      "tier_reason": "Kaggle on Kaggle, matched Kaggle; USD 50,000 in prizes",
+      "platform": "Kaggle",
+      "mode": "online",
+      "location": "Online",
+      "registration_deadline": "2027-01-06",
+      "start_date": "2026-10-14",
+      "end_date": "2027-01-14",
+      "prize": {
+        "amount": 50000,
+        "currency": "USD",
+        "text": "USD 50,000 in prizes"
+      },
+      "themes": [
+        "classification",
+        "balanced accuracy score"
+      ],
+      "eligibility": null,
+      "team_size": null,
+      "summary": "Identify the model behind the text",
+      "sources": [
+        "https://www.kaggle.com/competitions/name-that-llm"
+      ],
+      "checked_at": "2026-12-22",
+      "added_by": "scraper:kaggle",
+      "id": "name-that-llm-2027"
     },
     {
       "title": "DeltaHacks",
@@ -304,34 +342,40 @@
       "id": "cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026-2027"
     },
     {
-      "title": "Name That LLM",
-      "url": "https://www.kaggle.com/competitions/name-that-llm",
-      "organizer": "Kaggle",
+      "title": "Google Quantum AI - Verifiable Quantum Circuit Compilation",
+      "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
+      "organizer": "Google Quantum AI",
       "backers": [
-        "Kaggle"
+        "Google Quantum AI",
+        "Google"
       ],
       "tier": "flagship",
-      "tier_reason": "Kaggle on Kaggle, matched Kaggle; no cash prize listed",
+      "tier_reason": "Google Quantum AI on Kaggle, matched Google; USD 150,000 in prizes",
       "platform": "Kaggle",
       "mode": "online",
       "location": "Online",
-      "registration_deadline": "2027-01-14",
-      "start_date": "2026-10-14",
-      "end_date": "2027-01-14",
-      "prize": null,
+      "registration_deadline": "2027-01-13",
+      "start_date": "2026-10-22",
+      "end_date": "2027-01-20",
+      "prize": {
+        "amount": 150000,
+        "currency": "USD",
+        "text": "USD 150,000 in prizes"
+      },
       "themes": [
-        "classification",
-        "balanced accuracy score"
+        "physics",
+        "computer science",
+        "custom metric"
       ],
       "eligibility": null,
       "team_size": null,
-      "summary": "Identify the model behind the text",
+      "summary": "Reducing the resources required for quantum applications",
       "sources": [
-        "https://www.kaggle.com/competitions/name-that-llm"
+        "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation"
       ],
       "checked_at": "2026-12-22",
       "added_by": "scraper:kaggle",
-      "id": "name-that-llm-2027"
+      "id": "google-quantum-ai-verifiable-quantum-circuit-compilation-2027"
     },
     {
       "title": "McHacks 14",
@@ -451,36 +495,40 @@
       "id": "aws-partnerships-re-imagined-agents-and-automations-hackathon-2027"
     },
     {
-      "title": "Google Quantum AI - Verifiable Quantum Circuit Compilation",
-      "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
-      "organizer": "Google Quantum AI",
+      "title": "Santa 2026 - The Elf Calculator",
+      "url": "https://www.kaggle.com/competitions/santa-2026",
+      "organizer": "Kaggle",
       "backers": [
-        "Google Quantum AI",
-        "Google"
+        "Kaggle"
       ],
       "tier": "flagship",
-      "tier_reason": "Google Quantum AI on Kaggle, matched Google; no cash prize listed",
+      "tier_reason": "Kaggle on Kaggle, matched Kaggle; USD 50,000 in prizes",
       "platform": "Kaggle",
       "mode": "online",
       "location": "Online",
-      "registration_deadline": "2027-01-20",
-      "start_date": "2026-10-22",
-      "end_date": "2027-01-20",
-      "prize": null,
+      "registration_deadline": "2027-01-21",
+      "start_date": "2026-11-18",
+      "end_date": "2027-01-28",
+      "prize": {
+        "amount": 50000,
+        "currency": "USD",
+        "text": "USD 50,000 in prizes"
+      },
       "themes": [
-        "physics",
-        "computer science",
+        "optimization",
+        "holidays and cultural events",
+        "competition metric",
         "custom metric"
       ],
       "eligibility": null,
       "team_size": null,
-      "summary": "Reducing the resources required for quantum applications",
+      "summary": "Write arithmetic programs to build large target numbers from small starting values in the fewest steps",
       "sources": [
-        "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation"
+        "https://www.kaggle.com/competitions/santa-2026"
       ],
       "checked_at": "2026-12-22",
       "added_by": "scraper:kaggle",
-      "id": "google-quantum-ai-verifiable-quantum-circuit-compilation-2027"
+      "id": "santa-2026-the-elf-calculator-2027"
     },
     {
       "title": "Boilermake XIV",
@@ -543,38 +591,6 @@
       "checked_at": "2026-12-22",
       "added_by": "scraper:devpost",
       "id": "twilio-voice-ai-hackathon-2027"
-    },
-    {
-      "title": "Santa 2026 - The Elf Calculator",
-      "url": "https://www.kaggle.com/competitions/santa-2026",
-      "organizer": "Kaggle",
-      "backers": [
-        "Kaggle"
-      ],
-      "tier": "flagship",
-      "tier_reason": "Kaggle on Kaggle, matched Kaggle; no cash prize listed",
-      "platform": "Kaggle",
-      "mode": "online",
-      "location": "Online",
-      "registration_deadline": "2027-01-28",
-      "start_date": "2026-11-18",
-      "end_date": "2027-01-28",
-      "prize": null,
-      "themes": [
-        "optimization",
-        "holidays and cultural events",
-        "competition metric",
-        "custom metric"
-      ],
-      "eligibility": null,
-      "team_size": null,
-      "summary": "Write arithmetic programs to build large target numbers from small starting values in the fewest steps",
-      "sources": [
-        "https://www.kaggle.com/competitions/santa-2026"
-      ],
-      "checked_at": "2026-12-22",
-      "added_by": "scraper:kaggle",
-      "id": "santa-2026-the-elf-calculator-2027"
     },
     {
       "title": "QHacks",
