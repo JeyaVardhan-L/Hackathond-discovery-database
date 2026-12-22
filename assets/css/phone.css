@@ -22,24 +22,39 @@
   .hero-actions { display: grid; grid-template-columns: 1.4fr 1fr; width: 100%; max-width: 440px; margin-top: var(--space-md); gap: var(--space-xs); }
   .hero-actions > * { justify-content: center; min-height: 52px; padding-inline: var(--space-xs); font-size: 15px; }
 
+  /* The record has no frame: it runs edge to edge and its sky fades into the page,
+     behind the buttons above and the deadline card below. */
   body[data-route="home"] .scene-art {
     display: block;
     position: relative;
     flex: 1;
-    min-height: 96px;
-    margin: var(--space-md) var(--space-md) 0;
+    min-height: 120px;
+    margin: -56px 0 -16px;
     overflow: hidden;
-    border-radius: var(--radius-sheet);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 74%, transparent 95%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 74%, transparent 95%);
   }
-  .scene-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-glass-line); pointer-events: none; }
-  .scene-clip { object-position: 50% 82%; transform: scale(1.1); transform-origin: 50% 78%; }
-  :root[data-theme="dark"] .scene-clip { filter: brightness(0.7); }
+  .scene-clip { object-position: 50% 100%; transform: translateY(-14%) scale(1.2); transform-origin: 50% 50%; }
+  :root[data-theme="dark"] .scene-clip { filter: brightness(0.6); }
   .scene::after { height: 96px; }
   .hero { order: 1; }
   .scene-art { order: 2; }
-  .next-card { order: 3; position: static; width: auto; margin: var(--space-sm) var(--space-md) 0; }
+  /* The deadline card is glass, so the moss carries on behind it. */
+  .next-card { order: 3; position: relative; right: auto; width: auto; margin: 0 var(--space-md); }
+  .next-main, .next-step, .next-pass {
+    background: var(--color-glass);
+    color: var(--color-on-sky);
+    box-shadow: inset 0 0 0 1px var(--color-glass-line);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .next-times { color: var(--color-on-sky-2); }
+  .next-icon { background: var(--color-light); color: var(--color-light-ink); }
+  .next-bar { background: var(--color-glass-line); }
+  .next-bar i { background: var(--color-light); }
   .next-step, .next-pass { min-height: 44px; }
   .next-pass { width: 44px; }
+  .next-pass[aria-pressed="true"] { background: var(--color-light); color: var(--color-light-ink); }
 
   .sheet { padding: var(--space-md) var(--space-sm); }
   .view-head { margin-bottom: var(--space-sm); }
@@ -68,6 +83,7 @@
 /* A short phone has no room for the deadline card under the record. */
 @media (max-width: 52rem) and (max-height: 640px) {
   .next-card { display: none; }
+  body[data-route="home"] .scene-art { margin-bottom: 0; }
   .hero-sub { display: none; }
 }
 
