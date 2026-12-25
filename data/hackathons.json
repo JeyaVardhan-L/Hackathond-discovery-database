@@ -1,6 +1,6 @@
 {
   "format": "hackhub/1",
-  "generated_at": "2026-12-23T22:52:44.096Z",
+  "generated_at": "2026-12-25T05:53:27.283Z",
   "hackathons": [
     {
       "title": "Codegeist 2026: Build with context. Ship with confidence.",
@@ -136,7 +136,7 @@
       "sources": [
         "https://unstop.com/hackathons/innov-ai-thon-elan-nvision-2027-iit-hyderabad-1861730"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:unstop",
       "id": "innov-ai-thon-2027"
     },
@@ -152,7 +152,7 @@
       "platform": "Unstop",
       "mode": "in-person",
       "location": "Roorkee, India",
-      "registration_deadline": "2026-12-26",
+      "registration_deadline": "2026-12-27",
       "start_date": null,
       "end_date": "2027-01-31",
       "prize": {
@@ -170,7 +170,7 @@
       "sources": [
         "https://unstop.com/hackathons/dataforge-e-summit-27-e-summit27-iit-roorkee-indian-institute-of-technology-roorkee-1832285"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:unstop",
       "id": "dataforge-e-summit-27-2027"
     },
@@ -204,7 +204,7 @@
       "sources": [
         "https://unstop.com/hackathons/encode-2027-code-to-innovate-udgam27-iit-guwahati-1858368"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:unstop",
       "id": "encode-2027-code-to-innovate"
     },
@@ -240,7 +240,7 @@
       "sources": [
         "https://www.kaggle.com/competitions/physical-engineerings-last-exam"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:kaggle",
       "id": "google-agent-harness-on-physical-engineering-s-last-exam-2027"
     },
@@ -274,7 +274,7 @@
       "sources": [
         "https://unstop.com/hackathons/buildbreak-e-summit-27-e-summit27-iit-roorkee-indian-institute-of-technology-roorkee-1866770"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:unstop",
       "id": "build-break-e-summit-27-2027"
     },
@@ -308,7 +308,7 @@
       "sources": [
         "https://www.kaggle.com/competitions/name-that-llm"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:kaggle",
       "id": "name-that-llm-2027"
     },
@@ -335,7 +335,7 @@
       "sources": [
         "https://www.mlh.com/events/deltahacks-d5"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:mlh",
       "id": "deltahacks-2027"
     },
@@ -370,7 +370,7 @@
       "sources": [
         "https://cognizant-agenticweb.devpost.com/"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:devpost",
       "id": "open-agentic-web-challenge-2027"
     },
@@ -406,7 +406,7 @@
       "sources": [
         "https://cloud9.devpost.com/"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:devpost",
       "id": "cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026-2027"
     },
@@ -442,7 +442,7 @@
       "sources": [
         "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:kaggle",
       "id": "google-quantum-ai-verifiable-quantum-circuit-compilation-2027"
     },
@@ -469,7 +469,7 @@
       "sources": [
         "https://www.mlh.com/events/mchacks-14"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:mlh",
       "id": "mchacks-14-2027"
     },
@@ -496,7 +496,7 @@
       "sources": [
         "https://www.mlh.com/events/nwhacks-29"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:mlh",
       "id": "nwhacks-2027"
     },
@@ -523,7 +523,7 @@
       "sources": [
         "https://www.mlh.com/events/uofthacks-99"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:mlh",
       "id": "uofthacks-2027"
     },
@@ -559,7 +559,7 @@
       "sources": [
         "https://awspartnerautomation.devpost.com/"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:devpost",
       "id": "aws-partnerships-re-imagined-agents-and-automations-hackathon-2027"
     },
@@ -595,7 +595,7 @@
       "sources": [
         "https://www.kaggle.com/competitions/santa-2026"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:kaggle",
       "id": "santa-2026-the-elf-calculator-2027"
     },
@@ -622,7 +622,7 @@
       "sources": [
         "https://www.mlh.com/events/boilermake-xiv"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:mlh",
       "id": "boilermake-xiv-2027"
     },
@@ -657,7 +657,7 @@
       "sources": [
         "https://twilio.devpost.com/"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:devpost",
       "id": "twilio-voice-ai-hackathon-2027"
     },
@@ -686,7 +686,7 @@
       "sources": [
         "https://www.mlh.com/events/qhacks-9c-3317"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:mlh",
       "id": "qhacks-2027"
     },
@@ -718,7 +718,7 @@
       "sources": [
         "https://zindi.world/competitions/amd-global-physical-ai-safety-challenge"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:zindi",
       "id": "amd-global-physical-ai-behavioral-safety-challenge-2027"
     },
@@ -749,7 +749,7 @@
       "sources": [
         "https://business-battkefuekd.devpost.com/"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:devpost",
       "id": "business-battlefield-2027"
     },
@@ -780,7 +780,7 @@
       "sources": [
         "https://wics-hackathon.devpost.com/"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:devpost",
       "id": "wics-hackathon-2027"
     },
@@ -815,7 +815,7 @@
       "sources": [
         "https://nebiusaibuilderhackathon.devpost.com/"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:devpost",
       "id": "nebius-ai-builder-hackathon-2027"
     },
@@ -844,7 +844,7 @@
       "sources": [
         "https://ethglobal.com/events/cannes2027"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:ethglobal",
       "id": "ethglobal-cannes-2027"
     },
@@ -873,7 +873,7 @@
       "sources": [
         "https://ethglobal.com/events/newyork2027"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:ethglobal",
       "id": "ethglobal-new-york-2027"
     },
@@ -902,7 +902,7 @@
       "sources": [
         "https://ethglobal.com/events/tokyo2027"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:ethglobal",
       "id": "ethglobal-tokyo-2027"
     },
@@ -931,7 +931,7 @@
       "sources": [
         "https://ethglobal.com/events/lisbon2027"
       ],
-      "checked_at": "2026-12-23",
+      "checked_at": "2026-12-25",
       "added_by": "scraper:ethglobal",
       "id": "ethglobal-lisbon-2027"
     }
