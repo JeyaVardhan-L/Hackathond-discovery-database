@@ -1,6 +1,6 @@
 {
   "format": "hackhub/1",
-  "generated_at": "2026-12-25T05:53:27.283Z",
+  "generated_at": "2026-12-25T22:49:12.133Z",
   "hackathons": [
     {
       "title": "Codegeist 2026: Build with context. Ship with confidence.",
@@ -107,40 +107,6 @@
       "id": "codestorm-karachi-hack-day-2026"
     },
     {
-      "title": "Innov-AI-thon",
-      "url": "https://unstop.com/hackathons/innov-ai-thon-elan-nvision-2027-iit-hyderabad-1861730",
-      "organizer": "Indian Institute of Technology (IIT), Hyderabad",
-      "backers": [
-        "Indian Institute of Technology (IIT), Hyderabad"
-      ],
-      "tier": "major",
-      "tier_reason": "Indian Institute of Technology (IIT), Hyderabad on Unstop, matched Indian Institute of Technology, IIT; INR 50,000 in prizes",
-      "platform": "Unstop",
-      "mode": "in-person",
-      "location": "Sangareddi, India",
-      "registration_deadline": "2026-12-25",
-      "start_date": null,
-      "end_date": "2027-01-10",
-      "prize": {
-        "amount": 50000,
-        "currency": "INR",
-        "text": "INR 50,000 in cash prizes"
-      },
-      "themes": [],
-      "eligibility": null,
-      "team_size": {
-        "min": 1,
-        "max": 3
-      },
-      "summary": null,
-      "sources": [
-        "https://unstop.com/hackathons/innov-ai-thon-elan-nvision-2027-iit-hyderabad-1861730"
-      ],
-      "checked_at": "2026-12-25",
-      "added_by": "scraper:unstop",
-      "id": "innov-ai-thon-2027"
-    },
-    {
       "title": "DataForge || E-Summit'27",
       "url": "https://unstop.com/hackathons/dataforge-e-summit-27-e-summit27-iit-roorkee-indian-institute-of-technology-roorkee-1832285",
       "organizer": "Indian Institute of Technology Roorkee",
@@ -173,6 +139,40 @@
       "checked_at": "2026-12-25",
       "added_by": "scraper:unstop",
       "id": "dataforge-e-summit-27-2027"
+    },
+    {
+      "title": "Innov-AI-thon",
+      "url": "https://unstop.com/hackathons/innov-ai-thon-elan-nvision-2027-iit-hyderabad-1861730",
+      "organizer": "Indian Institute of Technology (IIT), Hyderabad",
+      "backers": [
+        "Indian Institute of Technology (IIT), Hyderabad"
+      ],
+      "tier": "major",
+      "tier_reason": "Indian Institute of Technology (IIT), Hyderabad on Unstop, matched Indian Institute of Technology, IIT; INR 50,000 in prizes",
+      "platform": "Unstop",
+      "mode": "in-person",
+      "location": "Sangareddi, India",
+      "registration_deadline": "2026-12-29",
+      "start_date": null,
+      "end_date": "2027-01-10",
+      "prize": {
+        "amount": 50000,
+        "currency": "INR",
+        "text": "INR 50,000 in cash prizes"
+      },
+      "themes": [],
+      "eligibility": null,
+      "team_size": {
+        "min": 1,
+        "max": 3
+      },
+      "summary": null,
+      "sources": [
+        "https://unstop.com/hackathons/innov-ai-thon-elan-nvision-2027-iit-hyderabad-1861730"
+      ],
+      "checked_at": "2026-12-25",
+      "added_by": "scraper:unstop",
+      "id": "innov-ai-thon-2027"
     },
     {
       "title": "EnCode 2027: Code To Innovate",
